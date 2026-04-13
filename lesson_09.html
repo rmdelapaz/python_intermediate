@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Master Python virtual environments, pip package management, requirements.txt, modules, packages, and professional project structure — Intermediate Python Lesson 9.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Virtual Environments &amp; Package Management - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 3</a></li>
+            <li aria-current="page">Lesson 9: Virtual Environments &amp; Package Management</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>📦 Lesson 9: Virtual Environments &amp; Package Management</h1>
+                <p class="lead">Learn to isolate project dependencies with <code>venv</code>, manage packages with <code>pip</code>, organize your code into modules and packages, and structure projects like a professional Python developer.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Explain why virtual environments are essential for Python development</li>
+                        <li>Create, activate, and deactivate virtual environments with <code>venv</code></li>
+                        <li>Install, upgrade, and remove packages with <code>pip</code></li>
+                        <li>Freeze and reproduce dependencies with <code>requirements.txt</code></li>
+                        <li>Understand Python's import system — modules, packages, and <code>__init__.py</code></li>
+                        <li>Structure a Python project with proper layout conventions</li>
+                        <li>Use the <code>if __name__ == "__main__"</code> pattern correctly</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Prerequisites:</strong> Basic Python, file system navigation, command line familiarity</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">The Dependency Problem</a></li>
+                        <li><a href="#section2" class="toc-link">Creating Virtual Environments</a></li>
+                        <li><a href="#section3" class="toc-link">Installing Packages with pip</a></li>
+                        <li><a href="#section4" class="toc-link">Managing Dependencies</a></li>
+                        <li><a href="#section5" class="toc-link">Python Modules</a></li>
+                        <li><a href="#section6" class="toc-link">Python Packages</a></li>
+                        <li><a href="#section7" class="toc-link">Project Structure</a></li>
+                        <li><a href="#section8" class="toc-link"><code>if __name__ == "__main__"</code></a></li>
+                        <li><a href="#section9" class="toc-link">Beyond the Basics</a></li>
+                        <li><a href="#section10" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section11" class="toc-link">Best Practices</a></li>
+                        <li><a href="#section12" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: The Dependency Problem -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>💥 The Dependency Problem</h2>
+
+                <p>Imagine you're working on two projects:</p>
+
+                <ul>
+                    <li><strong>Project A</strong> requires <code>requests==2.28.0</code> (an older version)</li>
+                    <li><strong>Project B</strong> requires <code>requests==2.31.0</code> (the latest version)</li>
+                </ul>
+
+                <p>If both projects share the same Python installation, you can only have <em>one</em> version of <code>requests</code> installed at a time. Upgrading for Project B breaks Project A. Downgrading for Project A breaks Project B. This is called <strong>dependency conflict</strong>, and it's one of the most common headaches in software development.</p>
+
+                <!-- SVG: The dependency conflict -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing two projects conflicting over different versions of the same package in a shared Python installation" style="max-width: 100%; height: auto;">
+                        <!-- System Python box -->
+                        <rect x="200" y="10" width="240" height="50" rx="10" fill="var(--card-bg, #ffffff)" stroke="#ef4444" stroke-width="2.5"/>
+                        <text x="320" y="32" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="bold">🐍 System Python</text>
+                        <text x="320" y="50" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Only ONE version per package!</text>
+
+                        <!-- Project A -->
+                        <rect x="30" y="120" width="220" height="80" rx="10" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="140" y="148" text-anchor="middle" fill="#3b82f6" font-size="13" font-weight="bold">📁 Project A</text>
+                        <text x="140" y="170" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">requests==2.28.0</text>
+                        <text x="140" y="188" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">flask==2.2.0</text>
+
+                        <!-- Project B -->
+                        <rect x="390" y="120" width="220" height="80" rx="10" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="500" y="148" text-anchor="middle" fill="#6366f1" font-size="13" font-weight="bold">📁 Project B</text>
+                        <text x="500" y="170" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">requests==2.31.0</text>
+                        <text x="500" y="188" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">django==4.2.0</text>
+
+                        <!-- Conflict arrows -->
+                        <line x1="140" y1="120" x2="270" y2="60" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4"/>
+                        <line x1="500" y1="120" x2="370" y2="60" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4"/>
+
+                        <!-- Conflict icon -->
+                        <text x="320" y="96" text-anchor="middle" fill="#ef4444" font-size="22">💥</text>
+                        <text x="320" y="113" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="bold">CONFLICT!</text>
+                    </svg>
+                </div>
+
+                <p>The solution? Give each project its own <strong>isolated Python environment</strong> with its own set of packages. That's exactly what virtual environments do.</p>
+
+                <!-- SVG: The solution -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing two projects with their own virtual environments, each having independent packages" style="max-width: 100%; height: auto;">
+                        <!-- Venv A -->
+                        <rect x="30" y="10" width="250" height="195" rx="12" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="155" y="36" text-anchor="middle" fill="#10b981" font-size="13" font-weight="bold">🐍 Project A venv</text>
+                        <rect x="50" y="50" width="210" height="40" rx="6" fill="#10b981" opacity="0.1"/>
+                        <text x="155" y="68" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">requests==2.28.0 ✅</text>
+                        <text x="155" y="84" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">flask==2.2.0 ✅</text>
+                        <rect x="50" y="100" width="210" height="60" rx="6" fill="var(--card-bg, #ffffff)" stroke="var(--border-color, #e2e8f0)" stroke-width="1"/>
+                        <text x="155" y="122" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">📁 Project A Code</text>
+                        <text x="155" y="142" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Isolated, reproducible</text>
+                        <text x="155" y="185" text-anchor="middle" fill="#10b981" font-size="11" font-weight="bold">✅ No conflicts!</text>
+
+                        <!-- Venv B -->
+                        <rect x="360" y="10" width="250" height="195" rx="12" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="485" y="36" text-anchor="middle" fill="#10b981" font-size="13" font-weight="bold">🐍 Project B venv</text>
+                        <rect x="380" y="50" width="210" height="40" rx="6" fill="#10b981" opacity="0.1"/>
+                        <text x="485" y="68" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">requests==2.31.0 ✅</text>
+                        <text x="485" y="84" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">django==4.2.0 ✅</text>
+                        <rect x="380" y="100" width="210" height="60" rx="6" fill="var(--card-bg, #ffffff)" stroke="var(--border-color, #e2e8f0)" stroke-width="1"/>
+                        <text x="485" y="122" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">📁 Project B Code</text>
+                        <text x="485" y="142" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Isolated, reproducible</text>
+                        <text x="485" y="185" text-anchor="middle" fill="#10b981" font-size="11" font-weight="bold">✅ No conflicts!</text>
+                    </svg>
+                </div>
+
+                <div class="card card-accent">
+                    <h4>📖 Key Terms</h4>
+                    <p><strong>Virtual environment:</strong> An isolated Python installation with its own <code>python</code> binary and <code>pip</code>, separate from the system Python. Packages installed in one venv don't affect others.</p>
+                    <p><strong>Package:</strong> A reusable library distributed via PyPI (Python Package Index). Examples: <code>requests</code>, <code>flask</code>, <code>pandas</code>.</p>
+                    <p><strong>Dependency:</strong> A package that your project needs to function. Dependencies can have their own dependencies (transitive dependencies).</p>
+                    <p><strong>PyPI (Python Package Index):</strong> The official repository at <a href="https://pypi.org" target="_blank" rel="noopener">pypi.org</a> hosting over 500,000 Python packages.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: Creating Virtual Environments -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>🏗️ Creating Virtual Environments</h2>
+
+                <p>Python 3 includes the <code>venv</code> module in its standard library — no extra installation needed.</p>
+
+                <h3>Create a Virtual Environment</h3>
+
+                <pre><code class="language-python"># Navigate to your project directory
+# cd my_project
+
+# Create a virtual environment named "venv" (convention)
+# python -m venv venv
+
+# Or name it anything you want
+# python -m venv .venv
+# python -m venv my_env</code></pre>
+
+                <p>This creates a new directory (e.g., <code>venv/</code>) containing:</p>
+
+                <pre><code class="language-python"># venv/
+# ├── bin/            (Linux/macOS) or Scripts/ (Windows)
+# │   ├── python      → isolated Python binary
+# │   ├── pip         → isolated pip
+# │   └── activate    → activation script
+# ├── lib/
+# │   └── pythonX.Y/
+# │       └── site-packages/   → where installed packages go
+# ├── include/
+# └── pyvenv.cfg      → configuration file</code></pre>
+
+                <h3>Activate the Virtual Environment</h3>
+
+                <p>Activating a venv modifies your shell's <code>PATH</code> so that <code>python</code> and <code>pip</code> point to the venv's versions:</p>
+
+                <pre><code class="language-python"># Linux / macOS
+# source venv/bin/activate
+
+# Windows (Command Prompt)
+# venv\Scripts\activate.bat
+
+# Windows (PowerShell)
+# venv\Scripts\Activate.ps1
+
+# Windows (Git Bash)
+# source venv/Scripts/activate</code></pre>
+
+                <p>When activated, your terminal prompt changes to show the venv name:</p>
+
+                <pre><code class="language-python"># Before activation:
+# $ python --version
+# Python 3.12.0   ← system Python
+
+# After activation:
+# (venv) $ python --version
+# Python 3.12.0   ← venv Python (same version, isolated packages)
+
+# Verify which python is being used:
+# (venv) $ which python     (Linux/macOS)
+# /home/user/my_project/venv/bin/python
+
+# (venv) $ where python     (Windows)
+# C:\Users\user\my_project\venv\Scripts\python.exe</code></pre>
+
+                <h3>Deactivate</h3>
+
+                <pre><code class="language-python"># Return to system Python
+# (venv) $ deactivate
+# $   ← back to normal prompt</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 What Activation Actually Does</h4>
+                    <p>Activation doesn't "enter" the venv directory — it just prepends the venv's <code>bin/</code> (or <code>Scripts/</code>) directory to your <code>PATH</code> environment variable. This means when you type <code>python</code> or <code>pip</code>, the shell finds the venv's copies first. You can use the venv without activating it by calling the full path: <code>venv/bin/python myscript.py</code>.</p>
+                </div>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Never Commit Your venv</h4>
+                    <p>The <code>venv/</code> directory can be hundreds of megabytes and is platform-specific. Never add it to version control. Instead, add it to <code>.gitignore</code> and share a <code>requirements.txt</code> file so others can recreate the environment.</p>
+                    <pre><code class="language-python"># .gitignore
+venv/
+.venv/
+__pycache__/
+*.pyc</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: Installing Packages with pip -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>📥 Installing Packages with pip</h2>
+
+                <p><code>pip</code> is Python's package installer. With your venv activated, any packages you install go into the venv — not the system Python.</p>
+
+                <h3>Basic Installation</h3>
+
+                <pre><code class="language-python"># Install the latest version
+# pip install requests
+
+# Install a specific version
+# pip install requests==2.31.0
+
+# Install minimum version
+# pip install requests>=2.28.0
+
+# Install compatible version (same major.minor)
+# pip install requests~=2.31.0   (allows 2.31.x but not 2.32.0)
+
+# Install multiple packages at once
+# pip install requests flask pandas</code></pre>
+
+                <h3>Managing Installed Packages</h3>
+
+                <pre><code class="language-python"># List all installed packages
+# pip list
+
+# Show details about a specific package
+# pip show requests
+# Name: requests
+# Version: 2.31.0
+# Summary: Python HTTP for Humans.
+# Requires: certifi, charset-normalizer, idna, urllib3
+# Required-by: (nothing — no other installed package depends on it)
+
+# Upgrade a package to latest
+# pip install --upgrade requests
+
+# Uninstall a package
+# pip uninstall requests
+
+# Check for outdated packages
+# pip list --outdated</code></pre>
+
+                <h3>Installing from Different Sources</h3>
+
+                <pre><code class="language-python"># From a requirements file
+# pip install -r requirements.txt
+
+# From a Git repository
+# pip install git+https://github.com/user/repo.git
+
+# From a local directory (editable/development mode)
+# pip install -e .
+# pip install -e ./my_package
+
+# From a wheel file
+# pip install my_package-1.0.0-py3-none-any.whl</code></pre>
+
+                <!-- Mermaid: pip workflow -->
+                <div class="mermaid">
+                    graph LR
+                        A["🔍 pip install requests"] --> B["📡 Search PyPI"]
+                        B --> C["⬇️ Download Package"]
+                        C --> D["📦 Install Dependencies"]
+                        D --> E["✅ Available in venv"]
+                        style A fill:#6366f1,color:#fff
+                        style E fill:#10b981,color:#fff
+                </div>
+
+                <div class="card card-accent">
+                    <h4>📖 pip vs. pip3</h4>
+                    <p>On some systems, <code>pip</code> points to Python 2 and <code>pip3</code> points to Python 3. To avoid confusion, always use <code>python -m pip install ...</code> — this guarantees you're using the pip that matches your active Python interpreter.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: Managing Dependencies -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>📋 Managing Dependencies</h2>
+
+                <p>A <code>requirements.txt</code> file is the standard way to declare and share your project's dependencies. It lists every package your project needs, with exact version numbers, so anyone can recreate the same environment.</p>
+
+                <h3>Creating requirements.txt</h3>
+
+                <pre><code class="language-python"># Freeze current environment to a file
+# pip freeze > requirements.txt
+
+# This produces something like:
+# certifi==2023.7.22
+# charset-normalizer==3.2.0
+# idna==3.4
+# requests==2.31.0
+# urllib3==2.0.4</code></pre>
+
+                <h3>Recreating an Environment</h3>
+
+                <pre><code class="language-python"># On a new machine or after cloning a repo:
+
+# 1. Create a fresh virtual environment
+# python -m venv venv
+
+# 2. Activate it
+# source venv/bin/activate   (Linux/macOS)
+# venv\Scripts\activate      (Windows)
+
+# 3. Install all dependencies from requirements.txt
+# pip install -r requirements.txt
+
+# Done! Your environment matches the original exactly.</code></pre>
+
+                <h3>Writing requirements.txt by Hand</h3>
+
+                <p>You can also write <code>requirements.txt</code> manually for cleaner control. Use comments and flexible version specifiers:</p>
+
+                <pre><code class="language-python"># requirements.txt — My Awesome Project
+# Core dependencies
+requests>=2.28.0,<3.0.0
+flask~=2.3.0
+sqlalchemy>=2.0
+
+# Data processing
+pandas>=2.0
+numpy>=1.24
+
+# Development only (consider a separate dev-requirements.txt)
+# pytest>=7.0
+# black>=23.0
+# mypy>=1.0</code></pre>
+
+                <h3>Splitting Dev vs. Production</h3>
+
+                <pre><code class="language-python"># requirements.txt — production dependencies
+requests>=2.28
+flask~=2.3
+gunicorn>=21.0
+
+# dev-requirements.txt — development/testing tools
+-r requirements.txt    # Include production deps
+pytest>=7.0
+pytest-cov>=4.0
+black>=23.0
+mypy>=1.0
+flake8>=6.0</code></pre>
+
+                <pre><code class="language-python"># Install production deps only (deployment)
+# pip install -r requirements.txt
+
+# Install everything including dev tools (development)
+# pip install -r dev-requirements.txt</code></pre>
+
+                <!-- SVG: Dependency management workflow -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Workflow: develop with pip install, freeze to requirements.txt, share via Git, teammates recreate with pip install -r" style="max-width: 100%; height: auto;">
+                        <defs>
+                            <marker id="arrowhead09" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="var(--border-color, #e2e8f0)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Step 1 -->
+                        <rect x="10" y="20" width="130" height="65" rx="10" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="75" y="44" text-anchor="middle" fill="#6366f1" font-size="11" font-weight="bold">① Develop</text>
+                        <text x="75" y="62" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="10" font-family="monospace">pip install ...</text>
+                        <text x="75" y="78" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="9">Add packages as needed</text>
+
+                        <line x1="140" y1="52" x2="165" y2="52" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead09)"/>
+
+                        <!-- Step 2 -->
+                        <rect x="165" y="20" width="130" height="65" rx="10" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="230" y="44" text-anchor="middle" fill="#3b82f6" font-size="11" font-weight="bold">② Freeze</text>
+                        <text x="230" y="62" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="10" font-family="monospace">pip freeze > ...</text>
+                        <text x="230" y="78" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="9">Lock exact versions</text>
+
+                        <line x1="295" y1="52" x2="320" y2="52" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead09)"/>
+
+                        <!-- Step 3 -->
+                        <rect x="320" y="20" width="130" height="65" rx="10" fill="var(--card-bg, #ffffff)" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="385" y="44" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">③ Share</text>
+                        <text x="385" y="62" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="10" font-family="monospace">git commit</text>
+                        <text x="385" y="78" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="9">requirements.txt in repo</text>
+
+                        <line x1="450" y1="52" x2="475" y2="52" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead09)"/>
+
+                        <!-- Step 4 -->
+                        <rect x="475" y="20" width="150" height="65" rx="10" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2"/>
+                        <text x="550" y="44" text-anchor="middle" fill="#10b981" font-size="11" font-weight="bold">④ Reproduce</text>
+                        <text x="550" y="62" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="10" font-family="monospace">pip install -r ...</text>
+                        <text x="550" y="78" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="9">Identical env anywhere</text>
+
+                        <!-- Bottom note -->
+                        <text x="320" y="120" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">The Dependency Workflow</text>
+                        <text x="320" y="140" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Develop → Freeze → Share → Reproduce</text>
+                    </svg>
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 pip freeze vs. Hand-Written requirements</h4>
+                    <p><code>pip freeze</code> captures <em>every</em> installed package, including transitive dependencies. This guarantees exact reproducibility but can be noisy. A hand-written <code>requirements.txt</code> with just your direct dependencies is cleaner but may produce slightly different environments on different machines. For production, prefer <code>pip freeze</code> for safety. For open-source libraries, prefer flexible version ranges.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: Python Modules -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>🧩 Python Modules</h2>
+
+                <p>A <strong>module</strong> is simply a <code>.py</code> file. When you write <code>import mymodule</code>, Python looks for <code>mymodule.py</code> and executes its code, making its functions, classes, and variables available to you.</p>
+
+                <h3>Creating and Importing a Module</h3>
+
+                <pre><code class="language-python"># ── helpers.py ──
+"""Utility functions for data processing."""
+
+def clean_text(text):
+    """Remove extra whitespace and lowercase."""
+    return " ".join(text.lower().split())
+
+def validate_email(email):
+    """Basic email validation."""
+    return "@" in email and "." in email.split("@")[-1]
+
+PI = 3.14159
+
+# ── main.py ──
+# Import the entire module
+import helpers
+
+cleaned = helpers.clean_text("  Hello   World  ")
+print(cleaned)  # "hello world"
+print(helpers.PI)  # 3.14159
+
+# Import specific items
+from helpers import clean_text, validate_email
+
+cleaned = clean_text("  Hello   World  ")
+is_valid = validate_email("user@example.com")
+
+# Import with alias
+import helpers as h
+cleaned = h.clean_text("Hello")
+
+# Import everything (avoid in production — pollutes namespace)
+from helpers import *</code></pre>
+
+                <h3>Where Python Looks for Modules</h3>
+
+                <p>When you write <code>import mymodule</code>, Python searches these locations in order:</p>
+
+                <pre><code class="language-python">import sys
+print(sys.path)
+# [
+#   '',                              # 1. Current directory
+#   '/usr/lib/python3.12',           # 2. Standard library
+#   '/usr/lib/python3.12/lib-dynload',
+#   '/home/user/project/venv/lib/python3.12/site-packages',  # 3. venv packages
+# ]</code></pre>
+
+                <div class="card card-accent">
+                    <h4>📖 Module Search Order</h4>
+                    <p><strong>1.</strong> The directory containing the script being run (or current directory)</p>
+                    <p><strong>2.</strong> Directories in the <code>PYTHONPATH</code> environment variable</p>
+                    <p><strong>3.</strong> Standard library directories</p>
+                    <p><strong>4.</strong> Site-packages (where pip installs third-party packages)</p>
+                    <p>This order explains why a local file named <code>random.py</code> would shadow Python's built-in <code>random</code> module — a common gotcha!</p>
+                </div>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Don't Shadow Standard Library Modules</h4>
+                    <p>Never name your files <code>random.py</code>, <code>json.py</code>, <code>email.py</code>, <code>test.py</code>, <code>string.py</code>, or any other standard library module name. Python will import your file instead of the built-in, causing confusing errors like <code>AttributeError: module 'random' has no attribute 'randint'</code>.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: Python Packages -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>📂 Python Packages</h2>
+
+                <p>A <strong>package</strong> is a directory containing Python modules and a special <code>__init__.py</code> file. Packages let you organize related modules into a hierarchy.</p>
+
+                <h3>Basic Package Structure</h3>
+
+                <pre><code class="language-python"># my_package/
+# ├── __init__.py       ← Makes this directory a package
+# ├── core.py           ← Module: my_package.core
+# ├── utils.py          ← Module: my_package.utils
+# └── models/           ← Sub-package
+#     ├── __init__.py
+#     ├── user.py        ← Module: my_package.models.user
+#     └── product.py     ← Module: my_package.models.product</code></pre>
+
+                <h3>The <code>__init__.py</code> File</h3>
+
+                <pre><code class="language-python"># ── my_package/__init__.py ──
+"""My awesome package for data processing."""
+
+# This file runs when someone imports the package.
+# Use it to define the public API.
+
+# Re-export commonly used items for convenient access
+from .core import process_data, analyze
+from .utils import clean_text
+
+# Package-level constants
+__version__ = "1.0.0"
+__author__ = "Your Name"
+
+# Now users can do:
+# from my_package import process_data, clean_text
+# instead of:
+# from my_package.core import process_data</code></pre>
+
+                <h3>Importing from Packages</h3>
+
+                <pre><code class="language-python"># Import the package (runs __init__.py)
+import my_package
+my_package.process_data(data)
+
+# Import a specific module
+from my_package import utils
+utils.clean_text("hello")
+
+# Import a specific function from a module
+from my_package.models.user import User
+user = User("Alice")
+
+# Relative imports (from within the package)
+# ── my_package/core.py ──
+from .utils import clean_text        # Same level (.)
+from .models.user import User         # Sub-package
+from ..other_package import helper    # Parent level (..) — less common</code></pre>
+
+                <!-- Mermaid: Package import resolution -->
+                <div class="mermaid">
+                    graph TD
+                        A["import my_package.core"] --> B{"Is my_package<br/>a directory?"}
+                        B -->|Yes| C["Run __init__.py"]
+                        C --> D{"Find core.py<br/>in my_package/"}
+                        D -->|Found| E["Execute core.py"]
+                        E --> F["✅ my_package.core available"]
+                        B -->|No| G["❌ ModuleNotFoundError"]
+                        D -->|Not found| G
+                        style F fill:#10b981,color:#fff
+                        style G fill:#ef4444,color:#fff
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 <code>__init__.py</code> — Required or Optional?</h4>
+                    <p>In Python 3.3+, <code>__init__.py</code> is technically optional — directories without it become "namespace packages." However, for normal projects, <strong>always include it</strong>. It clearly marks the directory as a package, gives you a place to define the public API, and ensures predictable import behavior. An empty <code>__init__.py</code> is perfectly fine.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: Project Structure -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🏗️ Project Structure</h2>
+
+                <p>A well-organized project makes your code easier to navigate, test, and share. Here's the standard layout that the Python community has converged on:</p>
+
+                <h3>Small Script Project</h3>
+
+                <pre><code class="language-python"># my_script/
+# ├── main.py              ← Entry point
+# ├── helpers.py            ← Utility functions
+# ├── requirements.txt      ← Dependencies
+# ├── .gitignore
+# └── README.md</code></pre>
+
+                <h3>Application Project</h3>
+
+                <pre><code class="language-python"># my_app/
+# ├── src/
+# │   └── my_app/           ← Main package
+# │       ├── __init__.py
+# │       ├── __main__.py    ← Enables: python -m my_app
+# │       ├── cli.py         ← Command-line interface
+# │       ├── core.py        ← Business logic
+# │       ├── models.py      ← Data models
+# │       ├── utils.py       ← Utilities
+# │       └── config.py      ← Configuration
+# ├── tests/
+# │   ├── __init__.py
+# │   ├── test_core.py
+# │   ├── test_models.py
+# │   └── test_utils.py
+# ├── data/                  ← Sample data, fixtures
+# ├── docs/                  ← Documentation
+# ├── requirements.txt
+# ├── dev-requirements.txt
+# ├── pyproject.toml         ← Modern project metadata
+# ├── .gitignore
+# └── README.md</code></pre>
+
+                <h3>Key Files Explained</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>File</th>
+                                <th>Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>__init__.py</code></td>
+                                <td>Marks a directory as a Python package; defines the public API</td>
+                            </tr>
+                            <tr>
+                                <td><code>__main__.py</code></td>
+                                <td>Entry point when running <code>python -m my_app</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>requirements.txt</code></td>
+                                <td>Production dependencies with pinned versions</td>
+                            </tr>
+                            <tr>
+                                <td><code>dev-requirements.txt</code></td>
+                                <td>Development tools (pytest, linters, formatters)</td>
+                            </tr>
+                            <tr>
+                                <td><code>pyproject.toml</code></td>
+                                <td>Modern project metadata, build config, and tool settings</td>
+                            </tr>
+                            <tr>
+                                <td><code>.gitignore</code></td>
+                                <td>Exclude venv/, __pycache__/, .pyc files from Git</td>
+                            </tr>
+                            <tr>
+                                <td><code>README.md</code></td>
+                                <td>Project description, setup instructions, usage examples</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>A Practical .gitignore</h3>
+
+                <pre><code class="language-python"># Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# IDE settings
+.vscode/
+.idea/
+*.swp
+
+# Environment variables
+.env
+
+# OS files
+.DS_Store
+Thumbs.db</code></pre>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: if __name__ == "__main__" -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🎯 <code>if __name__ == "__main__"</code></h2>
+
+                <p>This is one of Python's most important idioms. Every Python file has a built-in variable called <code>__name__</code>. Its value depends on <em>how</em> the file is used:</p>
+
+                <ul>
+                    <li><strong>Run directly</strong> (<code>python myfile.py</code>): <code>__name__</code> is <code>"__main__"</code></li>
+                    <li><strong>Imported</strong> (<code>import myfile</code>): <code>__name__</code> is <code>"myfile"</code></li>
+                </ul>
+
+                <pre><code class="language-python"># ── math_tools.py ──
+"""A collection of math utility functions."""
+
+def factorial(n):
+    """Compute n! iteratively."""
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
+
+def is_prime(n):
+    """Check if n is a prime number."""
+    if n < 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+
+# This block ONLY runs when the file is executed directly
+if __name__ == "__main__":
+    # Test the functions
+    print(f"5! = {factorial(5)}")        # 120
+    print(f"7 is prime: {is_prime(7)}")  # True
+    print(f"10 is prime: {is_prime(10)}")# False
+
+    # Run a demo
+    primes = [n for n in range(2, 50) if is_prime(n)]
+    print(f"Primes under 50: {primes}")</code></pre>
+
+                <pre><code class="language-python"># ── main.py ──
+# When imported, only the functions are available — the test code doesn't run
+from math_tools import factorial, is_prime
+
+print(factorial(10))   # 3628800
+print(is_prime(97))    # True
+# The demo/test block in math_tools.py did NOT execute!</code></pre>
+
+                <!-- SVG: __name__ behavior -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing __name__ equals __main__ when run directly, vs the module name when imported" style="max-width: 100%; height: auto;">
+                        <!-- Direct execution -->
+                        <rect x="20" y="15" width="280" height="55" rx="10" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2"/>
+                        <text x="160" y="38" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">$ python math_tools.py</text>
+                        <text x="160" y="58" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">__name__ == "__main__" ✅</text>
+
+                        <!-- Import -->
+                        <rect x="340" y="15" width="280" height="55" rx="10" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="480" y="38" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">import math_tools</text>
+                        <text x="480" y="58" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="bold">__name__ == "math_tools"</text>
+
+                        <!-- Results -->
+                        <rect x="20" y="85" width="280" height="45" rx="8" fill="#10b981" opacity="0.1"/>
+                        <text x="160" y="108" text-anchor="middle" fill="#10b981" font-size="11" font-weight="bold">Functions defined + test code runs</text>
+                        <text x="160" y="123" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Prints demo output to console</text>
+
+                        <rect x="340" y="85" width="280" height="45" rx="8" fill="#6366f1" opacity="0.1"/>
+                        <text x="480" y="108" text-anchor="middle" fill="#6366f1" font-size="11" font-weight="bold">Functions defined only</text>
+                        <text x="480" y="123" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Test code is skipped silently</text>
+                    </svg>
+                </div>
+
+                <h3>Common Patterns</h3>
+
+                <pre><code class="language-python"># Pattern 1: Simple script with a main() function
+def main():
+    """Application entry point."""
+    print("Starting application...")
+    # ... your code here ...
+
+if __name__ == "__main__":
+    main()
+
+# Pattern 2: CLI with argument parsing
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser(description="Process data files")
+    parser.add_argument("input", help="Input file path")
+    parser.add_argument("-o", "--output", default="output.csv", help="Output file")
+    parser.add_argument("-v", "--verbose", action="store_true")
+    args = parser.parse_args()
+
+    # ... process args.input ...
+
+if __name__ == "__main__":
+    main()
+
+# Pattern 3: __main__.py for package execution
+# ── my_app/__main__.py ──
+"""Allow running the package with: python -m my_app"""
+from .cli import main
+main()</code></pre>
+
+                <div class="card card-success">
+                    <h4>✅ Why This Matters</h4>
+                    <p>The <code>if __name__ == "__main__"</code> guard makes your modules <strong>dual-purpose</strong>: they work as importable libraries AND as standalone scripts. Without it, any test/demo code at module level would run every time someone imports your module — a nasty surprise.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Beyond the Basics -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>🚀 Beyond the Basics</h2>
+
+                <p>The <code>venv</code> + <code>pip</code> + <code>requirements.txt</code> workflow covers most needs. Here's a quick tour of tools you'll encounter as projects grow.</p>
+
+                <h3>pyproject.toml — The Modern Standard</h3>
+
+                <p><code>pyproject.toml</code> (PEP 621) is the modern way to declare project metadata. It replaces the older <code>setup.py</code> and <code>setup.cfg</code> files:</p>
+
+                <pre><code class="language-python"># pyproject.toml
+[project]
+name = "my-app"
+version = "1.0.0"
+description = "A useful application"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.28",
+    "flask~=2.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "black>=23.0",
+]
+
+[project.scripts]
+my-app = "my_app.cli:main"</code></pre>
+
+                <h3>Alternative Tools</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tool</th>
+                                <th>What It Does</th>
+                                <th>When to Use</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>pipenv</code></td>
+                                <td>Combines venv + pip + lockfile</td>
+                                <td>Simpler workflow, auto-manages venvs</td>
+                            </tr>
+                            <tr>
+                                <td><code>poetry</code></td>
+                                <td>Full project management + dependency resolution</td>
+                                <td>Libraries, complex dependency trees</td>
+                            </tr>
+                            <tr>
+                                <td><code>uv</code></td>
+                                <td>Ultra-fast pip replacement (written in Rust)</td>
+                                <td>Drop-in replacement for pip, 10-100× faster</td>
+                            </tr>
+                            <tr>
+                                <td><code>conda</code></td>
+                                <td>Package + environment manager for Python + non-Python</td>
+                                <td>Data science, C libraries, cross-language deps</td>
+                            </tr>
+                            <tr>
+                                <td><code>pip-tools</code></td>
+                                <td>Generates pinned requirements from abstract deps</td>
+                                <td>Fine-grained control over dependency locking</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 Which Tool Should I Start With?</h4>
+                    <p>Start with <code>venv</code> + <code>pip</code> + <code>requirements.txt</code> — it's built-in, universally understood, and sufficient for most projects. Graduate to <code>poetry</code> or <code>uv</code> when you're building libraries or need deterministic lockfiles. Use <code>conda</code> if you're doing heavy data science with non-Python dependencies like CUDA or BLAS.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Exercises -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>🏋️ Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 1: Environment Setup</h3>
+                    <p><strong>Objective:</strong> Practice the full venv + pip workflow from scratch.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a new project directory called <code>weather_app</code></li>
+                        <li>Create a virtual environment inside it</li>
+                        <li>Activate the virtual environment</li>
+                        <li>Install <code>requests</code> and <code>python-dotenv</code></li>
+                        <li>Create a <code>requirements.txt</code> with <code>pip freeze</code></li>
+                        <li>Create a <code>.gitignore</code> that excludes the venv and cache files</li>
+                        <li>Verify by deactivating, re-activating, and running <code>pip list</code></li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>The commands in order: <code>mkdir weather_app && cd weather_app</code>, <code>python -m venv venv</code>, <code>source venv/bin/activate</code> (or <code>venv\Scripts\activate</code> on Windows), <code>pip install requests python-dotenv</code>, <code>pip freeze > requirements.txt</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python"># Terminal commands (Linux/macOS — adapt for Windows):
+
+# 1. Create project directory
+# mkdir weather_app
+# cd weather_app
+
+# 2. Create virtual environment
+# python -m venv venv
+
+# 3. Activate it
+# source venv/bin/activate
+# (venv) $   ← prompt should change
+
+# 4. Install packages
+# pip install requests python-dotenv
+
+# 5. Freeze dependencies
+# pip freeze > requirements.txt
+# cat requirements.txt
+# certifi==2023.7.22
+# charset-normalizer==3.3.2
+# idna==3.6
+# python-dotenv==1.0.0
+# requests==2.31.0
+# urllib3==2.1.0
+
+# 6. Create .gitignore
+# Create a file named .gitignore with this content:
+# venv/
+# __pycache__/
+# *.pyc
+# .env
+
+# 7. Verify
+# deactivate
+# source venv/bin/activate
+# pip list
+# Package            Version
+# certifi            2023.7.22
+# charset-normalizer 3.3.2
+# idna               3.6
+# pip                23.3.1
+# python-dotenv      1.0.0
+# requests           2.31.0
+# urllib3             2.1.0
+
+# ✅ All packages intact after reactivation!</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 2: Module &amp; Package Organization</h3>
+                    <p><strong>Objective:</strong> Create a properly structured Python package with modules, imports, and the <code>__name__</code> guard.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a package called <code>textkit</code> with three modules:
+                            <ul>
+                                <li><code>cleaners.py</code> — functions: <code>strip_html(text)</code>, <code>normalize_whitespace(text)</code></li>
+                                <li><code>analyzers.py</code> — functions: <code>word_count(text)</code>, <code>char_frequency(text)</code></li>
+                                <li><code>formatters.py</code> — functions: <code>title_case(text)</code>, <code>truncate(text, max_len)</code></li>
+                            </ul>
+                        </li>
+                        <li>Write an <code>__init__.py</code> that re-exports the most common functions</li>
+                        <li>Each module should have a <code>if __name__ == "__main__"</code> block with demo code</li>
+                        <li>Create a <code>main.py</code> outside the package that imports and uses the functions</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>The directory structure should be: <code>main.py</code> at the top level, and <code>textkit/</code> as a subdirectory with <code>__init__.py</code>, <code>cleaners.py</code>, <code>analyzers.py</code>, and <code>formatters.py</code>. Use relative imports in <code>__init__.py</code>: <code>from .cleaners import strip_html</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python"># ── textkit/__init__.py ──
+"""textkit — A lightweight text processing toolkit."""
+
+from .cleaners import strip_html, normalize_whitespace
+from .analyzers import word_count, char_frequency
+from .formatters import title_case, truncate
+
+__version__ = "1.0.0"
+
+# ── textkit/cleaners.py ──
+"""Text cleaning utilities."""
+import re
+
+def strip_html(text):
+    """Remove HTML tags from text."""
+    return re.sub(r"<[^>]+>", "", text)
+
+def normalize_whitespace(text):
+    """Collapse multiple whitespace characters into single spaces."""
+    return " ".join(text.split())
+
+if __name__ == "__main__":
+    html = "&lt;h1&gt;Hello&lt;/h1&gt; &lt;p&gt;World&lt;/p&gt;"
+    print(f"strip_html: '{strip_html(html)}'")
+    # strip_html: 'Hello World'
+
+    messy = "  too   many    spaces   "
+    print(f"normalize: '{normalize_whitespace(messy)}'")
+    # normalize: 'too many spaces'
+
+# ── textkit/analyzers.py ──
+"""Text analysis utilities."""
+from collections import Counter
+
+def word_count(text):
+    """Count the number of words in text."""
+    return len(text.split())
+
+def char_frequency(text):
+    """Return a Counter of character frequencies (lowercase, no spaces)."""
+    return Counter(text.lower().replace(" ", ""))
+
+if __name__ == "__main__":
+    sample = "Hello World Hello Python"
+    print(f"Word count: {word_count(sample)}")
+    # Word count: 4
+
+    freq = char_frequency(sample)
+    print(f"Top 5 chars: {freq.most_common(5)}")
+    # Top 5 chars: [('l', 5), ('o', 3), ('h', 2), ('e', 1), ...]
+
+# ── textkit/formatters.py ──
+"""Text formatting utilities."""
+
+def title_case(text):
+    """Convert text to title case, handling common small words."""
+    small_words = {"a", "an", "the", "and", "but", "or", "in", "on", "at", "to", "of"}
+    words = text.lower().split()
+    result = []
+    for i, word in enumerate(words):
+        if i == 0 or word not in small_words:
+            result.append(word.capitalize())
+        else:
+            result.append(word)
+    return " ".join(result)
+
+def truncate(text, max_len=50):
+    """Truncate text to max_len characters, adding ellipsis if needed."""
+    if len(text) <= max_len:
+        return text
+    return text[:max_len - 3].rstrip() + "..."
+
+if __name__ == "__main__":
+    title = "the quick brown fox jumps over the lazy dog"
+    print(f"Title case: '{title_case(title)}'")
+    # Title case: 'The Quick Brown Fox Jumps Over the Lazy Dog'
+
+    long_text = "This is a very long sentence that needs to be truncated"
+    print(f"Truncated: '{truncate(long_text, 30)}'")
+    # Truncated: 'This is a very long senten...'
+
+# ── main.py ──
+"""Demo of the textkit package."""
+from textkit import strip_html, word_count, title_case, truncate
+
+# Clean HTML content
+html = "&lt;h1&gt;Breaking News&lt;/h1&gt;&lt;p&gt;Python 4.0 announced!&lt;/p&gt;"
+clean = strip_html(html)
+print(f"Cleaned: {clean}")
+# Cleaned: Breaking News Python 4.0 announced!
+
+# Analyze
+print(f"Words: {word_count(clean)}")
+# Words: 5
+
+# Format
+print(f"Title: {title_case(clean)}")
+# Title: Breaking News Python 4.0 Announced!
+
+print(f"Short: {truncate(clean, 20)}")
+# Short: Breaking News Py...</code></pre>
+                    </details>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="card quiz-container">
+                    <h3>🎯 Quick Quiz</h3>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 1:</strong> Why should you use a virtual environment instead of installing packages into the system Python?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="Virtual environments don't affect execution speed — they affect dependency isolation.">
+                                A) Virtual environments make Python code run faster
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! Virtual environments give each project its own isolated set of packages. This prevents version conflicts (Project A needs requests 2.28, Project B needs 2.31), keeps the system Python clean, and ensures reproducibility — anyone with the same requirements.txt gets the exact same environment.">
+                                B) They isolate each project's dependencies, preventing version conflicts between projects
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Virtual environments don't provide any security features — they're about dependency isolation.">
+                                C) Virtual environments provide better security for your Python code
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 2:</strong> What command creates a <code>requirements.txt</code> with exact versions of all installed packages?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="pip list shows packages in the terminal but doesn't create a file.">
+                                A) <code>pip list > requirements.txt</code>
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! pip freeze outputs all installed packages in requirements format (package==version), one per line. Redirecting to a file with > creates a requirements.txt that can be used to recreate the exact environment with pip install -r requirements.txt.">
+                                B) <code>pip freeze > requirements.txt</code>
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="pip save is not a real pip command.">
+                                C) <code>pip save requirements.txt</code>
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 3:</strong> What is the value of <code>__name__</code> when a Python file is <em>imported</em> as a module?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="__name__ is only '__main__' when the file is run directly (python myfile.py), not when imported.">
+                                A) <code>"__main__"</code>
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! When a file is imported, __name__ is set to the module's name (the filename without .py). So if you run 'import helpers', inside helpers.py the value of __name__ is 'helpers'. This is how the 'if __name__ == \"__main__\"' guard works — it checks whether the file is being run directly or imported.">
+                                B) The module's name (filename without <code>.py</code>)
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="__name__ is always a string, never None.">
+                                C) <code>None</code>
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 11: Best Practices -->
+            <!-- ============================================================ -->
+            <section id="section11" class="lesson-section">
+                <h2>📏 Best Practices</h2>
+
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li><strong>Always use a virtual environment</strong> — even for small scripts. It takes 5 seconds and prevents future headaches</li>
+                    <li><strong>Name your venv <code>venv</code> or <code>.venv</code></strong> — it's a convention that tools and IDEs recognize automatically</li>
+                    <li><strong>Keep <code>requirements.txt</code> updated</strong> — run <code>pip freeze > requirements.txt</code> whenever you add or remove packages</li>
+                    <li><strong>Use <code>if __name__ == "__main__"</code></strong> — in every module that has runnable code, even if "nobody will import it." You never know.</li>
+                    <li><strong>Include an empty <code>__init__.py</code></strong> in every package directory — it's explicit and ensures correct import behavior</li>
+                    <li><strong>Add <code>venv/</code> and <code>__pycache__/</code> to <code>.gitignore</code></strong> — these should never be in version control</li>
+                    <li><strong>Use <code>python -m pip</code></strong> instead of bare <code>pip</code> — guarantees you're using the right Python's pip</li>
+                </ul>
+
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li><strong>Don't install packages globally</strong> with <code>sudo pip install</code> — this pollutes the system Python and can break OS tools</li>
+                    <li><strong>Don't commit your <code>venv/</code> directory</strong> — it's large, platform-specific, and unnecessary if you have <code>requirements.txt</code></li>
+                    <li><strong>Don't name files after standard library modules</strong> — <code>random.py</code>, <code>json.py</code>, <code>email.py</code> will shadow the built-ins</li>
+                    <li><strong>Don't use <code>from module import *</code> in production</strong> — it pollutes the namespace and makes it hard to track where names come from</li>
+                    <li><strong>Don't put <code>.env</code> files with secrets in Git</strong> — add <code>.env</code> to <code>.gitignore</code> and use <code>.env.example</code> as a template</li>
+                </ul>
+
+                <h3>💡 Pro Tips</h3>
+                <ul>
+                    <li>Use <code>python -m venv --upgrade-deps venv</code> to create a venv with the latest pip and setuptools pre-installed</li>
+                    <li>VS Code and PyCharm auto-detect <code>venv/</code> and <code>.venv/</code> directories and activate them for you</li>
+                    <li>Use <code>pip install -e .</code> (editable install) during development so you can import your package without reinstalling after every change</li>
+                    <li>The <code>pipdeptree</code> package visualizes your dependency tree: <code>pip install pipdeptree && pipdeptree</code></li>
+                    <li>Consider <code>uv</code> as a drop-in pip replacement — same commands, 10-100× faster installation</li>
+                </ul>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 12: Summary -->
+            <!-- ============================================================ -->
+            <section id="section12" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <div class="card card-success">
+                    <h3>🎉 Key Takeaways</h3>
+                    <ul>
+                        <li><strong>Virtual environments</strong> isolate project dependencies — <code>python -m venv venv</code> + activate</li>
+                        <li><strong><code>pip install</code></strong> adds packages to the active environment; <code>pip freeze</code> captures exact versions</li>
+                        <li><strong><code>requirements.txt</code></strong> is the standard for declaring and reproducing dependencies</li>
+                        <li><strong>Modules</strong> are <code>.py</code> files; <strong>packages</strong> are directories with <code>__init__.py</code></li>
+                        <li><strong>Import system</strong> searches: current dir → PYTHONPATH → stdlib → site-packages</li>
+                        <li><strong><code>if __name__ == "__main__"</code></strong> makes modules work as both libraries and standalone scripts</li>
+                        <li><strong>Project structure</strong>: separate source, tests, docs; use <code>.gitignore</code>; never commit venvs</li>
+                    </ul>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Command</th>
+                                <th>Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>python -m venv venv</code></td>
+                                <td>Create virtual environment</td>
+                            </tr>
+                            <tr>
+                                <td><code>source venv/bin/activate</code></td>
+                                <td>Activate venv (Linux/macOS)</td>
+                            </tr>
+                            <tr>
+                                <td><code>venv\Scripts\activate</code></td>
+                                <td>Activate venv (Windows)</td>
+                            </tr>
+                            <tr>
+                                <td><code>deactivate</code></td>
+                                <td>Deactivate current venv</td>
+                            </tr>
+                            <tr>
+                                <td><code>pip install package</code></td>
+                                <td>Install a package</td>
+                            </tr>
+                            <tr>
+                                <td><code>pip install -r requirements.txt</code></td>
+                                <td>Install all listed dependencies</td>
+                            </tr>
+                            <tr>
+                                <td><code>pip freeze > requirements.txt</code></td>
+                                <td>Save current environment</td>
+                            </tr>
+                            <tr>
+                                <td><code>pip list</code></td>
+                                <td>Show installed packages</td>
+                            </tr>
+                            <tr>
+                                <td><code>pip show package</code></td>
+                                <td>Package details &amp; dependencies</td>
+                            </tr>
+                            <tr>
+                                <td><code>pip list --outdated</code></td>
+                                <td>Check for updates</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener">Python Docs — venv</a></li>
+                    <li><a href="https://pip.pypa.io/en/stable/user_guide/" target="_blank" rel="noopener">pip User Guide</a></li>
+                    <li><a href="https://docs.python.org/3/tutorial/modules.html" target="_blank" rel="noopener">Python Docs — Modules</a></li>
+                    <li><a href="https://packaging.python.org/en/latest/" target="_blank" rel="noopener">Python Packaging User Guide</a></li>
+                    <li><a href="https://peps.python.org/pep-0621/" target="_blank" rel="noopener">PEP 621 — pyproject.toml Metadata</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll put your environment skills to work with <strong>Working with APIs</strong> — using the <code>requests</code> library to interact with REST APIs, parsing JSON responses, handling authentication, and building a data dashboard.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎉 Module 3 Complete!</h3>
+                    <p>You've completed the <strong>Pythonic Code &amp; Performance</strong> module! You can now write elegant comprehensions, build memory-efficient generators, leverage itertools/functools, and manage projects with virtual environments. You're fully equipped for real-world Python development.</p>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_08.html" class="prev-lesson">← Previous: Itertools &amp; Functional Patterns</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_10.html" class="next-lesson">Next: Working with APIs →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

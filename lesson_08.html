@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Master Python's itertools module and functional programming patterns — itertools combinatorics, functools.reduce, lru_cache, partial, wraps, and functional vs imperative style — Intermediate Python Lesson 8.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Itertools &amp; Functional Patterns - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 3</a></li>
+            <li aria-current="page">Lesson 8: Itertools &amp; Functional Patterns</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>🧰 Lesson 8: Itertools &amp; Functional Patterns</h1>
+                <p class="lead">Unlock Python's powerful <code>itertools</code> module for advanced iteration, and master <code>functools</code> tools like <code>lru_cache</code>, <code>reduce</code>, <code>partial</code>, and <code>wraps</code> to write cleaner, faster, more composable code.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Use <code>itertools</code> infinite iterators: <code>count</code>, <code>cycle</code>, and <code>repeat</code></li>
+                        <li>Generate combinations and permutations with <code>itertools</code> combinatoric tools</li>
+                        <li>Chain, slice, group, and filter iterables with <code>itertools</code> terminating iterators</li>
+                        <li>Aggregate data with <code>functools.reduce</code></li>
+                        <li>Cache expensive function calls with <code>functools.lru_cache</code></li>
+                        <li>Create specialized functions with <code>functools.partial</code></li>
+                        <li>Preserve function metadata in decorators with <code>functools.wraps</code></li>
+                        <li>Recognize when a functional approach is clearer than an imperative one</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60–75 minutes</p>
+                    <p><strong>Prerequisites:</strong> Generators, comprehensions, and basic decorator knowledge</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">Why itertools &amp; functools?</a></li>
+                        <li><a href="#section2" class="toc-link">Infinite Iterators</a></li>
+                        <li><a href="#section3" class="toc-link">Combinatoric Iterators</a></li>
+                        <li><a href="#section4" class="toc-link">Terminating Iterators</a></li>
+                        <li><a href="#section5" class="toc-link"><code>functools.reduce</code></a></li>
+                        <li><a href="#section6" class="toc-link"><code>functools.lru_cache</code></a></li>
+                        <li><a href="#section7" class="toc-link"><code>functools.partial</code></a></li>
+                        <li><a href="#section8" class="toc-link">Decorators &amp; <code>functools.wraps</code></a></li>
+                        <li><a href="#section9" class="toc-link">Functional vs. Imperative Style</a></li>
+                        <li><a href="#section10" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section11" class="toc-link">Best Practices</a></li>
+                        <li><a href="#section12" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: Why itertools & functools? -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🤔 Why itertools &amp; functools?</h2>
+
+                <p>In the previous lesson, you learned to build generators and chain them into pipelines. Python's standard library takes this further with two battle-tested modules:</p>
+
+                <ul>
+                    <li><strong><code>itertools</code></strong> — a toolkit of fast, memory-efficient building blocks for iteration. Think of it as a box of Lego pieces for working with sequences.</li>
+                    <li><strong><code>functools</code></strong> — higher-order functions and utilities that let you transform, cache, and compose functions themselves.</li>
+                </ul>
+
+                <p>Together, they let you express complex data transformations in a few readable lines — without reinventing the wheel.</p>
+
+                <pre><code class="language-python">import itertools
+import functools
+
+# Example: Get the top 3 most expensive items per category
+# Without itertools — lots of manual bookkeeping
+# With itertools — clean and declarative
+
+from itertools import groupby
+from operator import itemgetter
+
+products = [
+    ("Electronics", "Laptop", 999),
+    ("Electronics", "Phone", 699),
+    ("Electronics", "Tablet", 449),
+    ("Books", "Python Crash Course", 35),
+    ("Books", "Clean Code", 40),
+    ("Books", "DDIA", 45),
+]
+
+# Sort then group — groupby needs sorted input
+products.sort(key=itemgetter(0))
+for category, items in groupby(products, key=itemgetter(0)):
+    top = list(itertools.islice(items, 2))
+    print(f"{category}: {[name for _, name, _ in top]}")
+# Books: ['Clean Code', 'DDIA']
+# Electronics: ['Laptop', 'Phone']</code></pre>
+
+                <div class="card card-accent">
+                    <h4>📖 Key Terms</h4>
+                    <p><strong>Higher-order function:</strong> A function that takes another function as an argument or returns one. Examples: <code>map()</code>, <code>filter()</code>, <code>reduce()</code>, decorators.</p>
+                    <p><strong>Pure function:</strong> A function that always returns the same output for the same input and has no side effects. Easy to test, cache, and reason about.</p>
+                    <p><strong>Lazy iterator:</strong> An object that produces values on demand rather than storing them all in memory. Every <code>itertools</code> function returns one.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: Infinite Iterators -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>♾️ Infinite Iterators</h2>
+
+                <p>These three <code>itertools</code> functions produce values <em>forever</em> — you must limit them with <code>islice()</code>, a <code>break</code>, or a <code>takewhile()</code>.</p>
+
+                <h3><code>count(start=0, step=1)</code> — Endless Counter</h3>
+
+                <pre><code class="language-python">from itertools import count, islice
+
+# count() is like range() with no stop
+for i in count(10, 3):
+    if i > 25:
+        break
+    print(i, end=" ")
+# 10 13 16 19 22 25
+
+# Auto-generate IDs
+ids = count(1)
+users = ["Alice", "Bob", "Carlos"]
+user_records = [{"id": next(ids), "name": name} for name in users]
+print(user_records)
+# [{'id': 1, 'name': 'Alice'}, {'id': 2, 'name': 'Bob'}, {'id': 3, 'name': 'Carlos'}]
+
+# Use with zip to add indices (like enumerate, but customizable)
+data = ["a", "b", "c", "d"]
+indexed = list(zip(count(100), data))
+print(indexed)
+# [(100, 'a'), (101, 'b'), (102, 'c'), (103, 'd')]</code></pre>
+
+                <h3><code>cycle(iterable)</code> — Loop Forever</h3>
+
+                <pre><code class="language-python">from itertools import cycle, islice
+
+# Cycle repeats the iterable endlessly
+colors = cycle(["red", "green", "blue"])
+print([next(colors) for _ in range(7)])
+# ['red', 'green', 'blue', 'red', 'green', 'blue', 'red']
+
+# Round-robin assignment
+teams = cycle(["Alpha", "Beta", "Gamma"])
+tasks = ["Task A", "Task B", "Task C", "Task D", "Task E"]
+assignments = {task: next(teams) for task in tasks}
+print(assignments)
+# {'Task A': 'Alpha', 'Task B': 'Beta', 'Task C': 'Gamma',
+#  'Task D': 'Alpha', 'Task E': 'Beta'}
+
+# Alternating row styles for a table
+styles = cycle(["even", "odd"])
+rows = ["Row 1", "Row 2", "Row 3", "Row 4"]
+styled = [(row, next(styles)) for row in rows]
+print(styled)
+# [('Row 1', 'even'), ('Row 2', 'odd'), ('Row 3', 'even'), ('Row 4', 'odd')]</code></pre>
+
+                <h3><code>repeat(value, times=None)</code> — Same Value Repeatedly</h3>
+
+                <pre><code class="language-python">from itertools import repeat
+
+# Repeat a value n times
+zeros = list(repeat(0, 5))
+print(zeros)  # [0, 0, 0, 0, 0]
+
+# Useful with map() for element-wise operations
+import operator
+bases = [2, 3, 4, 5]
+# Raise each base to the power of 3
+cubes = list(map(operator.pow, bases, repeat(3)))
+print(cubes)  # [8, 27, 64, 125]
+
+# Create a grid of default values
+grid = [list(repeat(".", 5)) for _ in range(3)]
+for row in grid:
+    print(row)
+# ['.', '.', '.', '.', '.']
+# ['.', '.', '.', '.', '.']
+# ['.', '.', '.', '.', '.']</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Infinite Means Infinite</h4>
+                    <p>Never pass <code>count()</code> or <code>cycle()</code> directly to <code>list()</code> — your program will run out of memory and hang. Always limit them with <code>islice()</code>, <code>takewhile()</code>, <code>zip()</code> with a finite iterable, or a manual <code>break</code>.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: Combinatoric Iterators -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>🎲 Combinatoric Iterators</h2>
+
+                <p>These functions generate every possible arrangement or selection from an iterable — useful for brute-force search, testing, scheduling, and puzzle solving.</p>
+
+                <h3><code>product(*iterables, repeat=1)</code> — Cartesian Product</h3>
+
+                <pre><code class="language-python">from itertools import product
+
+# All combinations of two dice
+dice_rolls = list(product(range(1, 7), repeat=2))
+print(f"Total rolls: {len(dice_rolls)}")  # 36
+print(dice_rolls[:6])
+# [(1,1), (1,2), (1,3), (1,4), (1,5), (1,6)]
+
+# Cross-join two lists
+sizes = ["S", "M", "L"]
+colors = ["Red", "Blue"]
+variants = list(product(sizes, colors))
+print(variants)
+# [('S','Red'), ('S','Blue'), ('M','Red'), ('M','Blue'), ('L','Red'), ('L','Blue')]
+
+# Binary strings of length 4
+bits = list(product("01", repeat=4))
+print(["".join(b) for b in bits[:5]])
+# ['0000', '0001', '0010', '0011', '0100']</code></pre>
+
+                <h3><code>permutations(iterable, r=None)</code> — All Orderings</h3>
+
+                <pre><code class="language-python">from itertools import permutations
+
+# All orderings of 3 items
+perms = list(permutations(["A", "B", "C"]))
+print(f"Total: {len(perms)}")  # 6 (= 3!)
+for p in perms:
+    print(p)
+# ('A', 'B', 'C')
+# ('A', 'C', 'B')
+# ('B', 'A', 'C')
+# ('B', 'C', 'A')
+# ('C', 'A', 'B')
+# ('C', 'B', 'A')
+
+# 2-letter permutations from 4 letters
+pairs = list(permutations("ABCD", 2))
+print(f"Total: {len(pairs)}")  # 12 (= 4 × 3)
+print(pairs[:6])
+# [('A','B'), ('A','C'), ('A','D'), ('B','A'), ('B','C'), ('B','D')]</code></pre>
+
+                <h3><code>combinations(iterable, r)</code> — Choose Without Order</h3>
+
+                <pre><code class="language-python">from itertools import combinations, combinations_with_replacement
+
+# Choose 2 from 4 players — order doesn't matter
+teams = list(combinations(["Alice", "Bob", "Carlos", "Dana"], 2))
+print(f"Total teams: {len(teams)}")  # 6 (= 4C2)
+for team in teams:
+    print(team)
+# ('Alice', 'Bob')
+# ('Alice', 'Carlos')
+# ('Alice', 'Dana')
+# ('Bob', 'Carlos')
+# ('Bob', 'Dana')
+# ('Carlos', 'Dana')
+
+# combinations_with_replacement allows repeated elements
+# Scoops of ice cream (can pick same flavor twice)
+scoops = list(combinations_with_replacement(["vanilla", "chocolate", "strawberry"], 2))
+print(scoops)
+# [('vanilla', 'vanilla'), ('vanilla', 'chocolate'),
+#  ('vanilla', 'strawberry'), ('chocolate', 'chocolate'),
+#  ('chocolate', 'strawberry'), ('strawberry', 'strawberry')]</code></pre>
+
+                <!-- SVG: Combinatorics comparison -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of product, permutations, and combinations from {A, B, C} choosing 2" style="max-width: 100%; height: auto;">
+                        <!-- product -->
+                        <rect x="10" y="10" width="195" height="180" rx="10" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="107" y="36" text-anchor="middle" fill="#6366f1" font-size="13" font-weight="bold">product (r=2)</text>
+                        <text x="107" y="56" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Order matters, repeats OK</text>
+                        <text x="107" y="78" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">AA AB AC</text>
+                        <text x="107" y="96" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">BA BB BC</text>
+                        <text x="107" y="114" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">CA CB CC</text>
+                        <text x="107" y="142" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="bold">9 results (3²)</text>
+                        <text x="107" y="162" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">n^r items</text>
+
+                        <!-- permutations -->
+                        <rect x="222" y="10" width="195" height="180" rx="10" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="319" y="36" text-anchor="middle" fill="#3b82f6" font-size="13" font-weight="bold">permutations (r=2)</text>
+                        <text x="319" y="56" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Order matters, no repeats</text>
+                        <text x="319" y="78" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">AB AC</text>
+                        <text x="319" y="96" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">BA BC</text>
+                        <text x="319" y="114" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">CA CB</text>
+                        <text x="319" y="142" text-anchor="middle" fill="#3b82f6" font-size="12" font-weight="bold">6 results (3!/(3-2)!)</text>
+                        <text x="319" y="162" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">n!/(n−r)! items</text>
+
+                        <!-- combinations -->
+                        <rect x="434" y="10" width="195" height="180" rx="10" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2"/>
+                        <text x="531" y="36" text-anchor="middle" fill="#10b981" font-size="13" font-weight="bold">combinations (r=2)</text>
+                        <text x="531" y="56" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Order doesn't matter, no repeats</text>
+                        <text x="531" y="84" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">AB</text>
+                        <text x="531" y="102" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">AC</text>
+                        <text x="531" y="120" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">BC</text>
+                        <text x="531" y="148" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">3 results (3C2)</text>
+                        <text x="531" y="168" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">n!/r!(n−r)! items</text>
+                    </svg>
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 Which Combinatoric Do I Need?</h4>
+                    <p>Ask two questions: <strong>Does order matter?</strong> (AB ≠ BA?) and <strong>Can elements repeat?</strong></p>
+                    <p>Order + repeats → <code>product</code> · Order, no repeats → <code>permutations</code> · No order, no repeats → <code>combinations</code> · No order + repeats → <code>combinations_with_replacement</code></p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: Terminating Iterators -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>🔧 Terminating Iterators</h2>
+
+                <p>These are the workhorses of <code>itertools</code> — they consume one or more iterables and produce a new iterable. All of them are lazy.</p>
+
+                <h3><code>chain(*iterables)</code> — Concatenate Iterables</h3>
+
+                <pre><code class="language-python">from itertools import chain
+
+# Flatten multiple lists into one stream
+list1 = [1, 2, 3]
+list2 = [4, 5]
+list3 = [6, 7, 8, 9]
+
+combined = list(chain(list1, list2, list3))
+print(combined)  # [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+# chain.from_iterable — when you have a list of lists
+nested = [[1, 2], [3, 4], [5, 6]]
+flat = list(chain.from_iterable(nested))
+print(flat)  # [1, 2, 3, 4, 5, 6]
+
+# Combine generators without loading everything
+def evens(n):
+    return (x for x in range(0, n, 2))
+def odds(n):
+    return (x for x in range(1, n, 2))
+
+all_nums = list(chain(evens(6), odds(6)))
+print(all_nums)  # [0, 2, 4, 1, 3, 5]</code></pre>
+
+                <h3><code>islice(iterable, stop)</code> — Slice Any Iterable</h3>
+
+                <pre><code class="language-python">from itertools import islice, count
+
+# islice works on ANY iterable — unlike [start:stop] which needs a sequence
+# Take the first 5 values from an infinite counter
+first_five = list(islice(count(100), 5))
+print(first_five)  # [100, 101, 102, 103, 104]
+
+# islice(iterable, start, stop, step)
+# Skip first 2, take next 4
+middle = list(islice(range(20), 2, 6))
+print(middle)  # [2, 3, 4, 5]
+
+# Every 3rd item from a generator
+thirds = list(islice(range(30), 0, 30, 3))
+print(thirds)  # [0, 3, 6, 9, 12, 15, 18, 21, 24, 27]
+
+# Head of a file — without reading the entire file
+def head(filepath, n=5):
+    """Print first n lines of a file."""
+    with open(filepath) as f:
+        for line in islice(f, n):
+            print(line, end="")</code></pre>
+
+                <h3><code>groupby(iterable, key=None)</code> — Group Consecutive Items</h3>
+
+                <pre><code class="language-python">from itertools import groupby
+from operator import itemgetter
+
+# IMPORTANT: groupby only groups CONSECUTIVE equal elements
+# You must sort by the key first!
+
+sales = [
+    ("Electronics", "Laptop", 999),
+    ("Books", "Python Crash Course", 35),
+    ("Electronics", "Phone", 699),
+    ("Books", "Clean Code", 40),
+    ("Electronics", "Tablet", 449),
+]
+
+# Sort by category first
+sales.sort(key=itemgetter(0))
+
+# Now group
+for category, items in groupby(sales, key=itemgetter(0)):
+    item_list = list(items)
+    total = sum(price for _, _, price in item_list)
+    print(f"{category}: {len(item_list)} items, ${total}")
+# Books: 2 items, $75
+# Electronics: 3 items, $2147</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ groupby Requires Sorted Input</h4>
+                    <p><code>groupby()</code> only groups <strong>consecutive</strong> elements with the same key. If your data isn't sorted by the grouping key, you'll get multiple groups for the same key. Always <code>sort()</code> first, or use <code>defaultdict(list)</code> for unsorted data.</p>
+                </div>
+
+                <h3><code>takewhile</code> &amp; <code>dropwhile</code> — Conditional Slicing</h3>
+
+                <pre><code class="language-python">from itertools import takewhile, dropwhile
+
+# takewhile — yield items WHILE condition is true, stop at first False
+data = [2, 4, 6, 8, 1, 3, 5, 10, 12]
+
+leading_evens = list(takewhile(lambda x: x % 2 == 0, data))
+print(leading_evens)  # [2, 4, 6, 8]  — stops at 1
+
+# dropwhile — skip items WHILE condition is true, then yield the rest
+after_evens = list(dropwhile(lambda x: x % 2 == 0, data))
+print(after_evens)  # [1, 3, 5, 10, 12]  — starts from 1
+
+# Practical: Skip header lines in a file
+lines = ["# Comment 1", "# Comment 2", "Name,Age", "Alice,30", "Bob,25"]
+data_lines = list(dropwhile(lambda l: l.startswith("#"), lines))
+print(data_lines)
+# ['Name,Age', 'Alice,30', 'Bob,25']</code></pre>
+
+                <h3><code>zip_longest(*iterables, fillvalue=None)</code></h3>
+
+                <pre><code class="language-python">from itertools import zip_longest
+
+# Built-in zip stops at the shortest iterable
+names = ["Alice", "Bob", "Carlos"]
+scores = [95, 87]
+
+print(list(zip(names, scores)))
+# [('Alice', 95), ('Bob', 87)]  — Carlos dropped!
+
+# zip_longest pads the shorter iterables
+print(list(zip_longest(names, scores, fillvalue="N/A")))
+# [('Alice', 95), ('Bob', 87), ('Carlos', 'N/A')]</code></pre>
+
+                <h3>Other Useful Tools</h3>
+
+                <pre><code class="language-python">from itertools import accumulate, starmap, filterfalse
+import operator
+
+# accumulate — running totals (or any running operation)
+values = [1, 2, 3, 4, 5]
+running_sum = list(accumulate(values))
+print(running_sum)  # [1, 3, 6, 10, 15]
+
+running_product = list(accumulate(values, operator.mul))
+print(running_product)  # [1, 2, 6, 24, 120]
+
+running_max = list(accumulate(values, max))
+print(running_max)  # [1, 2, 3, 4, 5]
+
+# starmap — like map(), but unpacks argument tuples
+points = [(2, 5), (3, 2), (10, 3)]
+powers = list(starmap(pow, points))
+print(powers)  # [32, 9, 1000]  (2⁵, 3², 10³)
+
+# filterfalse — opposite of filter
+nums = range(10)
+odds = list(filterfalse(lambda x: x % 2 == 0, nums))
+print(odds)  # [1, 3, 5, 7, 9]</code></pre>
+
+                <!-- Mermaid: itertools categories -->
+                <div class="mermaid">
+                    graph TD
+                        A["🧰 itertools"] --> B["♾️ Infinite"]
+                        A --> C["🎲 Combinatoric"]
+                        A --> D["🔧 Terminating"]
+                        B --> B1["count()"]
+                        B --> B2["cycle()"]
+                        B --> B3["repeat()"]
+                        C --> C1["product()"]
+                        C --> C2["permutations()"]
+                        C --> C3["combinations()"]
+                        D --> D1["chain()"]
+                        D --> D2["islice()"]
+                        D --> D3["groupby()"]
+                        D --> D4["accumulate()"]
+                        D --> D5["takewhile() / dropwhile()"]
+                        style A fill:#6366f1,color:#fff
+                        style B fill:#f59e0b,color:#fff
+                        style C fill:#3b82f6,color:#fff
+                        style D fill:#10b981,color:#fff
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: functools.reduce -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>🔻 <code>functools.reduce</code></h2>
+
+                <p><code>reduce()</code> takes a two-argument function and applies it cumulatively to the items of an iterable, reducing it to a single value — like <code>accumulate()</code> but returns only the final result.</p>
+
+                <pre><code class="language-python">from functools import reduce
+
+# Sum of all values (same as sum(), but shows the concept)
+total = reduce(lambda a, b: a + b, [1, 2, 3, 4, 5])
+print(total)  # 15
+
+# How it works step by step:
+# Step 1: a=1, b=2 → 3
+# Step 2: a=3, b=3 → 6
+# Step 3: a=6, b=4 → 10
+# Step 4: a=10, b=5 → 15</code></pre>
+
+                <!-- SVG: Reduce step by step -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 640 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="reduce step-by-step: 1,2,3,4,5 reducing to 15 via addition" style="max-width: 100%; height: auto;">
+                        <defs>
+                            <marker id="arrowhead08" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="var(--border-color, #e2e8f0)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Step boxes -->
+                        <rect x="10" y="20" width="105" height="50" rx="8" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="62" y="42" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">1 + 2 = 3</text>
+                        <text x="62" y="60" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Step 1</text>
+
+                        <line x1="115" y1="45" x2="135" y2="45" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead08)"/>
+
+                        <rect x="135" y="20" width="105" height="50" rx="8" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="187" y="42" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">3 + 3 = 6</text>
+                        <text x="187" y="60" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Step 2</text>
+
+                        <line x1="240" y1="45" x2="260" y2="45" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead08)"/>
+
+                        <rect x="260" y="20" width="105" height="50" rx="8" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="312" y="42" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">6 + 4 = 10</text>
+                        <text x="312" y="60" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Step 3</text>
+
+                        <line x1="365" y1="45" x2="385" y2="45" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead08)"/>
+
+                        <rect x="385" y="20" width="105" height="50" rx="8" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="437" y="42" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">10 + 5 = 15</text>
+                        <text x="437" y="60" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Step 4</text>
+
+                        <line x1="490" y1="45" x2="510" y2="45" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead08)"/>
+
+                        <!-- Result -->
+                        <rect x="510" y="15" width="110" height="60" rx="10" fill="#10b981" opacity="0.15" stroke="#10b981" stroke-width="2"/>
+                        <text x="565" y="42" text-anchor="middle" fill="#10b981" font-size="20" font-weight="bold">15</text>
+                        <text x="565" y="62" text-anchor="middle" fill="#10b981" font-size="11">Final result</text>
+
+                        <!-- Input label -->
+                        <text x="320" y="105" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12">reduce(lambda a, b: a + b, <tspan font-family="monospace">[1, 2, 3, 4, 5]</tspan>)</text>
+                        <text x="320" y="125" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Each step feeds its result as 'a' into the next step</text>
+                    </svg>
+                </div>
+
+                <h3>Practical Uses</h3>
+
+                <pre><code class="language-python">from functools import reduce
+import operator
+
+# Product of all numbers
+numbers = [2, 3, 4, 5]
+product = reduce(operator.mul, numbers)
+print(product)  # 120
+
+# With an initial value (handles empty lists safely)
+total = reduce(operator.add, [], 0)
+print(total)  # 0 (without initializer, empty list raises TypeError)
+
+# Flatten a list of lists
+nested = [[1, 2], [3, 4], [5, 6]]
+flat = reduce(operator.add, nested)
+print(flat)  # [1, 2, 3, 4, 5, 6]
+
+# Deep merge dictionaries (left to right)
+dicts = [
+    {"a": 1, "b": 2},
+    {"b": 3, "c": 4},
+    {"c": 5, "d": 6},
+]
+merged = reduce(lambda a, b: {**a, **b}, dicts)
+print(merged)  # {'a': 1, 'b': 3, 'c': 5, 'd': 6}
+
+# Find the longest string
+words = ["hello", "magnificent", "world", "python"]
+longest = reduce(lambda a, b: a if len(a) >= len(b) else b, words)
+print(longest)  # magnificent</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 reduce vs. Built-in Alternatives</h4>
+                    <p>Python has built-in functions for common reductions: <code>sum()</code>, <code>max()</code>, <code>min()</code>, <code>any()</code>, <code>all()</code>. Prefer these when they fit — they're faster and more readable. Reach for <code>reduce()</code> when you have a custom two-argument operation (like merging dicts or finding the GCD of a list).</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: functools.lru_cache -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>⚡ <code>functools.lru_cache</code></h2>
+
+                <p><code>lru_cache</code> is a decorator that caches function results. If the function is called again with the same arguments, it returns the cached result instantly instead of recomputing. "LRU" stands for <strong>Least Recently Used</strong> — when the cache is full, the oldest unused entries are evicted.</p>
+
+                <h3>The Fibonacci Problem</h3>
+
+                <pre><code class="language-python">import time
+from functools import lru_cache
+
+# Without cache — exponential time, VERY slow for large n
+def fib_slow(n):
+    if n < 2:
+        return n
+    return fib_slow(n - 1) + fib_slow(n - 2)
+
+start = time.perf_counter()
+print(fib_slow(35))  # 9227465
+print(f"Time: {time.perf_counter() - start:.3f}s")
+# Time: ~3-5 seconds!
+
+# With lru_cache — instant!
+@lru_cache(maxsize=None)  # None = unlimited cache
+def fib_fast(n):
+    if n < 2:
+        return n
+    return fib_fast(n - 1) + fib_fast(n - 2)
+
+start = time.perf_counter()
+print(fib_fast(35))  # 9227465
+print(f"Time: {time.perf_counter() - start:.6f}s")
+# Time: ~0.000050s — about 100,000x faster!</code></pre>
+
+                <h3>How It Works</h3>
+
+                <pre><code class="language-python">@lru_cache(maxsize=128)  # Cache up to 128 unique argument combos
+def expensive_lookup(user_id, include_details=False):
+    """Simulate a slow database query."""
+    print(f"  [DB Query] Looking up user {user_id}...")
+    time.sleep(0.5)
+    return {"id": user_id, "name": f"User_{user_id}"}
+
+# First call — actually runs the function
+result1 = expensive_lookup(42)       # Prints [DB Query] and takes 0.5s
+# Second call with same args — returns cached result instantly
+result2 = expensive_lookup(42)       # No print, instant!
+# Different args — cache miss, runs the function
+result3 = expensive_lookup(99)       # Prints [DB Query] and takes 0.5s
+
+# Check cache stats
+print(expensive_lookup.cache_info())
+# CacheInfo(hits=1, misses=2, maxsize=128, currsize=2)</code></pre>
+
+                <h3>Cache Management</h3>
+
+                <pre><code class="language-python">@lru_cache(maxsize=256)
+def fetch_config(key):
+    print(f"  Loading {key} from disk...")
+    return f"value_for_{key}"
+
+fetch_config("database_url")
+fetch_config("api_key")
+fetch_config("database_url")  # Cached — no disk read
+
+# View cache stats
+print(fetch_config.cache_info())
+# CacheInfo(hits=1, misses=2, maxsize=256, currsize=2)
+
+# Clear the cache (useful when underlying data changes)
+fetch_config.cache_clear()
+print(fetch_config.cache_info())
+# CacheInfo(hits=0, misses=0, maxsize=256, currsize=0)</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ lru_cache Requirements</h4>
+                    <p>All function arguments must be <strong>hashable</strong> (immutable). You can't cache a function that takes a list or dict as an argument — use tuples or frozensets instead. Also, don't cache functions with <strong>side effects</strong> or that depend on external state (like the current time).</p>
+                </div>
+
+                <div class="card card-accent">
+                    <h4>📖 Python 3.9+: <code>@cache</code></h4>
+                    <p>Python 3.9 added <code>functools.cache</code> — a simpler alias for <code>lru_cache(maxsize=None)</code>. Use it when you want unlimited caching without specifying a max size:</p>
+                    <pre><code class="language-python">from functools import cache
+
+@cache
+def factorial(n):
+    return n * factorial(n - 1) if n else 1</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: functools.partial -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🔌 <code>functools.partial</code></h2>
+
+                <p><code>partial()</code> creates a new function with some arguments pre-filled — a technique called <strong>partial application</strong>. It's useful for adapting a general function to a more specific use case.</p>
+
+                <pre><code class="language-python">from functools import partial
+
+# Start with a general function
+def power(base, exponent):
+    return base ** exponent
+
+# Create specialized versions
+square = partial(power, exponent=2)
+cube = partial(power, exponent=3)
+
+print(square(5))  # 25
+print(cube(5))    # 125
+print(square(9))  # 81</code></pre>
+
+                <h3>Practical Examples</h3>
+
+                <pre><code class="language-python">from functools import partial
+
+# 1. Pre-configure a logging function
+def log(level, message, timestamp=None):
+    ts = timestamp or "now"
+    print(f"[{level}] {ts}: {message}")
+
+info = partial(log, "INFO")
+error = partial(log, "ERROR")
+debug = partial(log, "DEBUG")
+
+info("Server started")    # [INFO] now: Server started
+error("Disk full!")        # [ERROR] now: Disk full!
+debug("x = 42")           # [DEBUG] now: x = 42
+
+# 2. Pre-configure int() for different bases
+from_binary = partial(int, base=2)
+from_hex = partial(int, base=16)
+
+print(from_binary("1010"))  # 10
+print(from_hex("ff"))       # 255
+
+# 3. Create a specialized sort
+students = [
+    {"name": "Alice", "gpa": 3.9},
+    {"name": "Bob", "gpa": 3.2},
+    {"name": "Carlos", "gpa": 3.7},
+]
+
+# Instead of writing a lambda each time
+sort_by_gpa = partial(sorted, key=lambda s: s["gpa"], reverse=True)
+top_students = sort_by_gpa(students)
+print([s["name"] for s in top_students])
+# ['Alice', 'Carlos', 'Bob']</code></pre>
+
+                <h3><code>partial</code> with Callbacks</h3>
+
+                <pre><code class="language-python">from functools import partial
+
+def apply_discount(price, discount_pct):
+    """Apply a percentage discount to a price."""
+    return round(price * (1 - discount_pct / 100), 2)
+
+# Create discount tiers
+black_friday = partial(apply_discount, discount_pct=30)
+member_discount = partial(apply_discount, discount_pct=10)
+clearance = partial(apply_discount, discount_pct=50)
+
+print(black_friday(100))     # 70.0
+print(member_discount(100))  # 90.0
+print(clearance(100))        # 50.0
+
+# Use with map for batch processing
+prices = [29.99, 49.99, 99.99, 149.99]
+sale_prices = list(map(black_friday, prices))
+print(sale_prices)  # [21.0, 35.0, 70.0, 105.0]</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 partial vs. Lambda</h4>
+                    <p>Both <code>partial(power, exponent=2)</code> and <code>lambda x: power(x, exponent=2)</code> do the same thing. Prefer <code>partial</code> when you're simply freezing arguments — it's more explicit about intent, has a useful <code>repr</code>, and is slightly faster. Use lambdas when you need to transform arguments or add logic.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Decorators & functools.wraps -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🎀 Decorators &amp; <code>functools.wraps</code></h2>
+
+                <p>A <strong>decorator</strong> is a function that takes a function and returns a modified version of it. It's one of the most powerful patterns in Python for adding behavior without changing the original function's code.</p>
+
+                <h3>Building a Decorator</h3>
+
+                <pre><code class="language-python">import time
+
+def timer(func):
+    """Decorator that measures execution time."""
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        print(f"  ⏱️ {func.__name__} took {elapsed:.4f}s")
+        return result
+    return wrapper
+
+@timer
+def slow_function(n):
+    """Simulate a slow operation."""
+    total = sum(i ** 2 for i in range(n))
+    return total
+
+result = slow_function(1_000_000)
+# ⏱️ slow_function took 0.1234s</code></pre>
+
+                <h3>The Problem: Lost Metadata</h3>
+
+                <pre><code class="language-python"># Without @wraps, the decorator hides the original function's identity
+print(slow_function.__name__)   # 'wrapper' — not 'slow_function'!
+print(slow_function.__doc__)    # None — the docstring is gone!
+help(slow_function)             # Shows wrapper's info, not the original</code></pre>
+
+                <h3>The Fix: <code>@functools.wraps</code></h3>
+
+                <pre><code class="language-python">import time
+from functools import wraps
+
+def timer(func):
+    """Decorator that measures execution time."""
+    @wraps(func)  # ← Preserves the original function's metadata
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        print(f"  ⏱️ {func.__name__} took {elapsed:.4f}s")
+        return result
+    return wrapper
+
+@timer
+def slow_function(n):
+    """Simulate a slow operation."""
+    total = sum(i ** 2 for i in range(n))
+    return total
+
+# Now metadata is preserved!
+print(slow_function.__name__)   # 'slow_function' ✅
+print(slow_function.__doc__)    # 'Simulate a slow operation.' ✅</code></pre>
+
+                <h3>More Decorator Patterns</h3>
+
+                <pre><code class="language-python">from functools import wraps
+
+# Retry decorator — retries a function on failure
+def retry(max_attempts=3, delay=1):
+    """Decorator factory that retries on exceptions."""
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    if attempt == max_attempts:
+                        raise
+                    print(f"  Attempt {attempt} failed: {e}. Retrying...")
+                    time.sleep(delay)
+        return wrapper
+    return decorator
+
+@retry(max_attempts=3, delay=0.5)
+def fetch_data(url):
+    """Fetch data from an API."""
+    import random
+    if random.random() < 0.7:
+        raise ConnectionError("Network timeout")
+    return {"status": "ok"}
+
+# Validate arguments decorator
+def validate_positive(func):
+    """Ensure all numeric arguments are positive."""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        for arg in args:
+            if isinstance(arg, (int, float)) and arg < 0:
+                raise ValueError(f"Expected positive number, got {arg}")
+        return func(*args, **kwargs)
+    return wrapper
+
+@validate_positive
+def calculate_area(width, height):
+    """Calculate rectangle area."""
+    return width * height
+
+print(calculate_area(5, 3))   # 15
+# calculate_area(-1, 3)       # ValueError: Expected positive number, got -1</code></pre>
+
+                <div class="card card-success">
+                    <h4>✅ Always Use <code>@wraps</code></h4>
+                    <p>Every time you write a decorator, include <code>@wraps(func)</code> on the inner wrapper function. It costs nothing and preserves <code>__name__</code>, <code>__doc__</code>, <code>__module__</code>, and <code>__qualname__</code>. Without it, debugging tools, documentation generators, and serialization libraries can break.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Functional vs. Imperative Style -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>⚖️ Functional vs. Imperative Style</h2>
+
+                <p>Python supports both <strong>imperative</strong> (step-by-step mutation) and <strong>functional</strong> (transformation pipeline) styles. Neither is universally better — the best choice depends on the task.</p>
+
+                <h3>Side-by-Side Comparison</h3>
+
+                <pre><code class="language-python"># TASK: From a list of orders, get the total revenue
+# for completed orders over $50, with a 10% tax.
+
+orders = [
+    {"id": 1, "status": "complete", "amount": 120},
+    {"id": 2, "status": "pending", "amount": 45},
+    {"id": 3, "status": "complete", "amount": 30},
+    {"id": 4, "status": "complete", "amount": 200},
+    {"id": 5, "status": "cancelled", "amount": 75},
+    {"id": 6, "status": "complete", "amount": 55},
+]</code></pre>
+
+                <pre><code class="language-python"># ─── IMPERATIVE STYLE ───
+total = 0
+for order in orders:
+    if order["status"] == "complete":
+        if order["amount"] > 50:
+            total += order["amount"] * 1.10
+print(f"Total: ${total:.2f}")
+# Total: $412.50</code></pre>
+
+                <pre><code class="language-python"># ─── FUNCTIONAL STYLE ───
+from functools import reduce
+
+total = reduce(
+    lambda acc, amt: acc + amt,
+    (order["amount"] * 1.10
+     for order in orders
+     if order["status"] == "complete" and order["amount"] > 50),
+    0  # initial value
+)
+print(f"Total: ${total:.2f}")
+# Total: $412.50</code></pre>
+
+                <pre><code class="language-python"># ─── PYTHONIC MIDDLE GROUND ───
+# Use comprehensions/generators but stay readable
+qualifying = (
+    order["amount"] * 1.10
+    for order in orders
+    if order["status"] == "complete" and order["amount"] > 50
+)
+total = sum(qualifying)
+print(f"Total: ${total:.2f}")
+# Total: $412.50</code></pre>
+
+                <h3>When to Use Each Style</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Use Functional When…</th>
+                                <th>Use Imperative When…</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Transforming data through a pipeline (filter → map → reduce)</td>
+                                <td>Logic has complex branching or state that changes over time</td>
+                            </tr>
+                            <tr>
+                                <td>Each step is a pure function (no side effects)</td>
+                                <td>You need side effects (print, write to file, update a database)</td>
+                            </tr>
+                            <tr>
+                                <td>You want to compose reusable pieces</td>
+                                <td>The step-by-step process is clearer than a one-liner</td>
+                            </tr>
+                            <tr>
+                                <td>Caching or memoization is beneficial</td>
+                                <td>Performance-critical mutation of large data structures in place</td>
+                            </tr>
+                            <tr>
+                                <td>You're working with <code>itertools</code> pipelines</td>
+                                <td>Collaborators are more comfortable with loops</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card card-accent">
+                    <h4>📖 The Pythonic Way</h4>
+                    <p>Python isn't a purely functional language — it's <strong>multi-paradigm</strong>. The Pythonic approach is pragmatic: use <code>map()</code>/<code>filter()</code> when the function already exists (like <code>str.upper</code>), use comprehensions for simple transforms, use loops for complex logic, and use <code>itertools</code>/<code>functools</code> when they make the code <em>more</em> readable, not less.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Exercises -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>🏋️ Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 1: itertools Toolkit</h3>
+                    <p><strong>Objective:</strong> Practice itertools combinatoric and terminating iterators.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Use <code>itertools.product</code> to generate all possible 3-character passwords from lowercase letters "a"–"d" and digits "0"–"2". Print the total count.</li>
+                        <li>Use <code>itertools.combinations</code> to find all 3-person teams from a list of 6 people. Print each team.</li>
+                        <li>Use <code>itertools.groupby</code> to group a list of words by their first letter (sort first!). Print each group with its count.</li>
+                        <li>Use <code>itertools.chain</code> and <code>islice</code> to merge three generators and take only the first 10 items.</li>
+                    </ol>
+
+                    <h4>Starter Code:</h4>
+                    <pre><code class="language-python">from itertools import product, combinations, groupby, chain, islice
+
+# 1. All 3-char passwords from "abcd" + "012"
+chars = "abcd012"
+passwords = # TODO — use product with repeat=3
+
+print(f"Total passwords: {len(passwords)}")
+# Should be 7³ = 343
+
+# 2. All 3-person teams from 6 people
+people = ["Alice", "Bob", "Carlos", "Dana", "Eve", "Frank"]
+teams = # TODO — use combinations
+
+for team in teams:
+    print(team)
+
+# 3. Group words by first letter
+words = ["apple", "avocado", "banana", "blueberry", "cherry", "cantaloupe", "apricot"]
+# TODO: sort words, then groupby first letter, print each group
+
+# 4. Merge three generators, take first 10
+gen1 = (x ** 2 for x in range(5))
+gen2 = (x ** 3 for x in range(5))
+gen3 = (x * 10 for x in range(5))
+first_10 = # TODO — chain then islice
+
+print(list(first_10))</code></pre>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>For passwords: <code>product(chars, repeat=3)</code> gives tuples, join each with <code>"".join()</code>. For groupby, remember to <code>sort()</code> by the same key first. The key function for first letter is <code>lambda w: w[0]</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">from itertools import product, combinations, groupby, chain, islice
+
+# 1. All 3-char passwords from "abcd" + "012"
+chars = "abcd012"
+passwords = ["".join(p) for p in product(chars, repeat=3)]
+print(f"Total passwords: {len(passwords)}")
+# Total passwords: 343
+print("First 5:", passwords[:5])
+# First 5: ['aaa', 'aab', 'aac', 'aad', 'aa0']
+
+# 2. All 3-person teams from 6 people
+people = ["Alice", "Bob", "Carlos", "Dana", "Eve", "Frank"]
+teams = list(combinations(people, 3))
+print(f"\nTotal teams: {len(teams)}")
+# Total teams: 20
+for team in teams[:5]:
+    print(team)
+# ('Alice', 'Bob', 'Carlos')
+# ('Alice', 'Bob', 'Dana')
+# ...
+
+# 3. Group words by first letter
+words = ["apple", "avocado", "banana", "blueberry", "cherry", "cantaloupe", "apricot"]
+words.sort(key=lambda w: w[0])
+
+print("\nWords grouped by first letter:")
+for letter, group in groupby(words, key=lambda w: w[0]):
+    items = list(group)
+    print(f"  {letter.upper()}: {items} ({len(items)} words)")
+# A: ['apple', 'apricot', 'avocado'] (3 words)
+# B: ['banana', 'blueberry'] (2 words)
+# C: ['cantaloupe', 'cherry'] (2 words)
+
+# 4. Merge three generators, take first 10
+gen1 = (x ** 2 for x in range(5))       # 0, 1, 4, 9, 16
+gen2 = (x ** 3 for x in range(5))       # 0, 1, 8, 27, 64
+gen3 = (x * 10 for x in range(5))       # 0, 10, 20, 30, 40
+
+first_10 = list(islice(chain(gen1, gen2, gen3), 10))
+print(f"\nFirst 10 from chained generators: {first_10}")
+# [0, 1, 4, 9, 16, 0, 1, 8, 27, 64]</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 2: functools Power-Ups</h3>
+                    <p><strong>Objective:</strong> Practice <code>lru_cache</code>, <code>partial</code>, <code>reduce</code>, and <code>wraps</code>.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Write a recursive <code>factorial(n)</code> function and decorate it with <code>@lru_cache</code>. Print cache stats after several calls.</li>
+                        <li>Use <code>functools.partial</code> to create a <code>to_celsius</code> converter from a general <code>convert_temp(value, from_unit, to_unit)</code> function.</li>
+                        <li>Use <code>functools.reduce</code> to compute the greatest common divisor (GCD) of a list of numbers.</li>
+                        <li>Write a <code>@log_calls</code> decorator that prints the function name and arguments on each call. Use <code>@wraps</code> to preserve metadata.</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>For GCD of a list, reduce over pairs using <code>math.gcd</code>: <code>reduce(math.gcd, numbers)</code>. For the temperature converter, the general function might look like <code>convert_temp(value, from_unit, to_unit)</code> and you'd partial-apply <code>from_unit="F"</code> and <code>to_unit="C"</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">from functools import lru_cache, partial, reduce, wraps
+import math
+
+# ── 1. Cached factorial ──
+@lru_cache(maxsize=None)
+def factorial(n):
+    """Compute n! recursively with caching."""
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+print("10! =", factorial(10))        # 3628800
+print("20! =", factorial(20))        # 2432902008176640000
+print("15! =", factorial(15))        # 1307674368000 (uses cached sub-results)
+print("Cache:", factorial.cache_info())
+# CacheInfo(hits=10, misses=20, maxsize=None, currsize=20)
+
+# ── 2. Partial temperature converter ──
+def convert_temp(value, from_unit, to_unit):
+    """Convert temperature between C, F, and K."""
+    # First convert to Celsius
+    if from_unit == "F":
+        celsius = (value - 32) * 5 / 9
+    elif from_unit == "K":
+        celsius = value - 273.15
+    else:
+        celsius = value
+
+    # Then convert from Celsius to target
+    if to_unit == "F":
+        return round(celsius * 9 / 5 + 32, 2)
+    elif to_unit == "K":
+        return round(celsius + 273.15, 2)
+    else:
+        return round(celsius, 2)
+
+# Create specialized converters
+f_to_c = partial(convert_temp, from_unit="F", to_unit="C")
+c_to_f = partial(convert_temp, from_unit="C", to_unit="F")
+f_to_k = partial(convert_temp, from_unit="F", to_unit="K")
+
+print(f"\n212°F = {f_to_c(212)}°C")   # 100.0
+print(f"0°C = {c_to_f(0)}°F")          # 32.0
+print(f"72°F = {f_to_k(72)}K")         # 295.37
+
+# ── 3. GCD of a list using reduce ──
+numbers = [48, 36, 60, 12, 84]
+gcd_result = reduce(math.gcd, numbers)
+print(f"\nGCD of {numbers} = {gcd_result}")
+# GCD of [48, 36, 60, 12, 84] = 12
+
+# ── 4. @log_calls decorator with @wraps ──
+def log_calls(func):
+    """Decorator that logs function calls with arguments."""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        args_str = ", ".join(
+            [repr(a) for a in args] +
+            [f"{k}={v!r}" for k, v in kwargs.items()]
+        )
+        print(f"  📞 Calling {func.__name__}({args_str})")
+        result = func(*args, **kwargs)
+        print(f"  ✅ {func.__name__} returned {result!r}")
+        return result
+    return wrapper
+
+@log_calls
+def add(a, b):
+    """Add two numbers."""
+    return a + b
+
+@log_calls
+def greet(name, greeting="Hello"):
+    """Greet someone."""
+    return f"{greeting}, {name}!"
+
+add(3, 4)
+# 📞 Calling add(3, 4)
+# ✅ add returned 7
+
+greet("Alice", greeting="Hi")
+# 📞 Calling greet('Alice', greeting='Hi')
+# ✅ greet returned "Hi, Alice!"
+
+# Metadata preserved!
+print(f"\n{add.__name__}: {add.__doc__}")
+# add: Add two numbers.</code></pre>
+                    </details>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="card quiz-container">
+                    <h3>🎯 Quick Quiz</h3>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 1:</strong> What happens if you call <code>list(itertools.count(1))</code>?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="count() has no built-in limit — it truly runs forever.">
+                                A) It returns <code>[1, 2, 3, ..., 100]</code>
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! count() is an infinite iterator — it never stops producing values. Wrapping it in list() will try to build an infinitely long list, consuming all available memory until your program crashes. Always limit infinite iterators with islice(), takewhile(), zip() with a finite iterable, or a manual break.">
+                                B) It runs forever, consuming all memory until the program crashes
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="count() doesn't raise an error — it just never stops yielding values.">
+                                C) It raises a <code>ValueError</code> because no stop is specified
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 2:</strong> Why must you sort data before using <code>itertools.groupby()</code>?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! groupby() only groups consecutive elements with the same key. If your data has elements [A, B, A], you'd get three groups: A, B, A — not two groups (A, A) and (B). Sorting ensures all elements with the same key are adjacent, so groupby() collects them into a single group.">
+                                A) Because <code>groupby()</code> only groups <em>consecutive</em> elements with the same key
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="groupby() works on any iterable — sorting isn't about performance, it's about correctness.">
+                                B) Because <code>groupby()</code> is faster on sorted data
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="groupby() will happily run on unsorted data — it just won't group all matching elements together.">
+                                C) Because <code>groupby()</code> raises an error on unsorted input
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 3:</strong> What does <code>@functools.wraps(func)</code> do inside a decorator?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="wraps doesn't affect what the function does — it affects what it looks like to introspection tools.">
+                                A) It makes the decorated function run faster
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="lru_cache handles caching. wraps is about preserving identity, not results.">
+                                B) It caches the function's return values
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! @wraps(func) copies the original function's __name__, __doc__, __module__, and other metadata onto the wrapper function. Without it, the decorated function would appear to be named 'wrapper' with no docstring, breaking documentation tools and debugging.">
+                                C) It preserves the original function's name, docstring, and metadata on the wrapper
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 11: Best Practices -->
+            <!-- ============================================================ -->
+            <section id="section11" class="lesson-section">
+                <h2>📏 Best Practices</h2>
+
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li><strong>Use <code>itertools</code> for standard iteration patterns</strong> — it's faster than hand-rolled loops (implemented in C)</li>
+                    <li><strong>Always use <code>@wraps</code> in decorators</strong> — it costs nothing and saves debugging headaches</li>
+                    <li><strong>Cache pure functions</strong> with <code>@lru_cache</code> — especially recursive ones like Fibonacci, factorials, and dynamic programming solutions</li>
+                    <li><strong>Prefer <code>partial</code> over lambdas</strong> when you're just freezing arguments — it's more readable and introspectable</li>
+                    <li><strong>Sort before <code>groupby</code></strong> — or use <code>defaultdict(list)</code> if sorting isn't an option</li>
+                    <li><strong>Always limit infinite iterators</strong> — use <code>islice()</code>, <code>takewhile()</code>, or <code>zip()</code> with a finite sequence</li>
+                </ul>
+
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li><strong>Don't use <code>reduce</code> when a built-in works</strong> — <code>sum()</code>, <code>max()</code>, <code>min()</code> are clearer and faster</li>
+                    <li><strong>Don't cache functions with side effects</strong> — the cached call skips the function body, so the side effect won't happen on cache hits</li>
+                    <li><strong>Don't pass unhashable arguments to cached functions</strong> — lists and dicts aren't hashable; convert to tuples or frozensets</li>
+                    <li><strong>Don't over-functionalize</strong> — <code>reduce(lambda a, b: a + b, items)</code> is just a worse <code>sum(items)</code></li>
+                    <li><strong>Don't <code>list()</code> infinite iterators</strong> — your program will hang and crash</li>
+                </ul>
+
+                <h3>💡 Pro Tips</h3>
+                <ul>
+                    <li><code>itertools.tee(iterable, n)</code> creates <code>n</code> independent copies of an iterator — but use it sparingly, as it caches values internally</li>
+                    <li>The <code>operator</code> module provides function versions of operators: <code>operator.add</code>, <code>operator.mul</code>, <code>operator.itemgetter</code> — these are faster than equivalent lambdas</li>
+                    <li><code>more-itertools</code> (third-party) extends <code>itertools</code> with dozens of additional recipes: <code>chunked</code>, <code>flatten</code>, <code>unique_everseen</code>, and more</li>
+                    <li>Python 3.12 made <code>itertools.batched(iterable, n)</code> a built-in — it splits an iterable into chunks of size <code>n</code></li>
+                </ul>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 12: Summary -->
+            <!-- ============================================================ -->
+            <section id="section12" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <div class="card card-success">
+                    <h3>🎉 Key Takeaways</h3>
+                    <ul>
+                        <li><strong><code>itertools</code> infinite</strong> — <code>count</code>, <code>cycle</code>, <code>repeat</code> produce values forever (always limit them!)</li>
+                        <li><strong><code>itertools</code> combinatoric</strong> — <code>product</code>, <code>permutations</code>, <code>combinations</code> for exhaustive search</li>
+                        <li><strong><code>itertools</code> terminating</strong> — <code>chain</code>, <code>islice</code>, <code>groupby</code>, <code>accumulate</code>, <code>takewhile</code>/<code>dropwhile</code>, <code>zip_longest</code></li>
+                        <li><strong><code>functools.reduce</code></strong> — fold a sequence into a single value with a custom function</li>
+                        <li><strong><code>functools.lru_cache</code></strong> — memoize expensive pure functions for dramatic speedups</li>
+                        <li><strong><code>functools.partial</code></strong> — freeze some arguments to create specialized versions of general functions</li>
+                        <li><strong><code>functools.wraps</code></strong> — always use in decorators to preserve function metadata</li>
+                        <li><strong>Functional style</strong> is great for data pipelines; <strong>imperative style</strong> is better for complex logic with side effects</li>
+                    </ul>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tool</th>
+                                <th>Purpose</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>chain()</code></td>
+                                <td>Concatenate iterables</td>
+                                <td><code>chain([1,2], [3,4])</code> → <code>1,2,3,4</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>islice()</code></td>
+                                <td>Slice any iterable</td>
+                                <td><code>islice(count(), 5)</code> → <code>0,1,2,3,4</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>groupby()</code></td>
+                                <td>Group consecutive items</td>
+                                <td>Group sales by category</td>
+                            </tr>
+                            <tr>
+                                <td><code>product()</code></td>
+                                <td>Cartesian product</td>
+                                <td>All dice roll combinations</td>
+                            </tr>
+                            <tr>
+                                <td><code>reduce()</code></td>
+                                <td>Fold to single value</td>
+                                <td><code>reduce(gcd, [48,36,12])</code> → <code>12</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>lru_cache()</code></td>
+                                <td>Memoize results</td>
+                                <td>Cache recursive Fibonacci</td>
+                            </tr>
+                            <tr>
+                                <td><code>partial()</code></td>
+                                <td>Freeze arguments</td>
+                                <td><code>partial(int, base=2)</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>wraps()</code></td>
+                                <td>Preserve metadata</td>
+                                <td>Inside every decorator</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/library/itertools.html" target="_blank" rel="noopener">Python Docs — itertools</a></li>
+                    <li><a href="https://docs.python.org/3/library/functools.html" target="_blank" rel="noopener">Python Docs — functools</a></li>
+                    <li><a href="https://docs.python.org/3/library/operator.html" target="_blank" rel="noopener">Python Docs — operator module</a></li>
+                    <li><a href="https://docs.python.org/3/howto/functional.html" target="_blank" rel="noopener">Python HOWTO — Functional Programming</a></li>
+                    <li><a href="https://more-itertools.readthedocs.io/" target="_blank" rel="noopener">more-itertools — Extended Recipes</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll cover <strong>Virtual Environments &amp; Package Management</strong> — creating isolated Python environments with <code>venv</code>, managing dependencies with <code>pip</code> and <code>requirements.txt</code>, and structuring your projects into proper packages and modules.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎉 Level Up!</h3>
+                    <p>You now have a powerful toolkit for advanced iteration and functional programming. Combined with generators and comprehensions from the previous lesson, you can write concise, composable, and memory-efficient Python code for any data processing task.</p>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_07.html" class="prev-lesson">← Previous: Comprehensions &amp; Generators</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_09.html" class="next-lesson">Next: Virtual Environments &amp; Package Management →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn Python inheritance, method overriding, super(), polymorphism, and abstract base classes — Intermediate Python Lesson 2.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Inheritance &amp; Polymorphism - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 1</a></li>
+            <li aria-current="page">Lesson 2: Inheritance &amp; Polymorphism</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>🧬 Lesson 2: Inheritance &amp; Polymorphism</h1>
+                <p class="lead">Build specialized classes on top of existing ones — reuse code, override behavior, and write functions that work with any compatible object.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Create child classes that inherit from a parent class</li>
+                        <li>Override methods to customize behavior in subclasses</li>
+                        <li>Use <code>super()</code> to extend (not replace) parent behavior</li>
+                        <li>Understand polymorphism — one interface, many forms</li>
+                        <li>Define abstract base classes that enforce a contract</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Project:</strong> Build a shape hierarchy with <code>Circle</code>, <code>Rectangle</code>, and <code>Triangle</code> that share a common interface</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">Why Inheritance?</a></li>
+                        <li><a href="#section2" class="toc-link">Creating a Subclass</a></li>
+                        <li><a href="#section3" class="toc-link">Method Overriding</a></li>
+                        <li><a href="#section4" class="toc-link">The <code>super()</code> Function</a></li>
+                        <li><a href="#section5" class="toc-link">Polymorphism</a></li>
+                        <li><a href="#section6" class="toc-link">Abstract Base Classes</a></li>
+                        <li><a href="#section7" class="toc-link"><code>isinstance()</code> and <code>issubclass()</code></a></li>
+                        <li><a href="#section8" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section9" class="toc-link">Best Practices</a></li>
+                        <li><a href="#section10" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: Why Inheritance? -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🤔 Why Inheritance?</h2>
+
+                <p>In Lesson 1 you learned to bundle data and behavior into classes. But what happens when you have several related classes that share a lot of the same code?</p>
+
+                <p>Imagine you're building an employee system. You might have <code>Manager</code>, <code>Engineer</code>, and <code>Intern</code> classes. They all have a name, employee ID, and a <code>get_info()</code> method — but each role also has unique attributes and behaviors. Without inheritance, you'd duplicate the shared code in every class.</p>
+
+                <p><strong>Inheritance</strong> lets you define a <em>parent</em> (base) class with the shared code, then create <em>child</em> (derived) classes that automatically get everything the parent has — plus whatever they add or change.</p>
+
+                <div class="card card-accent">
+                    <h4>📖 Key Terms</h4>
+                    <p><strong>Parent class (Base / Superclass):</strong> The general class being inherited from.</p>
+                    <p><strong>Child class (Derived / Subclass):</strong> The specialized class that inherits from the parent.</p>
+                    <p><strong>Inheritance:</strong> The mechanism by which a child class gets all attributes and methods of its parent.</p>
+                    <p><strong>Method Overriding:</strong> When a child defines a method with the same name as the parent's, replacing the parent's version.</p>
+                </div>
+
+                <!-- Mermaid: inheritance concept -->
+                <div class="mermaid">
+                    graph TD
+                        A["🏢 Employee<br/>(Parent Class)"] --> B["👔 Manager"]
+                        A --> C["💻 Engineer"]
+                        A --> D["🎓 Intern"]
+                        style A fill:#3b82f6,color:#fff
+                        style B fill:#6366f1,color:#fff
+                        style C fill:#10b981,color:#fff
+                        style D fill:#f59e0b,color:#fff
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: Creating a Subclass -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>✏️ Creating a Subclass</h2>
+
+                <p>To create a child class, put the parent class name in parentheses after the class name:</p>
+
+                <pre><code class="language-python">class Employee:
+    def __init__(self, name, emp_id):
+        self.name = name
+        self.emp_id = emp_id
+
+    def get_info(self):
+        return f"{self.name} (ID: {self.emp_id})"
+
+    def clock_in(self):
+        return f"{self.name} clocked in."
+
+
+class Manager(Employee):
+    """A Manager IS-AN Employee with extra responsibilities."""
+    pass  # inherits everything from Employee — nothing new yet</code></pre>
+
+                <p>Even with <code>pass</code>, <code>Manager</code> already has <code>__init__</code>, <code>get_info()</code>, and <code>clock_in()</code>:</p>
+
+                <pre><code class="language-python">mgr = Manager("Alice", "M-001")
+print(mgr.get_info())
+print(mgr.clock_in())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Alice (ID: M-001)
+Alice clocked in.</code></pre>
+                </div>
+
+                <div class="card card-success">
+                    <h4>✅ The "Is-A" Test</h4>
+                    <p>Use inheritance when the child class truly <strong>is a</strong> specialized version of the parent. A Manager <em>is an</em> Employee. A Circle <em>is a</em> Shape. If the relationship is "has a" instead (a Car <em>has an</em> Engine), use composition — store the other object as an attribute rather than inheriting from it.</p>
+                </div>
+
+                <h3>Adding New Attributes and Methods</h3>
+
+                <p>A child class can add things the parent doesn't have:</p>
+
+                <pre><code class="language-python">class Manager(Employee):
+    def __init__(self, name, emp_id, department):
+        # Initialize the Employee part first
+        super().__init__(name, emp_id)
+        # Add Manager-specific attributes
+        self.department = department
+        self.direct_reports = []
+
+    def add_report(self, employee):
+        self.direct_reports.append(employee)
+        return f"{employee.name} now reports to {self.name}"
+
+    def team_size(self):
+        return len(self.direct_reports)
+
+
+class Engineer(Employee):
+    def __init__(self, name, emp_id, language):
+        super().__init__(name, emp_id)
+        self.language = language
+        self.commits = 0
+
+    def write_code(self, lines):
+        self.commits += 1
+        return f"{self.name} wrote {lines} lines of {self.language} (commit #{self.commits})"</code></pre>
+
+                <pre><code class="language-python">mgr = Manager("Alice", "M-001", "Engineering")
+eng = Engineer("Bob", "E-042", "Python")
+
+print(mgr.add_report(eng))
+print(f"Team size: {mgr.team_size()}")
+print(eng.write_code(150))
+
+# Both still have parent methods
+print(mgr.clock_in())
+print(eng.clock_in())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Bob now reports to Alice
+Team size: 1
+Bob wrote 150 lines of Python (commit #1)
+Alice clocked in.
+Bob clocked in.</code></pre>
+                </div>
+
+                <!-- SVG: Inheritance structure -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Employee parent class with Manager and Engineer child classes showing inherited and unique members" style="max-width: 100%; height: auto;">
+                        <!-- Parent: Employee -->
+                        <rect x="190" y="5" width="240" height="95" rx="10" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2.5"/>
+                        <text x="310" y="28" text-anchor="middle" fill="#3b82f6" font-size="14" font-weight="bold">🏢 Employee</text>
+                        <line x1="200" y1="36" x2="420" y2="36" stroke="var(--border-color, #e2e8f0)" stroke-width="1"/>
+                        <text x="205" y="55" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">name, emp_id</text>
+                        <text x="205" y="72" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">get_info()</text>
+                        <text x="205" y="89" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">clock_in()</text>
+
+                        <!-- Arrows -->
+                        <line x1="230" y1="100" x2="130" y2="150" stroke="var(--border-color, #e2e8f0)" stroke-width="2"/>
+                        <polygon points="130,150 138,142 142,152" fill="var(--border-color, #e2e8f0)"/>
+                        <line x1="390" y1="100" x2="490" y2="150" stroke="var(--border-color, #e2e8f0)" stroke-width="2"/>
+                        <polygon points="490,150 478,142 482,152" fill="var(--border-color, #e2e8f0)"/>
+
+                        <!-- Child: Manager -->
+                        <rect x="10" y="155" width="240" height="115" rx="10" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2"/>
+                        <text x="130" y="178" text-anchor="middle" fill="#6366f1" font-size="14" font-weight="bold">👔 Manager</text>
+                        <line x1="20" y1="186" x2="240" y2="186" stroke="var(--border-color, #e2e8f0)" stroke-width="1"/>
+                        <text x="25" y="204" fill="var(--text-muted, #64748b)" font-size="11" font-family="monospace" font-style="italic">+ name, emp_id (inherited)</text>
+                        <text x="25" y="221" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">+ department, direct_reports</text>
+                        <text x="25" y="238" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">+ add_report()</text>
+                        <text x="25" y="255" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">+ team_size()</text>
+
+                        <!-- Child: Engineer -->
+                        <rect x="370" y="155" width="240" height="115" rx="10" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2"/>
+                        <text x="490" y="178" text-anchor="middle" fill="#10b981" font-size="14" font-weight="bold">💻 Engineer</text>
+                        <line x1="380" y1="186" x2="600" y2="186" stroke="var(--border-color, #e2e8f0)" stroke-width="1"/>
+                        <text x="385" y="204" fill="var(--text-muted, #64748b)" font-size="11" font-family="monospace" font-style="italic">+ name, emp_id (inherited)</text>
+                        <text x="385" y="221" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">+ language, commits</text>
+                        <text x="385" y="238" fill="var(--text-color, #1e293b)" font-size="11" font-family="monospace">+ write_code()</text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: Method Overriding -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>🔄 Method Overriding</h2>
+
+                <p>When a child class defines a method with the <strong>same name</strong> as the parent, the child's version takes over. This is called <em>overriding</em>.</p>
+
+                <pre><code class="language-python">class Employee:
+    def __init__(self, name, emp_id):
+        self.name = name
+        self.emp_id = emp_id
+
+    def get_info(self):
+        return f"{self.name} (ID: {self.emp_id})"
+
+
+class Manager(Employee):
+    def __init__(self, name, emp_id, department):
+        super().__init__(name, emp_id)
+        self.department = department
+
+    def get_info(self):
+        """Override: include department info."""
+        return f"{self.name} (ID: {self.emp_id}) — Dept: {self.department}"
+
+
+class Intern(Employee):
+    def __init__(self, name, emp_id, school):
+        super().__init__(name, emp_id)
+        self.school = school
+
+    def get_info(self):
+        """Override: include school info."""
+        return f"{self.name} (ID: {self.emp_id}) — Student at {self.school}"</code></pre>
+
+                <pre><code class="language-python">emp = Employee("Dana", "G-100")
+mgr = Manager("Alice", "M-001", "Engineering")
+intern = Intern("Carlos", "I-015", "UNLV")
+
+print(emp.get_info())
+print(mgr.get_info())
+print(intern.get_info())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Dana (ID: G-100)
+Alice (ID: M-001) — Dept: Engineering
+Carlos (ID: I-015) — Student at UNLV</code></pre>
+                </div>
+
+                <p>Each class has its own version of <code>get_info()</code>. Python looks at the <em>actual type</em> of the object to decide which version to call — not the variable name or the parent class.</p>
+
+                <!-- Mermaid: method resolution -->
+                <div class="mermaid">
+                    flowchart LR
+                        A["mgr.get_info()"] --> B{"Is get_info()<br/>defined in Manager?"}
+                        B -->|Yes| C["✅ Use Manager's<br/>get_info()"]
+                        B -->|No| D["🔍 Check Employee<br/>(parent class)"]
+                        D --> E["Use Employee's<br/>get_info()"]
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 Method Resolution Order (MRO)</h4>
+                    <p>When you call a method on an object, Python searches for it in this order:</p>
+                    <ol>
+                        <li>The object's own class</li>
+                        <li>The parent class</li>
+                        <li>The parent's parent (and so on up the chain)</li>
+                    </ol>
+                    <p>You can see the full chain with <code>ClassName.__mro__</code> or <code>ClassName.mro()</code>.</p>
+                    <pre><code class="language-python">print(Manager.__mro__)
+# (&lt;class 'Manager'&gt;, &lt;class 'Employee'&gt;, &lt;class 'object'&gt;)</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: super() -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>🔗 The <code>super()</code> Function</h2>
+
+                <p>Sometimes you don't want to <em>replace</em> the parent's method — you want to <em>extend</em> it. That's what <code>super()</code> is for. It gives you a reference to the parent class so you can call its methods.</p>
+
+                <h3>Extending <code>__init__</code></h3>
+
+                <p>You've already seen this pattern — call the parent's <code>__init__</code> to set up the shared attributes, then add your own:</p>
+
+                <pre><code class="language-python">class Engineer(Employee):
+    def __init__(self, name, emp_id, language):
+        super().__init__(name, emp_id)  # Employee handles name & emp_id
+        self.language = language         # Engineer adds language</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ What Happens Without <code>super().__init__()</code>?</h4>
+                    <p>If you define <code>__init__</code> in the child without calling <code>super().__init__()</code>, the parent's <code>__init__</code> <strong>never runs</strong>. The shared attributes (<code>name</code>, <code>emp_id</code>) won't exist on the object.</p>
+                    <pre><code class="language-python"># ❌ Forgot super().__init__()
+class BrokenEngineer(Employee):
+    def __init__(self, name, emp_id, language):
+        self.language = language
+
+eng = BrokenEngineer("Bob", "E-042", "Python")
+print(eng.language)  # Python
+print(eng.name)      # AttributeError! name was never set</code></pre>
+                </div>
+
+                <h3>Extending Other Methods</h3>
+
+                <p><code>super()</code> works with any method, not just <code>__init__</code>. Use it when you want the parent's behavior <em>plus</em> something extra:</p>
+
+                <pre><code class="language-python">class Employee:
+    def __init__(self, name, emp_id):
+        self.name = name
+        self.emp_id = emp_id
+
+    def get_info(self):
+        return f"{self.name} (ID: {self.emp_id})"
+
+
+class Manager(Employee):
+    def __init__(self, name, emp_id, department):
+        super().__init__(name, emp_id)
+        self.department = department
+        self.direct_reports = []
+
+    def get_info(self):
+        # Start with whatever the parent returns
+        base = super().get_info()
+        # Extend it with Manager-specific info
+        return f"{base} — Dept: {self.department}, Team: {len(self.direct_reports)}"
+
+
+mgr = Manager("Alice", "M-001", "Engineering")
+print(mgr.get_info())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Alice (ID: M-001) — Dept: Engineering, Team: 0</code></pre>
+                </div>
+
+                <p>This approach is powerful because if the parent's <code>get_info()</code> changes later (say, to include a hire date), the child's version automatically picks up the change.</p>
+
+                <!-- Mermaid: super() flow -->
+                <div class="mermaid">
+                    sequenceDiagram
+                        participant Code as 👤 Your Code
+                        participant Mgr as 👔 Manager
+                        participant Emp as 🏢 Employee
+
+                        Code->>Mgr: mgr.get_info()
+                        Mgr->>Emp: super().get_info()
+                        Emp-->>Mgr: "Alice (ID: M-001)"
+                        Mgr->>Mgr: Append department & team size
+                        Mgr-->>Code: "Alice (ID: M-001) — Dept: Engineering, Team: 0"
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: Polymorphism -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>🎭 Polymorphism</h2>
+
+                <p><strong>Polymorphism</strong> means "many forms." In practice, it means you can write code that works with objects of different types, as long as they share the same interface (method names).</p>
+
+                <pre><code class="language-python">import math
+
+class Shape:
+    def __init__(self, name):
+        self.name = name
+
+    def area(self):
+        raise NotImplementedError("Subclasses must implement area()")
+
+    def describe(self):
+        return f"{self.name}: area = {self.area():.2f}"
+
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("Circle")
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
+
+
+class Rectangle(Shape):
+    def __init__(self, width, height):
+        super().__init__("Rectangle")
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+
+class Triangle(Shape):
+    def __init__(self, base, height):
+        super().__init__("Triangle")
+        self.base = base
+        self.height = height
+
+    def area(self):
+        return 0.5 * self.base * self.height</code></pre>
+
+                <p>Now you can treat all shapes uniformly:</p>
+
+                <pre><code class="language-python">shapes = [
+    Circle(5),
+    Rectangle(4, 7),
+    Triangle(6, 3),
+]
+
+for shape in shapes:
+    print(shape.describe())
+
+# Find the largest shape
+biggest = max(shapes, key=lambda s: s.area())
+print(f"\nLargest: {biggest.name} ({biggest.area():.2f})")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Circle: area = 78.54
+Rectangle: area = 28.00
+Triangle: area = 9.00
+
+Largest: Circle (78.54)</code></pre>
+                </div>
+
+                <div class="card card-success">
+                    <h4>✅ Why This Matters</h4>
+                    <p>The <code>for</code> loop and <code>max()</code> call don't know or care whether they're dealing with a <code>Circle</code>, <code>Rectangle</code>, or <code>Triangle</code>. They just call <code>.area()</code> and it works. That's polymorphism — you can add a <code>Pentagon</code> class later without touching any of this code.</p>
+                </div>
+
+                <!-- SVG: Polymorphism visualization -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Polymorphism: one interface, many forms — describe() called on different shape types" style="max-width: 100%; height: auto;">
+                        <!-- Central call -->
+                        <rect x="200" y="5" width="200" height="40" rx="8" fill="var(--accent-color, #6366f1)" opacity="0.9"/>
+                        <text x="300" y="30" text-anchor="middle" fill="white" font-size="13" font-weight="bold">shape.describe()</text>
+
+                        <!-- Arrows down -->
+                        <line x1="250" y1="45" x2="100" y2="85" stroke="var(--border-color, #e2e8f0)" stroke-width="2"/>
+                        <line x1="300" y1="45" x2="300" y2="85" stroke="var(--border-color, #e2e8f0)" stroke-width="2"/>
+                        <line x1="350" y1="45" x2="500" y2="85" stroke="var(--border-color, #e2e8f0)" stroke-width="2"/>
+
+                        <!-- Circle -->
+                        <circle cx="100" cy="120" r="35" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                        <text x="100" y="125" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">Circle</text>
+                        <text x="100" y="175" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">area = πr²</text>
+
+                        <!-- Rectangle -->
+                        <rect x="255" y="90" width="90" height="60" rx="4" fill="none" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="300" y="125" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">Rectangle</text>
+                        <text x="300" y="175" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">area = w × h</text>
+
+                        <!-- Triangle -->
+                        <polygon points="500,90 540,155 460,155" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+                        <text x="500" y="140" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">Triangle</text>
+                        <text x="500" y="175" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">area = ½bh</text>
+                    </svg>
+                </div>
+
+                <h3>Duck Typing — Python's Approach</h3>
+
+                <p>Python doesn't actually require inheritance for polymorphism to work. If an object has the right method, Python will call it regardless of its type. This is called <strong>duck typing</strong>:</p>
+
+                <blockquote>
+                    "If it walks like a duck and quacks like a duck, it's a duck."
+                </blockquote>
+
+                <pre><code class="language-python">class Carpet:
+    """Not a Shape subclass — but has area()."""
+    def __init__(self, width, length):
+        self.name = "Carpet"
+        self.width = width
+        self.length = length
+
+    def area(self):
+        return self.width * self.length
+
+    def describe(self):
+        return f"{self.name}: area = {self.area():.2f}"
+
+# Works seamlessly alongside real Shape subclasses
+shapes = [Circle(5), Rectangle(4, 7), Carpet(3, 4)]
+
+for shape in shapes:
+    print(shape.describe())  # Carpet works fine!</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 Inheritance vs. Duck Typing</h4>
+                    <p>Inheritance gives you polymorphism <em>plus</em> code reuse. Duck typing gives you polymorphism alone. Both are valid — Python supports both styles. Use inheritance when objects truly share an "is-a" relationship and common code. Use duck typing for looser coupling.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: Abstract Base Classes -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>📐 Abstract Base Classes</h2>
+
+                <p>In the Shape example, the parent's <code>area()</code> raised <code>NotImplementedError</code> — but that only catches the mistake at <em>runtime</em> (when someone actually calls it). Python's <code>abc</code> module lets you catch it at <em>instantiation time</em>:</p>
+
+                <pre><code class="language-python">from abc import ABC, abstractmethod
+import math
+
+
+class Shape(ABC):
+    """Abstract base class — cannot be instantiated directly."""
+
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def area(self):
+        """Subclasses MUST implement this."""
+        pass
+
+    @abstractmethod
+    def perimeter(self):
+        """Subclasses MUST implement this."""
+        pass
+
+    def describe(self):
+        """Concrete method — available to all subclasses."""
+        return f"{self.name}: area={self.area():.2f}, perimeter={self.perimeter():.2f}"
+
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("Circle")
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+
+class Rectangle(Shape):
+    def __init__(self, width, height):
+        super().__init__("Rectangle")
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)</code></pre>
+
+                <pre><code class="language-python"># This works — all abstract methods are implemented
+c = Circle(5)
+print(c.describe())
+
+r = Rectangle(4, 7)
+print(r.describe())
+
+# This FAILS — can't instantiate an abstract class
+s = Shape("mystery")
+# TypeError: Can't instantiate abstract class Shape
+#   with abstract methods area, perimeter</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Circle: area=78.54, perimeter=31.42
+Rectangle: area=28.00, perimeter=22.00
+
+TypeError: Can't instantiate abstract class Shape with abstract methods area, perimeter</code></pre>
+                </div>
+
+                <div class="card card-accent">
+                    <h4>📖 When to Use ABCs</h4>
+                    <p>Use abstract base classes when you want to <strong>enforce a contract</strong> — guarantee that all subclasses implement certain methods. This is especially useful in larger codebases and team projects where you want compile-time-like safety in a dynamic language.</p>
+                </div>
+
+                <!-- Mermaid: ABC class diagram -->
+                <div class="mermaid">
+                    classDiagram
+                        class Shape {
+                            &lt;&lt;abstract&gt;&gt;
+                            +name: str
+                            +area()* float
+                            +perimeter()* float
+                            +describe() str
+                        }
+                        class Circle {
+                            +radius: float
+                            +area() float
+                            +perimeter() float
+                        }
+                        class Rectangle {
+                            +width: float
+                            +height: float
+                            +area() float
+                            +perimeter() float
+                        }
+                        Shape <|-- Circle
+                        Shape <|-- Rectangle
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: isinstance and issubclass -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🔍 <code>isinstance()</code> and <code>issubclass()</code></h2>
+
+                <p>Python provides two built-in functions for checking type relationships:</p>
+
+                <pre><code class="language-python">c = Circle(5)
+r = Rectangle(4, 7)
+
+# isinstance — is this object of this type (or a subtype)?
+print(isinstance(c, Circle))    # True
+print(isinstance(c, Shape))     # True — Circle IS a Shape
+print(isinstance(c, Rectangle)) # False
+
+# issubclass — is this class a subclass of another?
+print(issubclass(Circle, Shape))     # True
+print(issubclass(Rectangle, Shape))  # True
+print(issubclass(Circle, Rectangle)) # False</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>True
+True
+False
+True
+True
+False</code></pre>
+                </div>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Don't Overuse Type Checking</h4>
+                    <p>If you find yourself writing <code>if isinstance(obj, Circle): ...</code> everywhere, you're probably fighting polymorphism instead of using it. The whole point is that you <em>don't need</em> to check — just call the method and let the object figure out what to do.</p>
+                    <p>Use <code>isinstance()</code> for edge cases like input validation, serialization, or debugging — not as a substitute for proper method design.</p>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Function</th>
+                                <th>Question It Answers</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>isinstance(obj, cls)</code></td>
+                                <td>Is this <em>object</em> of this type (or a child type)?</td>
+                                <td><code>isinstance(c, Shape)</code> → <code>True</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>issubclass(cls_a, cls_b)</code></td>
+                                <td>Is this <em>class</em> a subclass of another class?</td>
+                                <td><code>issubclass(Circle, Shape)</code> → <code>True</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>type(obj)</code></td>
+                                <td>What is the <em>exact</em> type of this object?</td>
+                                <td><code>type(c)</code> → <code>&lt;class 'Circle'&gt;</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Exercises -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🏋️ Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 1: Vehicle Hierarchy</h3>
+                    <p><strong>Objective:</strong> Practice inheritance, <code>super()</code>, and method overriding.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a <code>Vehicle</code> class with <code>make</code>, <code>model</code>, <code>year</code>, and a <code>describe()</code> method</li>
+                        <li>Create an <code>ElectricCar</code> subclass that adds <code>battery_kwh</code> and a <code>range_miles()</code> method (estimate: 3.5 miles per kWh)</li>
+                        <li>Create a <code>Truck</code> subclass that adds <code>payload_tons</code> and overrides <code>describe()</code> to include payload capacity</li>
+                        <li>Both subclasses should use <code>super().__init__()</code></li>
+                    </ol>
+
+                    <h4>Starter Code:</h4>
+                    <pre><code class="language-python">class Vehicle:
+    def __init__(self, make, model, year):
+        # TODO
+        pass
+
+    def describe(self):
+        # TODO: return "2024 Toyota Camry"
+        pass
+
+
+class ElectricCar(Vehicle):
+    def __init__(self, make, model, year, battery_kwh):
+        # TODO: call super, add battery_kwh
+        pass
+
+    def range_miles(self):
+        # TODO: return estimated range (3.5 miles per kWh)
+        pass
+
+
+class Truck(Vehicle):
+    def __init__(self, make, model, year, payload_tons):
+        # TODO
+        pass
+
+    def describe(self):
+        # TODO: extend parent describe with payload info
+        pass
+
+
+# Test
+ev = ElectricCar("Tesla", "Model 3", 2024, 75)
+print(ev.describe())
+print(f"Range: {ev.range_miles():.0f} miles")
+
+truck = Truck("Ford", "F-150", 2023, 1.5)
+print(truck.describe())</code></pre>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>In <code>Truck.describe()</code>, call <code>super().describe()</code> to get the base string, then append the payload info with an f-string.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">class Vehicle:
+    def __init__(self, make, model, year):
+        self.make = make
+        self.model = model
+        self.year = year
+
+    def describe(self):
+        return f"{self.year} {self.make} {self.model}"
+
+
+class ElectricCar(Vehicle):
+    def __init__(self, make, model, year, battery_kwh):
+        super().__init__(make, model, year)
+        self.battery_kwh = battery_kwh
+
+    def range_miles(self):
+        return self.battery_kwh * 3.5
+
+
+class Truck(Vehicle):
+    def __init__(self, make, model, year, payload_tons):
+        super().__init__(make, model, year)
+        self.payload_tons = payload_tons
+
+    def describe(self):
+        base = super().describe()
+        return f"{base} (Payload: {self.payload_tons}T)"
+
+
+ev = ElectricCar("Tesla", "Model 3", 2024, 75)
+print(ev.describe())               # 2024 Tesla Model 3
+print(f"Range: {ev.range_miles():.0f} miles")  # Range: 262 miles
+
+truck = Truck("Ford", "F-150", 2023, 1.5)
+print(truck.describe())            # 2023 Ford F-150 (Payload: 1.5T)</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 2: Notification System with ABC</h3>
+                    <p><strong>Objective:</strong> Practice abstract base classes and polymorphism.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create an abstract <code>Notification</code> class with an abstract <code>send(message)</code> method and a concrete <code>log(message)</code> method that prints a timestamp</li>
+                        <li>Create <code>EmailNotification</code> (requires <code>to_address</code>) and <code>SlackNotification</code> (requires <code>channel</code>) subclasses</li>
+                        <li>Each subclass implements <code>send()</code> differently (just return a descriptive string — no actual sending)</li>
+                        <li>Write a function <code>send_all(notifications, message)</code> that loops through a list and calls <code>send()</code> on each one</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>Import <code>ABC</code> and <code>abstractmethod</code> from <code>abc</code>. The <code>log()</code> method is concrete (not abstract), so it's shared by all subclasses. For timestamps, use <code>from datetime import datetime</code> and <code>datetime.now().strftime("%H:%M:%S")</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">from abc import ABC, abstractmethod
+from datetime import datetime
+
+
+class Notification(ABC):
+    @abstractmethod
+    def send(self, message):
+        pass
+
+    def log(self, message):
+        ts = datetime.now().strftime("%H:%M:%S")
+        print(f"[{ts}] {message}")
+
+
+class EmailNotification(Notification):
+    def __init__(self, to_address):
+        self.to_address = to_address
+
+    def send(self, message):
+        self.log(f"Email → {self.to_address}")
+        return f"📧 Sent to {self.to_address}: {message}"
+
+
+class SlackNotification(Notification):
+    def __init__(self, channel):
+        self.channel = channel
+
+    def send(self, message):
+        self.log(f"Slack → #{self.channel}")
+        return f"💬 Posted to #{self.channel}: {message}"
+
+
+def send_all(notifications, message):
+    for n in notifications:
+        print(n.send(message))
+
+
+channels = [
+    EmailNotification("alice@example.com"),
+    SlackNotification("engineering"),
+    EmailNotification("bob@example.com"),
+]
+
+send_all(channels, "Deploy complete!")</code></pre>
+                    </details>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="card quiz-container">
+                    <h3>🎯 Quick Quiz</h3>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 1:</strong> What does <code>super().__init__(name, emp_id)</code> do inside a child class's <code>__init__</code>?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="super() calls the parent's version, not create a new object.">
+                                A) Creates a new parent object
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! super().__init__() calls the parent's __init__ so the child gets the shared attributes without duplicating the code.">
+                                B) Calls the parent class's <code>__init__</code> to set up inherited attributes
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="super() runs the parent's code — it doesn't skip it.">
+                                C) Replaces the parent's <code>__init__</code> with the child's version
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 2:</strong> What is polymorphism?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="That's inheritance — polymorphism is about using a shared interface.">
+                                A) A child class copying all methods from its parent
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Restricting access is encapsulation, not polymorphism.">
+                                B) Restricting access to certain attributes
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! Polymorphism means different types respond to the same method call in their own way — one interface, many implementations.">
+                                C) Different object types responding to the same method call in their own way
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 3:</strong> What happens if you try to instantiate an abstract class that has unimplemented abstract methods?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! Python raises TypeError immediately when you try to instantiate an abstract class with unimplemented abstract methods — you don't even get to call the methods.">
+                                A) Python raises a <code>TypeError</code> at instantiation
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="The error happens earlier — when you try to create the object, not when you call the method.">
+                                B) It works fine until you call the abstract method
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Python doesn't automatically fill in abstract methods — that's the whole point of making them abstract.">
+                                C) Python auto-generates a default implementation
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Best Practices -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>📏 Best Practices</h2>
+
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li><strong>Use the "is-a" test</strong> — only inherit when the child truly is a specialized version of the parent</li>
+                    <li><strong>Always call <code>super().__init__()</code></strong> — ensure parent attributes get initialized properly</li>
+                    <li><strong>Keep hierarchies shallow</strong> — one or two levels deep is usually enough. Deep inheritance chains become hard to follow.</li>
+                    <li><strong>Favor composition over inheritance for "has-a" relationships</strong> — a <code>Car</code> has an <code>Engine</code>, not is an <code>Engine</code></li>
+                    <li><strong>Use ABCs when you need to enforce an interface</strong> — especially in team settings or library code</li>
+                </ul>
+
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li><strong>Don't inherit just to reuse one method</strong> — that's a sign you want a utility function or mixin instead</li>
+                    <li><strong>Don't override methods and completely change their meaning</strong> — a <code>fly()</code> method on a <code>Penguin(Bird)</code> that raises an error violates the principle of least surprise</li>
+                    <li><strong>Don't check types when polymorphism would work</strong> — let the method dispatch handle it</li>
+                </ul>
+
+                <h3>💡 Pro Tips</h3>
+                <ul>
+                    <li>Use <code>ClassName.__mro__</code> to debug method resolution when you're confused about which version of a method is being called</li>
+                    <li>Abstract methods can have a body — subclasses can call <code>super().method()</code> to use it as a default and extend it</li>
+                    <li>In Python, <em>every</em> class implicitly inherits from <code>object</code> — that's where <code>__str__</code>, <code>__repr__</code>, and other built-in methods come from</li>
+                </ul>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Summary -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <div class="card card-success">
+                    <h3>🎉 Key Takeaways</h3>
+                    <ul>
+                        <li><strong>Inheritance</strong> lets a child class reuse attributes and methods from a parent class</li>
+                        <li><strong>Method overriding</strong> lets a child replace a parent's method with its own version</li>
+                        <li><strong><code>super()</code></strong> calls the parent's version — use it to extend rather than replace behavior</li>
+                        <li><strong>Polymorphism</strong> means one interface, many implementations — write code that works with any compatible type</li>
+                        <li><strong>Abstract base classes</strong> (via <code>abc</code>) enforce that subclasses implement required methods</li>
+                        <li><strong>Duck typing</strong> means Python cares about what an object <em>can do</em>, not what it <em>is</em></li>
+                    </ul>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Concept</th>
+                                <th>Syntax</th>
+                                <th>Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Inherit</td>
+                                <td><code>class Child(Parent):</code></td>
+                                <td>Child gets all of Parent's code</td>
+                            </tr>
+                            <tr>
+                                <td>Call parent method</td>
+                                <td><code>super().method(args)</code></td>
+                                <td>Extend instead of replace</td>
+                            </tr>
+                            <tr>
+                                <td>Override</td>
+                                <td>Define method with same name</td>
+                                <td>Customize behavior in child</td>
+                            </tr>
+                            <tr>
+                                <td>Abstract class</td>
+                                <td><code>class X(ABC):</code></td>
+                                <td>Can't be instantiated directly</td>
+                            </tr>
+                            <tr>
+                                <td>Abstract method</td>
+                                <td><code>@abstractmethod</code></td>
+                                <td>Subclasses must implement</td>
+                            </tr>
+                            <tr>
+                                <td>Type check</td>
+                                <td><code>isinstance(obj, cls)</code></td>
+                                <td>Check if obj is of type cls</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/tutorial/classes.html#inheritance" target="_blank" rel="noopener">Python Docs — Inheritance</a></li>
+                    <li><a href="https://docs.python.org/3/library/abc.html" target="_blank" rel="noopener">Python Docs — abc Module</a></li>
+                    <li><a href="https://realpython.com/inheritance-composition-python/" target="_blank" rel="noopener">Real Python — Inheritance vs Composition</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll explore <strong>Magic Methods &amp; Operator Overloading</strong> — how to make your classes work with <code>print()</code>, <code>len()</code>, <code>==</code>, <code>&lt;</code>, and other built-in Python operations by implementing special <code>__dunder__</code> methods.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎉 Level Up!</h3>
+                    <p>You can now build class hierarchies, reuse code through inheritance, and write flexible polymorphic code. These patterns show up everywhere in Python — from web frameworks to game engines.</p>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_01.html" class="prev-lesson">← Previous: Classes &amp; Objects</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_03.html" class="next-lesson">Next: Magic Methods &amp; Operator Overloading →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

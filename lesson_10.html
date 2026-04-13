@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn to interact with REST APIs using Python's requests library — HTTP methods, JSON parsing, authentication, error handling, and building a data dashboard. Intermediate Python Lesson 10.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Working with APIs - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 4</a></li>
+            <li aria-current="page">Lesson 10: Working with APIs</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>🌐 Lesson 10: Working with APIs</h1>
+                <p class="lead">Learn to connect your Python programs to the outside world. You'll use the <code>requests</code> library to interact with REST APIs, parse JSON data, handle authentication, manage errors gracefully, and build a mini data dashboard.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Explain what an API is and how REST APIs work</li>
+                        <li>Use the <code>requests</code> library to make HTTP GET and POST requests</li>
+                        <li>Parse and navigate JSON responses</li>
+                        <li>Send query parameters, headers, and request bodies</li>
+                        <li>Authenticate with API keys and Bearer tokens</li>
+                        <li>Handle HTTP errors, timeouts, and connection failures</li>
+                        <li>Build a Python script that fetches live data from a public API</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Prerequisites:</strong> Dictionaries, f-strings, error handling (<a href="lesson_05.html">Lesson 5</a>), virtual environments (<a href="lesson_09.html">Lesson 9</a>)</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">What Is an API?</a></li>
+                        <li><a href="#section2" class="toc-link">REST &amp; HTTP Basics</a></li>
+                        <li><a href="#section3" class="toc-link">The <code>requests</code> Library</a></li>
+                        <li><a href="#section4" class="toc-link">Making GET Requests</a></li>
+                        <li><a href="#section5" class="toc-link">Working with JSON</a></li>
+                        <li><a href="#section6" class="toc-link">Query Parameters &amp; Headers</a></li>
+                        <li><a href="#section7" class="toc-link">POST Requests &amp; Sending Data</a></li>
+                        <li><a href="#section8" class="toc-link">Authentication</a></li>
+                        <li><a href="#section9" class="toc-link">Error Handling &amp; Retries</a></li>
+                        <li><a href="#section10" class="toc-link">Mini-Project: Country Info Dashboard</a></li>
+                        <li><a href="#section11" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section12" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: What Is an API? -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🔌 What Is an API?</h2>
+
+                <p>An <strong>API</strong> (Application Programming Interface) is a set of rules that lets one piece of software talk to another. When you check the weather on your phone, the app doesn't generate forecasts itself — it sends a request to a weather service's API and displays the response.</p>
+
+                <p>Think of it like ordering at a restaurant:</p>
+
+                <ul>
+                    <li><strong>You</strong> (the client) look at the <strong>menu</strong> (the API documentation)</li>
+                    <li>You give your <strong>order</strong> (the request) to the <strong>waiter</strong> (the API)</li>
+                    <li>The <strong>kitchen</strong> (the server) prepares your food and the waiter brings it back (the response)</li>
+                </ul>
+
+                <!-- Theme-aware SVG: Client-Server Diagram -->
+                <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Client-server API communication diagram" style="max-width: 700px; margin: 2rem auto; display: block;">
+                    <!-- Client box -->
+                    <rect x="30" y="60" width="160" height="100" rx="12" fill="var(--card-bg)" stroke="var(--accent-color)" stroke-width="2"/>
+                    <text x="110" y="100" text-anchor="middle" fill="var(--text-color)" font-size="14" font-weight="bold">🖥️ Your Python</text>
+                    <text x="110" y="122" text-anchor="middle" fill="var(--text-color)" font-size="14" font-weight="bold">Program</text>
+                    <text x="110" y="148" text-anchor="middle" fill="var(--text-color)" font-size="12" opacity="0.7">(Client)</text>
+
+                    <!-- Server box -->
+                    <rect x="510" y="60" width="160" height="100" rx="12" fill="var(--card-bg)" stroke="var(--accent-color)" stroke-width="2"/>
+                    <text x="590" y="100" text-anchor="middle" fill="var(--text-color)" font-size="14" font-weight="bold">🌍 Remote</text>
+                    <text x="590" y="122" text-anchor="middle" fill="var(--text-color)" font-size="14" font-weight="bold">Server</text>
+                    <text x="590" y="148" text-anchor="middle" fill="var(--text-color)" font-size="12" opacity="0.7">(API Provider)</text>
+
+                    <!-- Request arrow -->
+                    <line x1="190" y1="95" x2="510" y2="95" stroke="var(--accent-color)" stroke-width="2" marker-end="url(#arrowRight10)"/>
+                    <text x="350" y="85" text-anchor="middle" fill="var(--accent-color)" font-size="13" font-weight="bold">HTTP Request →</text>
+
+                    <!-- Response arrow -->
+                    <line x1="510" y1="135" x2="190" y2="135" stroke="var(--border-color)" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowLeft10)"/>
+                    <text x="350" y="165" text-anchor="middle" fill="var(--border-color)" font-size="13">← JSON Response</text>
+
+                    <defs>
+                        <marker id="arrowRight10" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="var(--accent-color)"/>
+                        </marker>
+                        <marker id="arrowLeft10" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                            <polygon points="10 0, 0 3.5, 10 7" fill="var(--border-color)"/>
+                        </marker>
+                    </defs>
+                </svg>
+
+                <div class="card card-info">
+                    <h3>🌐 Web APIs vs. Other APIs</h3>
+                    <p>Python has many kinds of APIs — the <code>os</code> module is an API for your operating system, and <code>list.append()</code> is part of the list API. In this lesson, we focus on <strong>Web APIs</strong> — services you talk to over the internet using HTTP.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: REST & HTTP Basics -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>📡 REST &amp; HTTP Basics</h2>
+
+                <p>Most web APIs follow the <strong>REST</strong> (Representational State Transfer) pattern. REST APIs use standard HTTP methods to perform operations on <strong>resources</strong> — things like users, posts, products, or weather data — identified by URLs.</p>
+
+                <h3>HTTP Methods</h3>
+
+                <p>Each HTTP method signals a different intent:</p>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Purpose</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>GET</code></td>
+                                <td>Retrieve data</td>
+                                <td>Fetch a list of users</td>
+                            </tr>
+                            <tr>
+                                <td><code>POST</code></td>
+                                <td>Create new data</td>
+                                <td>Submit a new blog post</td>
+                            </tr>
+                            <tr>
+                                <td><code>PUT</code></td>
+                                <td>Replace existing data</td>
+                                <td>Update an entire user profile</td>
+                            </tr>
+                            <tr>
+                                <td><code>PATCH</code></td>
+                                <td>Partially update data</td>
+                                <td>Change just a user's email</td>
+                            </tr>
+                            <tr>
+                                <td><code>DELETE</code></td>
+                                <td>Remove data</td>
+                                <td>Delete a comment</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>HTTP Status Codes</h3>
+
+                <p>Every response includes a <strong>status code</strong> — a three-digit number that tells you what happened:</p>
+
+                <!-- Theme-aware SVG: Status Code Categories -->
+                <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HTTP status code categories" style="max-width: 700px; margin: 2rem auto; display: block;">
+                    <!-- 2xx -->
+                    <rect x="30" y="20" width="130" height="80" rx="10" fill="var(--card-bg)" stroke="#22c55e" stroke-width="2"/>
+                    <text x="95" y="50" text-anchor="middle" fill="#22c55e" font-size="22" font-weight="bold">2xx</text>
+                    <text x="95" y="72" text-anchor="middle" fill="var(--text-color)" font-size="12">✅ Success</text>
+                    <text x="95" y="90" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.7">200, 201, 204</text>
+
+                    <!-- 3xx -->
+                    <rect x="180" y="20" width="130" height="80" rx="10" fill="var(--card-bg)" stroke="var(--accent-color)" stroke-width="2"/>
+                    <text x="245" y="50" text-anchor="middle" fill="var(--accent-color)" font-size="22" font-weight="bold">3xx</text>
+                    <text x="245" y="72" text-anchor="middle" fill="var(--text-color)" font-size="12">↪️ Redirect</text>
+                    <text x="245" y="90" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.7">301, 302, 304</text>
+
+                    <!-- 4xx -->
+                    <rect x="330" y="20" width="130" height="80" rx="10" fill="var(--card-bg)" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="395" y="50" text-anchor="middle" fill="#f59e0b" font-size="22" font-weight="bold">4xx</text>
+                    <text x="395" y="72" text-anchor="middle" fill="var(--text-color)" font-size="12">⚠️ Client Error</text>
+                    <text x="395" y="90" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.7">400, 401, 404</text>
+
+                    <!-- 5xx -->
+                    <rect x="480" y="20" width="130" height="80" rx="10" fill="var(--card-bg)" stroke="#ef4444" stroke-width="2"/>
+                    <text x="545" y="50" text-anchor="middle" fill="#ef4444" font-size="22" font-weight="bold">5xx</text>
+                    <text x="545" y="72" text-anchor="middle" fill="var(--text-color)" font-size="12">🔥 Server Error</text>
+                    <text x="545" y="90" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.7">500, 502, 503</text>
+
+                    <!-- Common codes detail -->
+                    <text x="30" y="140" fill="var(--text-color)" font-size="13" font-weight="bold">Common Status Codes:</text>
+                    <text x="30" y="165" fill="var(--text-color)" font-size="12"><tspan font-weight="bold" fill="#22c55e">200</tspan> OK — Request succeeded</text>
+                    <text x="30" y="185" fill="var(--text-color)" font-size="12"><tspan font-weight="bold" fill="#22c55e">201</tspan> Created — New resource created</text>
+                    <text x="30" y="205" fill="var(--text-color)" font-size="12"><tspan font-weight="bold" fill="#f59e0b">400</tspan> Bad Request — Invalid input</text>
+                    <text x="30" y="225" fill="var(--text-color)" font-size="12"><tspan font-weight="bold" fill="#f59e0b">401</tspan> Unauthorized — Auth required</text>
+                    <text x="360" y="165" fill="var(--text-color)" font-size="12"><tspan font-weight="bold" fill="#f59e0b">403</tspan> Forbidden — Not allowed</text>
+                    <text x="360" y="185" fill="var(--text-color)" font-size="12"><tspan font-weight="bold" fill="#f59e0b">404</tspan> Not Found — Resource missing</text>
+                    <text x="360" y="205" fill="var(--text-color)" font-size="12"><tspan font-weight="bold" fill="#f59e0b">429</tspan> Too Many Requests — Rate limited</text>
+                    <text x="360" y="225" fill="var(--text-color)" font-size="12"><tspan font-weight="bold" fill="#ef4444">500</tspan> Internal Server Error</text>
+                </svg>
+
+                <h3>URLs &amp; Endpoints</h3>
+
+                <p>A REST API organizes resources into predictable URLs called <strong>endpoints</strong>:</p>
+
+<pre><code class="language-text"># Base URL
+https://api.example.com/v1
+
+# Endpoints (resources)
+GET  /users          → List all users
+GET  /users/42       → Get user with id 42
+POST /users          → Create a new user
+PUT  /users/42       → Replace user 42
+DELETE /users/42     → Delete user 42</code></pre>
+
+                <div class="card card-accent">
+                    <h3>💡 REST Is a Convention</h3>
+                    <p>REST isn't a strict protocol — it's a set of design conventions. Not every API follows them perfectly. Always read the API's documentation to understand how it expects you to make requests.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: The requests Library -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>📦 The <code>requests</code> Library</h2>
+
+                <p>Python's standard library includes <code>urllib</code> for making HTTP requests, but it's verbose and awkward. The third-party <code>requests</code> library is the de facto standard — simple, powerful, and beloved by the Python community.</p>
+
+                <h3>Installation</h3>
+
+                <p>Install it in your virtual environment (remember <a href="lesson_09.html">Lesson 9</a>?):</p>
+
+<pre><code class="language-bash"># Create and activate a venv first!
+python -m venv .venv
+source .venv/bin/activate   # Linux/Mac
+# .venv\Scripts\activate    # Windows
+
+# Install requests
+pip install requests</code></pre>
+
+                <h3>Your First Request</h3>
+
+<pre><code class="language-python">import requests
+
+response = requests.get("https://httpbin.org/get")
+print(response.status_code)   # 200
+print(type(response))         # &lt;class 'requests.models.Response'&gt;</code></pre>
+
+                <p>That's it — one line to make an HTTP GET request. The <code>requests.get()</code> function returns a <code>Response</code> object packed with useful attributes:</p>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Attribute / Method</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>response.status_code</code></td>
+                                <td>HTTP status code (200, 404, etc.)</td>
+                            </tr>
+                            <tr>
+                                <td><code>response.text</code></td>
+                                <td>Response body as a string</td>
+                            </tr>
+                            <tr>
+                                <td><code>response.json()</code></td>
+                                <td>Parse JSON body into Python dict/list</td>
+                            </tr>
+                            <tr>
+                                <td><code>response.headers</code></td>
+                                <td>Response headers (dict-like)</td>
+                            </tr>
+                            <tr>
+                                <td><code>response.url</code></td>
+                                <td>The final URL (after redirects)</td>
+                            </tr>
+                            <tr>
+                                <td><code>response.ok</code></td>
+                                <td><code>True</code> if status is 200–299</td>
+                            </tr>
+                            <tr>
+                                <td><code>response.raise_for_status()</code></td>
+                                <td>Raise <code>HTTPError</code> if status ≥ 400</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: Making GET Requests -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>📥 Making GET Requests</h2>
+
+                <p>GET is the most common HTTP method — it retrieves data without changing anything on the server. Let's use a free public API to fetch real data.</p>
+
+                <h3>Example: Fetching a Random User</h3>
+
+<pre><code class="language-python">import requests
+
+url = "https://randomuser.me/api/"
+response = requests.get(url)
+
+if response.ok:
+    data = response.json()
+    user = data["results"][0]
+    name = f"{user['name']['first']} {user['name']['last']}"
+    email = user["email"]
+    country = user["location"]["country"]
+    print(f"Name:    {name}")
+    print(f"Email:   {email}")
+    print(f"Country: {country}")
+else:
+    print(f"Request failed: {response.status_code}")</code></pre>
+
+                <div class="card card-output">
+                    <h3>Output (example — results vary):</h3>
+<pre><code>Name:    Sofia Andersen
+Email:   sofia.andersen@example.com
+Country: Denmark</code></pre>
+                </div>
+
+                <h3>Example: Fetching Multiple Items</h3>
+
+<pre><code class="language-python">import requests
+
+# JSONPlaceholder — a free fake REST API for testing
+url = "https://jsonplaceholder.typicode.com/posts"
+response = requests.get(url)
+posts = response.json()  # Returns a list of 100 posts
+
+print(f"Total posts: {len(posts)}")
+print(f"First post title: {posts[0]['title']}")
+
+# Print the first 3 posts
+for post in posts[:3]:
+    print(f"\n[Post {post['id']}] {post['title']}")
+    print(f"  {post['body'][:80]}...")</code></pre>
+
+                <div class="card card-warning">
+                    <h3>⚡ Don't Hammer APIs</h3>
+                    <p>Public APIs have <strong>rate limits</strong> — rules about how many requests you can make per minute/hour. Exceeding them returns a <code>429 Too Many Requests</code> status. Always read the API docs for rate limit policies, and add delays (<code>time.sleep()</code>) in loops that make repeated requests.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: Working with JSON -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>📋 Working with JSON</h2>
+
+                <p><strong>JSON</strong> (JavaScript Object Notation) is the standard data format for web APIs. It maps directly to Python data structures:</p>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>JSON Type</th>
+                                <th>Python Type</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>object <code>{}</code></td>
+                                <td><code>dict</code></td>
+                                <td><code>{"name": "Ada"}</code></td>
+                            </tr>
+                            <tr>
+                                <td>array <code>[]</code></td>
+                                <td><code>list</code></td>
+                                <td><code>[1, 2, 3]</code></td>
+                            </tr>
+                            <tr>
+                                <td>string</td>
+                                <td><code>str</code></td>
+                                <td><code>"hello"</code></td>
+                            </tr>
+                            <tr>
+                                <td>number</td>
+                                <td><code>int</code> / <code>float</code></td>
+                                <td><code>42</code>, <code>3.14</code></td>
+                            </tr>
+                            <tr>
+                                <td>true / false</td>
+                                <td><code>True</code> / <code>False</code></td>
+                                <td><code>true</code></td>
+                            </tr>
+                            <tr>
+                                <td>null</td>
+                                <td><code>None</code></td>
+                                <td><code>null</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Parsing JSON from a Response</h3>
+
+<pre><code class="language-python">import requests
+
+response = requests.get("https://jsonplaceholder.typicode.com/users/1")
+user = response.json()   # Parses JSON string → Python dict
+
+# Navigate the nested structure
+print(user["name"])                    # "Leanne Graham"
+print(user["address"]["city"])         # "Gwenborough"
+print(user["company"]["catchPhrase"])  # "Multi-layered client-server neural-net"</code></pre>
+
+                <h3>The <code>json</code> Module</h3>
+
+                <p>Python's built-in <code>json</code> module handles conversion between JSON strings and Python objects. You'll use it when saving API data to files:</p>
+
+<pre><code class="language-python">import json
+
+# Python dict → JSON string
+data = {"name": "Ada", "languages": ["Python", "Haskell"]}
+json_string = json.dumps(data, indent=2)
+print(json_string)
+
+# JSON string → Python dict
+parsed = json.loads(json_string)
+print(parsed["name"])  # "Ada"
+
+# Save to file
+with open("user_data.json", "w") as f:
+    json.dump(data, f, indent=2)
+
+# Load from file
+with open("user_data.json") as f:
+    loaded = json.load(f)
+    print(loaded)  # {'name': 'Ada', 'languages': ['Python', 'Haskell']}</code></pre>
+
+                <!-- Mermaid: json module functions -->
+                <div class="mermaid">
+graph LR
+    A["🐍 Python Object<br/>(dict, list)"] -->|"json.dumps()"| B["📝 JSON String"]
+    B -->|"json.loads()"| A
+    A -->|"json.dump(file)"| C["📁 JSON File"]
+    C -->|"json.load(file)"| A
+    style A fill:#eff6ff,stroke:#3b82f6,color:#1e293b
+    style B fill:#f0fdf4,stroke:#22c55e,color:#1e293b
+    style C fill:#fefce8,stroke:#f59e0b,color:#1e293b
+                </div>
+
+                <div class="card card-info">
+                    <h3>🧠 <code>.json()</code> vs <code>json.loads()</code></h3>
+                    <p>Calling <code>response.json()</code> is a shortcut for <code>json.loads(response.text)</code>. Both give you the same Python dict/list. Use <code>response.json()</code> when working with API responses — it's cleaner. Use the <code>json</code> module directly when reading/writing files or working with raw JSON strings.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: Query Parameters & Headers -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>🔧 Query Parameters &amp; Headers</h2>
+
+                <h3>Query Parameters</h3>
+
+                <p>Many APIs accept <strong>query parameters</strong> — key-value pairs appended to the URL after a <code>?</code>. Instead of building the URL string manually, pass a <code>params</code> dict:</p>
+
+<pre><code class="language-python">import requests
+
+# ❌ Manual URL building — error-prone, no encoding
+url = "https://api.example.com/search?q=python+tutorial&limit=5"
+
+# ✅ Use the params argument — clean and auto-encoded
+url = "https://api.example.com/search"
+params = {
+    "q": "python tutorial",
+    "limit": 5,
+    "sort": "relevance"
+}
+response = requests.get(url, params=params)
+print(response.url)
+# https://api.example.com/search?q=python+tutorial&limit=5&sort=relevance</code></pre>
+
+                <h3>Real Example: Searching the Open Library API</h3>
+
+<pre><code class="language-python">import requests
+
+url = "https://openlibrary.org/search.json"
+params = {"q": "dune frank herbert", "limit": 3}
+response = requests.get(url, params=params)
+data = response.json()
+
+print(f"Found {data['numFound']} results.\n")
+for book in data["docs"][:3]:
+    title = book.get("title", "Unknown")
+    author = ", ".join(book.get("author_name", ["Unknown"]))
+    year = book.get("first_publish_year", "N/A")
+    print(f"📖 {title}")
+    print(f"   by {author} ({year})\n")</code></pre>
+
+                <h3>Custom Headers</h3>
+
+                <p>HTTP headers carry metadata about the request — content type, authentication, user-agent, etc. Pass them via the <code>headers</code> argument:</p>
+
+<pre><code class="language-python">import requests
+
+headers = {
+    "Accept": "application/json",
+    "User-Agent": "MyPythonApp/1.0"
+}
+response = requests.get(
+    "https://httpbin.org/headers",
+    headers=headers
+)
+print(response.json())</code></pre>
+
+                <div class="card card-accent">
+                    <h3>💡 When to Use Custom Headers</h3>
+                    <ul>
+                        <li><strong><code>Accept</code></strong> — Tell the API what format you want (<code>application/json</code>, <code>text/xml</code>)</li>
+                        <li><strong><code>Authorization</code></strong> — Send API keys or tokens (covered in the <a href="#section8">Authentication</a> section)</li>
+                        <li><strong><code>Content-Type</code></strong> — Describe the format of data you're <em>sending</em> (<code>application/json</code>)</li>
+                        <li><strong><code>User-Agent</code></strong> — Identify your application (some APIs require it)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: POST Requests & Sending Data -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>📤 POST Requests &amp; Sending Data</h2>
+
+                <p>While GET retrieves data, <strong>POST</strong> sends data to the server to create or process something. Use the <code>json</code> parameter to send JSON data automatically:</p>
+
+<pre><code class="language-python">import requests
+
+url = "https://jsonplaceholder.typicode.com/posts"
+new_post = {
+    "title": "Learning APIs with Python",
+    "body": "The requests library makes it incredibly easy!",
+    "userId": 1
+}
+
+response = requests.post(url, json=new_post)
+print(response.status_code)  # 201 (Created)
+print(response.json())
+# {'title': 'Learning APIs with Python', 'body': '...', 'userId': 1, 'id': 101}</code></pre>
+
+                <div class="card card-info">
+                    <h3>📝 <code>json=</code> vs <code>data=</code></h3>
+                    <p>The <code>json=</code> parameter automatically serializes your dict to JSON and sets the <code>Content-Type</code> header to <code>application/json</code>. The older <code>data=</code> parameter sends form-encoded data (<code>application/x-www-form-urlencoded</code>). For modern REST APIs, <code>json=</code> is almost always what you want.</p>
+                </div>
+
+                <h3>Other HTTP Methods</h3>
+
+<pre><code class="language-python">import requests
+
+base = "https://jsonplaceholder.typicode.com/posts"
+
+# PUT — Replace entire resource
+response = requests.put(f"{base}/1", json={
+    "id": 1,
+    "title": "Updated Title",
+    "body": "Completely replaced body.",
+    "userId": 1
+})
+print(f"PUT: {response.status_code}")   # 200
+
+# PATCH — Partial update
+response = requests.patch(f"{base}/1", json={
+    "title": "Only Changing the Title"
+})
+print(f"PATCH: {response.status_code}")  # 200
+
+# DELETE — Remove resource
+response = requests.delete(f"{base}/1")
+print(f"DELETE: {response.status_code}") # 200</code></pre>
+
+                <!-- Mermaid: HTTP methods flow -->
+                <div class="mermaid">
+graph TD
+    C["🐍 Python Client"] -->|"requests.get()"| GET["📥 GET<br/>Read data"]
+    C -->|"requests.post()"| POST["📤 POST<br/>Create data"]
+    C -->|"requests.put()"| PUT["🔄 PUT<br/>Replace data"]
+    C -->|"requests.patch()"| PATCH["✏️ PATCH<br/>Update data"]
+    C -->|"requests.delete()"| DEL["🗑️ DELETE<br/>Remove data"]
+    GET --> S["🌍 Server"]
+    POST --> S
+    PUT --> S
+    PATCH --> S
+    DEL --> S
+    style C fill:#eff6ff,stroke:#3b82f6,color:#1e293b
+    style S fill:#f0fdf4,stroke:#22c55e,color:#1e293b
+    style GET fill:#f8fafc,stroke:#22c55e,color:#1e293b
+    style POST fill:#f8fafc,stroke:#6366f1,color:#1e293b
+    style PUT fill:#f8fafc,stroke:#f59e0b,color:#1e293b
+    style PATCH fill:#f8fafc,stroke:#f59e0b,color:#1e293b
+    style DEL fill:#f8fafc,stroke:#ef4444,color:#1e293b
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Authentication -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🔐 Authentication</h2>
+
+                <p>Many APIs require you to prove who you are before they'll respond. The most common methods are <strong>API keys</strong> and <strong>Bearer tokens</strong>.</p>
+
+                <h3>API Key in Query Parameters</h3>
+
+                <p>Some APIs expect the key as a query parameter:</p>
+
+<pre><code class="language-python">import requests
+
+API_KEY = "your_api_key_here"  # Get from the service's dashboard
+
+response = requests.get(
+    "https://api.example.com/data",
+    params={"api_key": API_KEY}
+)</code></pre>
+
+                <h3>API Key in Headers</h3>
+
+                <p>Others expect it in a custom header:</p>
+
+<pre><code class="language-python">import requests
+
+API_KEY = "your_api_key_here"
+
+response = requests.get(
+    "https://api.example.com/data",
+    headers={"X-API-Key": API_KEY}
+)</code></pre>
+
+                <h3>Bearer Token (OAuth2-style)</h3>
+
+                <p>Many modern APIs use a <code>Bearer</code> token in the <code>Authorization</code> header:</p>
+
+<pre><code class="language-python">import requests
+
+TOKEN = "eyJhbGciOiJIUzI1NiIsInR5..."  # Obtained through login/OAuth flow
+
+response = requests.get(
+    "https://api.example.com/me",
+    headers={"Authorization": f"Bearer {TOKEN}"}
+)</code></pre>
+
+                <div class="card card-warning">
+                    <h3>🔒 Never Hardcode Secrets!</h3>
+                    <p>API keys and tokens should <strong>never</strong> be committed to Git or hardcoded in scripts. Use <strong>environment variables</strong> instead:</p>
+<pre><code class="language-python">import os
+import requests
+
+API_KEY = os.environ.get("MY_API_KEY")
+if not API_KEY:
+    raise RuntimeError("Set MY_API_KEY environment variable")
+
+response = requests.get(
+    "https://api.example.com/data",
+    headers={"Authorization": f"Bearer {API_KEY}"}
+)</code></pre>
+                    <p>Set the variable before running your script:</p>
+<pre><code class="language-bash"># Linux/Mac
+export MY_API_KEY="abc123secret"
+
+# Windows (PowerShell)
+$env:MY_API_KEY = "abc123secret"</code></pre>
+                    <p>For projects, use a <code>.env</code> file with the <code>python-dotenv</code> library and add <code>.env</code> to your <code>.gitignore</code>.</p>
+                </div>
+
+                <!-- Mermaid: Auth flow -->
+                <div class="mermaid">
+sequenceDiagram
+    participant C as 🐍 Client
+    participant A as 🔐 Auth Server
+    participant API as 🌍 API Server
+    C->>A: 1. Login / request token
+    A-->>C: 2. Access token 🎟️
+    C->>API: 3. Request + Bearer token
+    API-->>C: 4. Protected data ✅
+    Note over C,API: Token expires → repeat steps 1–2
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Error Handling & Retries -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>🛡️ Error Handling &amp; Retries</h2>
+
+                <p>Real-world APIs fail. Servers go down, networks drop, rate limits kick in. Robust code handles all of these gracefully.</p>
+
+                <h3>Basic Error Handling</h3>
+
+<pre><code class="language-python">import requests
+
+try:
+    response = requests.get(
+        "https://api.example.com/data",
+        timeout=10  # seconds — always set a timeout!
+    )
+    response.raise_for_status()  # Raises HTTPError for 4xx/5xx
+    data = response.json()
+
+except requests.exceptions.Timeout:
+    print("⏰ Request timed out — try again later")
+
+except requests.exceptions.ConnectionError:
+    print("🔌 Could not connect — check your network")
+
+except requests.exceptions.HTTPError as e:
+    print(f"🚫 HTTP error: {e.response.status_code}")
+    if e.response.status_code == 404:
+        print("   Resource not found")
+    elif e.response.status_code == 429:
+        print("   Rate limited — slow down!")
+
+except requests.exceptions.RequestException as e:
+    print(f"❌ Request failed: {e}")</code></pre>
+
+                <!-- Theme-aware SVG: Exception hierarchy -->
+                <svg viewBox="0 0 700 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Requests exception hierarchy" style="max-width: 700px; margin: 2rem auto; display: block;">
+                    <!-- Root -->
+                    <rect x="220" y="10" width="260" height="36" rx="8" fill="var(--card-bg)" stroke="var(--accent-color)" stroke-width="2"/>
+                    <text x="350" y="34" text-anchor="middle" fill="var(--text-color)" font-size="13" font-weight="bold">RequestException</text>
+
+                    <!-- Level 2 -->
+                    <line x1="260" y1="46" x2="260" y2="70" stroke="var(--border-color)" stroke-width="1.5"/>
+                    <rect x="140" y="70" width="240" height="32" rx="8" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="1.5"/>
+                    <text x="260" y="92" text-anchor="middle" fill="var(--text-color)" font-size="12">ConnectionError</text>
+
+                    <line x1="440" y1="46" x2="440" y2="70" stroke="var(--border-color)" stroke-width="1.5"/>
+                    <rect x="390" y="70" width="120" height="32" rx="8" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="1.5"/>
+                    <text x="450" y="92" text-anchor="middle" fill="var(--text-color)" font-size="12">Timeout</text>
+
+                    <line x1="560" y1="46" x2="560" y2="70" stroke="var(--border-color)" stroke-width="1.5"/>
+                    <rect x="520" y="70" width="150" height="32" rx="8" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="1.5"/>
+                    <text x="595" y="92" text-anchor="middle" fill="var(--text-color)" font-size="12">HTTPError</text>
+
+                    <!-- Level 3 from HTTPError -->
+                    <line x1="555" y1="102" x2="555" y2="130" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="4,3"/>
+                    <text x="555" y="148" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.8">4xx / 5xx status codes</text>
+
+                    <!-- Level 3 from ConnectionError -->
+                    <line x1="220" y1="102" x2="220" y2="130" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="4,3"/>
+                    <text x="220" y="148" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.8">DNS failure, refused, etc.</text>
+
+                    <!-- Level 3 from Timeout -->
+                    <line x1="450" y1="102" x2="450" y2="130" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="4,3"/>
+                    <text x="450" y="148" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.8">ConnectTimeout,</text>
+                    <text x="450" y="164" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.8">ReadTimeout</text>
+
+                    <!-- Catch-all note -->
+                    <rect x="120" y="185" width="460" height="32" rx="8" fill="var(--card-bg)" stroke="var(--accent-color)" stroke-width="1" stroke-dasharray="6,3"/>
+                    <text x="350" y="206" text-anchor="middle" fill="var(--accent-color)" font-size="12">💡 Catch specific exceptions first, RequestException last (catch-all)</text>
+                </svg>
+
+                <h3>Timeouts</h3>
+
+                <p><strong>Always</strong> set a <code>timeout</code>. Without one, your program could hang forever waiting for a server that never responds:</p>
+
+<pre><code class="language-python"># timeout=10 → max 10 seconds total
+response = requests.get(url, timeout=10)
+
+# Separate connect and read timeouts
+response = requests.get(url, timeout=(3.05, 27))
+#                                     connect  read</code></pre>
+
+                <h3>Simple Retry Logic</h3>
+
+<pre><code class="language-python">import time
+import requests
+
+def fetch_with_retries(url, max_retries=3, backoff_factor=1):
+    """Fetch a URL with exponential backoff on failure."""
+    for attempt in range(max_retries):
+        try:
+            response = requests.get(url, timeout=10)
+            response.raise_for_status()
+            return response
+
+        except (requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout) as e:
+            wait = backoff_factor * (2 ** attempt)  # 1s, 2s, 4s
+            print(f"Attempt {attempt + 1} failed: {e}")
+            print(f"Retrying in {wait}s...")
+            time.sleep(wait)
+
+        except requests.exceptions.HTTPError as e:
+            if e.response.status_code == 429:
+                wait = backoff_factor * (2 ** attempt)
+                print(f"Rate limited. Retrying in {wait}s...")
+                time.sleep(wait)
+            else:
+                raise  # Don't retry other HTTP errors
+
+    raise requests.exceptions.ConnectionError(
+        f"Failed after {max_retries} retries"
+    )
+
+# Usage
+response = fetch_with_retries("https://api.example.com/data")
+data = response.json()</code></pre>
+
+                <div class="card card-success">
+                    <h3>✅ Production Tip: <code>urllib3.util.Retry</code></h3>
+                    <p>For production code, use the <code>requests</code> library's built-in retry adapter instead of writing your own loop:</p>
+<pre><code class="language-python">from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+session = requests.Session()
+retries = Retry(total=3, backoff_factor=1,
+                status_forcelist=[429, 500, 502, 503, 504])
+session.mount("https://", HTTPAdapter(max_retries=retries))
+
+response = session.get("https://api.example.com/data", timeout=10)</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Mini-Project: Country Info Dashboard -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>🏗️ Mini-Project: Country Info Dashboard</h2>
+
+                <p>Let's bring it all together. We'll build a command-line dashboard that fetches country data from the free <a href="https://restcountries.com/" target="_blank" rel="noopener">REST Countries API</a> and presents it neatly.</p>
+
+<pre><code class="language-python">"""
+country_dashboard.py — Fetch and display country info from REST Countries API.
+"""
+import requests
+import json
+
+
+def fetch_country(name):
+    """Fetch country data by name. Returns dict or None."""
+    url = f"https://restcountries.com/v3.1/name/{name}"
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        countries = response.json()
+        return countries[0]  # Take first match
+    except requests.exceptions.HTTPError as e:
+        if e.response.status_code == 404:
+            print(f"❌ Country '{name}' not found.")
+        else:
+            print(f"❌ HTTP error: {e.response.status_code}")
+    except requests.exceptions.RequestException as e:
+        print(f"❌ Request failed: {e}")
+    return None
+
+
+def display_country(country):
+    """Pretty-print country information."""
+    name = country["name"]["common"]
+    official = country["name"]["official"]
+    capital = ", ".join(country.get("capital", ["N/A"]))
+    region = country.get("region", "N/A")
+    subregion = country.get("subregion", "N/A")
+    population = country.get("population", 0)
+    area = country.get("area", 0)
+    languages = ", ".join(country.get("languages", {}).values())
+    currencies = ", ".join(
+        f"{c['name']} ({c.get('symbol', '')})"
+        for c in country.get("currencies", {}).values()
+    )
+    flag = country.get("flag", "")
+
+    print(f"\n{'=' * 50}")
+    print(f"  {flag}  {name}")
+    print(f"{'=' * 50}")
+    print(f"  Official Name : {official}")
+    print(f"  Capital       : {capital}")
+    print(f"  Region        : {region} / {subregion}")
+    print(f"  Population    : {population:,}")
+    print(f"  Area          : {area:,.0f} km²")
+    print(f"  Languages     : {languages}")
+    print(f"  Currencies    : {currencies}")
+    print(f"{'=' * 50}")
+
+
+def compare_countries(names):
+    """Fetch and compare multiple countries side by side."""
+    countries = []
+    for name in names:
+        c = fetch_country(name)
+        if c:
+            countries.append(c)
+
+    if len(countries) < 2:
+        print("Need at least 2 valid countries to compare.")
+        return
+
+    print(f"\n{'':>20}", end="")
+    for c in countries:
+        print(f"{c['name']['common']:>20}", end="")
+    print()
+    print("-" * (20 + 20 * len(countries)))
+
+    # Population
+    print(f"{'Population':>20}", end="")
+    for c in countries:
+        print(f"{c.get('population', 0):>20,}", end="")
+    print()
+
+    # Area
+    print(f"{'Area (km²)':>20}", end="")
+    for c in countries:
+        print(f"{c.get('area', 0):>20,.0f}", end="")
+    print()
+
+    # Region
+    print(f"{'Region':>20}", end="")
+    for c in countries:
+        print(f"{c.get('region', 'N/A'):>20}", end="")
+    print()
+
+    # Capital
+    print(f"{'Capital':>20}", end="")
+    for c in countries:
+        cap = ", ".join(c.get("capital", ["N/A"]))
+        print(f"{cap:>20}", end="")
+    print()
+
+
+def main():
+    """Interactive country dashboard."""
+    print("🌍 Country Info Dashboard")
+    print("Commands: search, compare, quit\n")
+
+    while True:
+        command = input(">>> ").strip().lower()
+
+        if command == "quit":
+            print("Goodbye! 👋")
+            break
+        elif command == "search":
+            name = input("Country name: ").strip()
+            country = fetch_country(name)
+            if country:
+                display_country(country)
+        elif command == "compare":
+            names = input("Countries (comma-separated): ").strip()
+            name_list = [n.strip() for n in names.split(",")]
+            compare_countries(name_list)
+        else:
+            print("Unknown command. Try: search, compare, quit")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+                <div class="card card-output">
+                    <h3>Sample Output:</h3>
+<pre><code>🌍 Country Info Dashboard
+Commands: search, compare, quit
+
+>>> search
+Country name: philippines
+
+==================================================
+  🇵🇭  Philippines
+==================================================
+  Official Name : Republic of the Philippines
+  Capital       : Manila
+  Region        : Asia / South-Eastern Asia
+  Population    : 109,581,078
+  Area          : 342,353 km²
+  Languages     : English, Filipino
+  Currencies    : Philippine peso (₱)
+==================================================
+
+>>> compare
+Countries (comma-separated): japan, south korea, philippines
+
+                           Japan         South Korea         Philippines
+------------------------------------------------------------------------
+          Population 125,836,021          51,269,185         109,581,078
+        Area (km²)       377,930             100,210             342,353
+              Region        Asia                Asia                Asia
+             Capital       Tokyo               Seoul              Manila
+
+>>> quit
+Goodbye! 👋</code></pre>
+                </div>
+
+                <div class="card card-accent">
+                    <h3>💡 Ideas to Extend This</h3>
+                    <ul>
+                        <li>Save results to a JSON file (<code>json.dump</code>)</li>
+                        <li>Add a "random" command using <code>https://restcountries.com/v3.1/all</code> + <code>random.choice()</code></li>
+                        <li>Use <code>argparse</code> to accept country names as command-line arguments</li>
+                        <li>Add population density calculation (<code>population / area</code>)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 11: Hands-on Exercises -->
+            <!-- ============================================================ -->
+            <section id="section11" class="lesson-section">
+                <h2>💪 Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-accent">
+                    <h3>Exercise 1: Book Search Tool</h3>
+                    <p>Write a function called <code>search_books(query, limit=5)</code> that:</p>
+                    <ol>
+                        <li>Searches the <a href="https://openlibrary.org/developers/api" target="_blank" rel="noopener">Open Library Search API</a> at <code>https://openlibrary.org/search.json</code></li>
+                        <li>Accepts a search query and a result limit</li>
+                        <li>Returns a list of dicts with keys: <code>title</code>, <code>author</code>, <code>year</code></li>
+                        <li>Handles errors gracefully (network failures, invalid responses)</li>
+                    </ol>
+                    <p>Then write a <code>main()</code> that asks the user for a search term, calls <code>search_books()</code>, and prints the results in a numbered list.</p>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>The Open Library API accepts <code>q</code> and <code>limit</code> as query parameters. Each result in <code>data["docs"]</code> has <code>title</code>, <code>author_name</code> (a list), and <code>first_publish_year</code>. Use <code>.get()</code> for safe access to keys that might be missing.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+<pre><code class="language-python">import requests
+
+
+def search_books(query, limit=5):
+    """Search Open Library and return a list of book dicts."""
+    url = "https://openlibrary.org/search.json"
+    params = {"q": query, "limit": limit}
+
+    try:
+        response = requests.get(url, params=params, timeout=15)
+        response.raise_for_status()
+        data = response.json()
+    except requests.exceptions.RequestException as e:
+        print(f"Error fetching books: {e}")
+        return []
+
+    books = []
+    for doc in data.get("docs", []):
+        books.append({
+            "title": doc.get("title", "Unknown Title"),
+            "author": ", ".join(doc.get("author_name", ["Unknown"])),
+            "year": doc.get("first_publish_year", "N/A"),
+        })
+    return books
+
+
+def main():
+    query = input("Search for a book: ").strip()
+    if not query:
+        print("No search term provided.")
+        return
+
+    print(f"\nSearching for '{query}'...\n")
+    results = search_books(query)
+
+    if not results:
+        print("No results found.")
+        return
+
+    for i, book in enumerate(results, 1):
+        print(f"  {i}. {book['title']}")
+        print(f"     by {book['author']} ({book['year']})")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-accent">
+                    <h3>Exercise 2: GitHub User Profiler</h3>
+                    <p>Write a script that takes a GitHub username and uses the <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">GitHub REST API</a> (no authentication needed for public data) to display:</p>
+                    <ol>
+                        <li>The user's name, bio, location, and number of public repos</li>
+                        <li>Their 5 most recently updated repositories (name, description, language, stars)</li>
+                    </ol>
+                    <p>Endpoints:</p>
+                    <ul>
+                        <li>User info: <code>https://api.github.com/users/{username}</code></li>
+                        <li>User repos: <code>https://api.github.com/users/{username}/repos</code> (accepts <code>sort=updated</code> and <code>per_page=5</code> params)</li>
+                    </ul>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>Make two separate <code>requests.get()</code> calls — one for the user profile, one for their repos. GitHub recommends sending a <code>User-Agent</code> header. The repos endpoint supports <code>sort</code> and <code>per_page</code> query parameters. Star count is under <code>stargazers_count</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+<pre><code class="language-python">import requests
+
+GITHUB_API = "https://api.github.com"
+HEADERS = {"User-Agent": "PythonCourseLearner/1.0"}
+
+
+def get_user(username):
+    """Fetch GitHub user profile."""
+    url = f"{GITHUB_API}/users/{username}"
+    response = requests.get(url, headers=HEADERS, timeout=10)
+    response.raise_for_status()
+    return response.json()
+
+
+def get_repos(username, count=5):
+    """Fetch user's most recently updated repos."""
+    url = f"{GITHUB_API}/users/{username}/repos"
+    params = {"sort": "updated", "per_page": count}
+    response = requests.get(
+        url, headers=HEADERS, params=params, timeout=10
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def display_profile(username):
+    """Display a GitHub user profile and recent repos."""
+    try:
+        user = get_user(username)
+    except requests.exceptions.HTTPError as e:
+        if e.response.status_code == 404:
+            print(f"User '{username}' not found.")
+        else:
+            print(f"Error: {e.response.status_code}")
+        return
+    except requests.exceptions.RequestException as e:
+        print(f"Connection error: {e}")
+        return
+
+    print(f"\n👤 {user.get('name', username)}")
+    print(f"   @{user['login']}")
+    if user.get("bio"):
+        print(f"   {user['bio']}")
+    if user.get("location"):
+        print(f"   📍 {user['location']}")
+    print(f"   📦 {user['public_repos']} public repos")
+    print(f"   👥 {user['followers']} followers")
+
+    try:
+        repos = get_repos(username)
+    except requests.exceptions.RequestException:
+        print("   (Could not fetch repos)")
+        return
+
+    print(f"\n   🔄 Recently Updated Repos:")
+    for repo in repos:
+        lang = repo.get("language") or "—"
+        stars = repo["stargazers_count"]
+        desc = repo.get("description") or "No description"
+        print(f"   ⭐ {stars:>4}  {repo['name']} [{lang}]")
+        print(f"         {desc[:60]}")
+
+
+if __name__ == "__main__":
+    username = input("GitHub username: ").strip()
+    if username:
+        display_profile(username)</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 12: Summary -->
+            <!-- ============================================================ -->
+            <section id="section12" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <p>In this lesson you learned to connect Python programs to the outside world through REST APIs. Here's what we covered:</p>
+
+                <ul>
+                    <li><strong>APIs</strong> are interfaces that let programs talk to servers — REST APIs use HTTP methods and JSON</li>
+                    <li>The <strong><code>requests</code></strong> library provides a clean, intuitive API for HTTP: <code>get()</code>, <code>post()</code>, <code>put()</code>, <code>patch()</code>, <code>delete()</code></li>
+                    <li><strong>JSON</strong> maps directly to Python dicts and lists — use <code>response.json()</code> or the <code>json</code> module</li>
+                    <li><strong>Query parameters</strong> go in the <code>params=</code> argument; custom <strong>headers</strong> go in <code>headers=</code></li>
+                    <li><strong>POST</strong> with <code>json=</code> sends data; the server typically returns <code>201 Created</code></li>
+                    <li><strong>Authentication</strong> uses API keys (in params or headers) or Bearer tokens — keep secrets in environment variables</li>
+                    <li><strong>Error handling</strong> means catching <code>Timeout</code>, <code>ConnectionError</code>, and <code>HTTPError</code>, plus always setting <code>timeout=</code></li>
+                    <li><strong>Retry logic</strong> with exponential backoff handles transient failures gracefully</li>
+                </ul>
+
+                <!-- Quick Reference Table -->
+                <h3>🔑 Quick Reference</h3>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Code</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>GET request</td>
+                                <td><code>requests.get(url)</code></td>
+                            </tr>
+                            <tr>
+                                <td>POST with JSON</td>
+                                <td><code>requests.post(url, json=data)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Query params</td>
+                                <td><code>requests.get(url, params={"q": "term"})</code></td>
+                            </tr>
+                            <tr>
+                                <td>Custom headers</td>
+                                <td><code>requests.get(url, headers={"Auth": "..."})</code></td>
+                            </tr>
+                            <tr>
+                                <td>Set timeout</td>
+                                <td><code>requests.get(url, timeout=10)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Check success</td>
+                                <td><code>response.ok</code> or <code>response.raise_for_status()</code></td>
+                            </tr>
+                            <tr>
+                                <td>Parse JSON</td>
+                                <td><code>data = response.json()</code></td>
+                            </tr>
+                            <tr>
+                                <td>Save JSON to file</td>
+                                <td><code>json.dump(data, file, indent=2)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Env variable</td>
+                                <td><code>os.environ.get("API_KEY")</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python-requests.org/" target="_blank" rel="noopener">requests Documentation</a></li>
+                    <li><a href="https://docs.python.org/3/library/json.html" target="_blank" rel="noopener">Python Docs — json Module</a></li>
+                    <li><a href="https://httpbin.org/" target="_blank" rel="noopener">httpbin.org — HTTP Testing Service</a></li>
+                    <li><a href="https://jsonplaceholder.typicode.com/" target="_blank" rel="noopener">JSONPlaceholder — Fake REST API</a></li>
+                    <li><a href="https://restcountries.com/" target="_blank" rel="noopener">REST Countries API</a></li>
+                    <li><a href="https://github.com/public-apis/public-apis" target="_blank" rel="noopener">Public APIs List — Massive Collection of Free APIs</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll learn <strong>Database Basics with SQLite</strong> — SQL fundamentals, Python's <code>sqlite3</code> module, parameterized queries, and building data-backed applications. Combined with APIs, you'll be able to fetch data from the web <em>and</em> store it locally.</p>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Quiz Section -->
+            <!-- ============================================================ -->
+            <section class="quiz-section">
+                <h2>🧪 Knowledge Check</h2>
+                <p>Test your understanding with these quick questions:</p>
+
+                <div class="quiz-container">
+                    <!-- Question 1 -->
+                    <div class="quiz-question" data-correct="2">
+                        <h3>Question 1</h3>
+                        <p>What does <code>response.raise_for_status()</code> do?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="0">
+                                Returns the HTTP status code as an integer
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="1">
+                                Prints the status code to the console
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="2">
+                                Raises an <code>HTTPError</code> exception if the status code indicates an error (4xx or 5xx)
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="3">
+                                Sets the status code to 200 regardless of the actual response
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="quiz-question" data-correct="1">
+                        <h3>Question 2</h3>
+                        <p>Which is the correct way to pass query parameters with <code>requests</code>?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="0">
+                                <code>requests.get(url, query={"q": "python"})</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="1">
+                                <code>requests.get(url, params={"q": "python"})</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="2">
+                                <code>requests.get(url, args={"q": "python"})</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="3">
+                                <code>requests.get(url, parameters={"q": "python"})</code>
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="quiz-question" data-correct="3">
+                        <h3>Question 3</h3>
+                        <p>Why should you <strong>always</strong> set a <code>timeout</code> on API requests?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="0">
+                                It makes the request faster by limiting how much data is returned
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="1">
+                                It's required by the HTTP specification
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="2">
+                                It automatically retries failed requests
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="3">
+                                Without a timeout, your program could hang indefinitely if the server doesn't respond
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_09.html" class="prev-lesson">← Previous: Virtual Environments &amp; Package Management</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_11.html" class="next-lesson">Next: Database Basics with SQLite →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

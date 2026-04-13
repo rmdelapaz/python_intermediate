@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Capstone project — build a complete CLI Task Manager combining OOP, SQLite, API integration, project structure, and testing. Intermediate Python Lesson 12.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Capstone — CLI Task Manager - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 4</a></li>
+            <li aria-current="page">Lesson 12: Capstone — CLI Task Manager</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>🏆 Lesson 12: Capstone — CLI Task Manager</h1>
+                <p class="lead">It's time to bring <strong>everything</strong> together. You'll build a fully featured command-line task manager from scratch — combining OOP, SQLite, API integration, proper project structure, error handling, and a test suite. This is your proof that you've leveled up.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 What You'll Build</h2>
+                    <p>A CLI application called <strong>TaskFlow</strong> that lets users:</p>
+                    <ul>
+                        <li>Create, list, update, and delete tasks with priorities and due dates</li>
+                        <li>Organize tasks into categories</li>
+                        <li>Search and filter tasks by status, priority, or keyword</li>
+                        <li>Fetch an inspirational quote from a public API</li>
+                        <li>Export tasks to JSON</li>
+                        <li>View statistics about their productivity</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 90 minutes</p>
+                    <p><strong>Skills Used:</strong> OOP (Lessons 1–3), File I/O (Lesson 4), Error Handling (Lesson 5), Regex (Lesson 6), Generators (Lesson 7), Project Structure (Lesson 9), APIs (Lesson 10), SQLite (Lesson 11)</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">Project Overview &amp; Architecture</a></li>
+                        <li><a href="#section2" class="toc-link">Project Structure</a></li>
+                        <li><a href="#section3" class="toc-link">Step 1 — The Database Layer</a></li>
+                        <li><a href="#section4" class="toc-link">Step 2 — The Task Model</a></li>
+                        <li><a href="#section5" class="toc-link">Step 3 — The Task Manager</a></li>
+                        <li><a href="#section6" class="toc-link">Step 4 — API Integration</a></li>
+                        <li><a href="#section7" class="toc-link">Step 5 — The CLI Interface</a></li>
+                        <li><a href="#section8" class="toc-link">Step 6 — The Entry Point</a></li>
+                        <li><a href="#section9" class="toc-link">Step 7 — Writing Tests</a></li>
+                        <li><a href="#section10" class="toc-link">Running the Project</a></li>
+                        <li><a href="#section11" class="toc-link">Extension Challenges</a></li>
+                        <li><a href="#section12" class="toc-link">Course Wrap-Up</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: Project Overview -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🗺️ Project Overview &amp; Architecture</h2>
+
+                <p>TaskFlow is built with a <strong>layered architecture</strong> — each layer has a clear responsibility and talks only to the layers next to it. This makes the code easy to understand, test, and extend.</p>
+
+                <!-- Mermaid: Architecture -->
+                <div class="mermaid">
+graph TD
+    CLI["🖥️ CLI Layer<br/><code>cli.py</code><br/>User interaction, menus, formatting"] --> MGR["⚙️ Manager Layer<br/><code>manager.py</code><br/>Business logic, validation"]
+    MGR --> DB["🗄️ Database Layer<br/><code>database.py</code><br/>SQL queries, connection"]
+    MGR --> MODEL["📦 Model Layer<br/><code>models.py</code><br/>Task dataclass"]
+    CLI --> API["🌐 API Layer<br/><code>api.py</code><br/>External API calls"]
+    DB --> FILE["📁 tasks.db<br/>SQLite file"]
+    style CLI fill:#eff6ff,stroke:#3b82f6,color:#1e293b
+    style MGR fill:#f0fdf4,stroke:#22c55e,color:#1e293b
+    style DB fill:#fefce8,stroke:#f59e0b,color:#1e293b
+    style MODEL fill:#faf5ff,stroke:#a855f7,color:#1e293b
+    style API fill:#fff1f2,stroke:#ef4444,color:#1e293b
+    style FILE fill:#f8fafc,stroke:#64748b,color:#1e293b
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Layer</th>
+                                <th>File</th>
+                                <th>Responsibility</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Model</td>
+                                <td><code>models.py</code></td>
+                                <td>Define the <code>Task</code> data structure with validation</td>
+                            </tr>
+                            <tr>
+                                <td>Database</td>
+                                <td><code>database.py</code></td>
+                                <td>All SQL interactions — create tables, CRUD queries</td>
+                            </tr>
+                            <tr>
+                                <td>Manager</td>
+                                <td><code>manager.py</code></td>
+                                <td>Business logic — orchestrates database and model layers</td>
+                            </tr>
+                            <tr>
+                                <td>API</td>
+                                <td><code>api.py</code></td>
+                                <td>Fetch external data (inspirational quotes)</td>
+                            </tr>
+                            <tr>
+                                <td>CLI</td>
+                                <td><code>cli.py</code></td>
+                                <td>User-facing menus, input, and output formatting</td>
+                            </tr>
+                            <tr>
+                                <td>Entry point</td>
+                                <td><code>__main__.py</code></td>
+                                <td>Launches the app</td>
+                            </tr>
+                            <tr>
+                                <td>Tests</td>
+                                <td><code>tests/</code></td>
+                                <td>Verifies everything works correctly</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card card-accent">
+                    <h3>💡 Why Separate Layers?</h3>
+                    <p>Separating concerns means you can change the database without touching the CLI, swap the API without affecting business logic, or write tests that check the manager without needing user input. This is how professional Python projects are structured.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: Project Structure -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>📁 Project Structure</h2>
+
+<pre><code class="language-text">taskflow/
+├── taskflow/
+│   ├── __init__.py        # Package marker
+│   ├── __main__.py        # Entry point: python -m taskflow
+│   ├── models.py          # Task dataclass
+│   ├── database.py        # SQLite operations
+│   ├── manager.py         # Business logic
+│   ├── api.py             # External API calls
+│   └── cli.py             # Command-line interface
+├── tests/
+│   ├── __init__.py
+│   ├── test_models.py     # Test the Task model
+│   ├── test_database.py   # Test database operations
+│   └── test_manager.py    # Test business logic
+├── requirements.txt       # Dependencies
+└── README.md              # Project documentation</code></pre>
+
+                <p>Create this structure now:</p>
+
+<pre><code class="language-bash">mkdir -p taskflow/taskflow tests
+touch taskflow/taskflow/__init__.py
+touch taskflow/taskflow/__main__.py
+touch taskflow/taskflow/models.py
+touch taskflow/taskflow/database.py
+touch taskflow/taskflow/manager.py
+touch taskflow/taskflow/api.py
+touch taskflow/taskflow/cli.py
+touch taskflow/tests/__init__.py
+touch taskflow/tests/test_models.py
+touch taskflow/tests/test_database.py
+touch taskflow/tests/test_manager.py</code></pre>
+
+                <p>And your <code>requirements.txt</code>:</p>
+
+<pre><code class="language-text">requests>=2.31.0</code></pre>
+
+                <div class="card card-info">
+                    <h3>📌 Package Layout Reminder</h3>
+                    <p>The inner <code>taskflow/</code> directory with <code>__init__.py</code> makes it a Python package. The outer <code>taskflow/</code> is the project root. This is the standard layout we covered in <a href="lesson_09.html">Lesson 9</a>. The <code>__main__.py</code> file lets you run the package with <code>python -m taskflow</code>.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: The Database Layer -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>🗄️ Step 1 — The Database Layer (<code>database.py</code>)</h2>
+
+                <p>This module owns <strong>all</strong> SQL. No other file should contain raw SQL queries. This keeps the database logic centralized and easy to maintain.</p>
+
+<pre><code class="language-python">"""
+database.py — SQLite database operations for TaskFlow.
+"""
+import sqlite3
+from pathlib import Path
+
+DEFAULT_DB = Path.home() / ".taskflow" / "tasks.db"
+
+
+class Database:
+    """Manages the SQLite connection and all CRUD operations."""
+
+    def __init__(self, db_path=None):
+        self.db_path = db_path or DEFAULT_DB
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._init_db()
+
+    def _get_connection(self):
+        """Create a new connection with row_factory enabled."""
+        conn = sqlite3.connect(str(self.db_path))
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        return conn
+
+    def _init_db(self):
+        """Create tables if they don't exist."""
+        with self._get_connection() as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS tasks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    description TEXT DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'todo'
+                        CHECK(status IN ('todo', 'in_progress', 'done')),
+                    priority TEXT NOT NULL DEFAULT 'medium'
+                        CHECK(priority IN ('low', 'medium', 'high')),
+                    category TEXT DEFAULT 'general',
+                    due_date TEXT,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                    completed_at TEXT
+                )
+            """)
+
+    # ── Create ───────────────────────────────────────────────
+    def insert_task(self, title, description="", priority="medium",
+                    category="general", due_date=None):
+        """Insert a new task and return its id."""
+        with self._get_connection() as conn:
+            cursor = conn.execute("""
+                INSERT INTO tasks (title, description, priority, category, due_date)
+                VALUES (?, ?, ?, ?, ?)
+            """, (title, description, priority, category, due_date))
+            return cursor.lastrowid
+
+    # ── Read ─────────────────────────────────────────────────
+    def get_task(self, task_id):
+        """Get a single task by id. Returns dict or None."""
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM tasks WHERE id = ?", (task_id,)
+            ).fetchone()
+            return dict(row) if row else None
+
+    def get_all_tasks(self, status=None, priority=None, category=None):
+        """Get tasks with optional filters. Returns list of dicts."""
+        query = "SELECT * FROM tasks WHERE 1=1"
+        params = []
+
+        if status:
+            query += " AND status = ?"
+            params.append(status)
+        if priority:
+            query += " AND priority = ?"
+            params.append(priority)
+        if category:
+            query += " AND category = ?"
+            params.append(category)
+
+        query += " ORDER BY CASE priority WHEN 'high' THEN 1 "
+        query += "WHEN 'medium' THEN 2 WHEN 'low' THEN 3 END, created_at DESC"
+
+        with self._get_connection() as conn:
+            rows = conn.execute(query, params).fetchall()
+            return [dict(r) for r in rows]
+
+    def search_tasks(self, keyword):
+        """Search tasks by title or description."""
+        pattern = f"%{keyword}%"
+        with self._get_connection() as conn:
+            rows = conn.execute("""
+                SELECT * FROM tasks
+                WHERE title LIKE ? OR description LIKE ?
+                ORDER BY created_at DESC
+            """, (pattern, pattern)).fetchall()
+            return [dict(r) for r in rows]
+
+    # ── Update ───────────────────────────────────────────────
+    def update_task(self, task_id, **fields):
+        """Update specific fields of a task. Returns True if updated."""
+        if not fields:
+            return False
+        set_clause = ", ".join(f"{k} = ?" for k in fields)
+        values = list(fields.values()) + [task_id]
+
+        with self._get_connection() as conn:
+            cursor = conn.execute(
+                f"UPDATE tasks SET {set_clause} WHERE id = ?", values
+            )
+            return cursor.rowcount > 0
+
+    def mark_complete(self, task_id):
+        """Mark a task as done and record the completion time."""
+        with self._get_connection() as conn:
+            cursor = conn.execute("""
+                UPDATE tasks
+                SET status = 'done', completed_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            """, (task_id,))
+            return cursor.rowcount > 0
+
+    # ── Delete ───────────────────────────────────────────────
+    def delete_task(self, task_id):
+        """Delete a task by id. Returns True if deleted."""
+        with self._get_connection() as conn:
+            cursor = conn.execute(
+                "DELETE FROM tasks WHERE id = ?", (task_id,)
+            )
+            return cursor.rowcount > 0
+
+    # ── Stats ────────────────────────────────────────────────
+    def get_stats(self):
+        """Return task statistics as a dict."""
+        with self._get_connection() as conn:
+            total = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+            by_status = conn.execute("""
+                SELECT status, COUNT(*) as count
+                FROM tasks GROUP BY status
+            """).fetchall()
+            by_priority = conn.execute("""
+                SELECT priority, COUNT(*) as count
+                FROM tasks GROUP BY priority
+            """).fetchall()
+            by_category = conn.execute("""
+                SELECT category, COUNT(*) as count
+                FROM tasks GROUP BY category ORDER BY count DESC
+            """).fetchall()
+
+        return {
+            "total": total,
+            "by_status": {r["status"]: r["count"] for r in by_status},
+            "by_priority": {r["priority"]: r["count"] for r in by_priority},
+            "by_category": {r["category"]: r["count"] for r in by_category},
+        }</code></pre>
+
+                <div class="card card-success">
+                    <h3>✅ Design Decisions</h3>
+                    <ul>
+                        <li><strong>Class-based</strong> — the <code>Database</code> class encapsulates the connection path and initialization, making it easy to create test databases with a different path</li>
+                        <li><strong>All SQL is here</strong> — other modules never write raw SQL</li>
+                        <li><strong><code>WHERE 1=1</code> pattern</strong> — makes it easy to append <code>AND</code> conditions dynamically</li>
+                        <li><strong>Returns dicts</strong> — using <code>sqlite3.Row</code> + <code>dict()</code> keeps the data layer clean</li>
+                        <li><strong>Parameterized queries everywhere</strong> — no SQL injection</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: The Task Model -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>📦 Step 2 — The Task Model (<code>models.py</code>)</h2>
+
+                <p>The model defines what a Task <em>is</em> and validates its data. We use Python's <code>dataclasses</code> module for a clean, concise definition:</p>
+
+<pre><code class="language-python">"""
+models.py — Task data model for TaskFlow.
+"""
+from dataclasses import dataclass, field
+from datetime import datetime
+import re
+
+
+VALID_STATUSES = ("todo", "in_progress", "done")
+VALID_PRIORITIES = ("low", "medium", "high")
+DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+@dataclass
+class Task:
+    """Represents a single task with validation."""
+
+    title: str
+    description: str = ""
+    status: str = "todo"
+    priority: str = "medium"
+    category: str = "general"
+    due_date: str | None = None
+    id: int | None = None
+    created_at: str | None = None
+    completed_at: str | None = None
+
+    def __post_init__(self):
+        """Validate fields after initialization."""
+        if not self.title or not self.title.strip():
+            raise ValueError("Task title cannot be empty")
+        self.title = self.title.strip()
+
+        if self.status not in VALID_STATUSES:
+            raise ValueError(
+                f"Invalid status '{self.status}'. "
+                f"Must be one of: {VALID_STATUSES}"
+            )
+        if self.priority not in VALID_PRIORITIES:
+            raise ValueError(
+                f"Invalid priority '{self.priority}'. "
+                f"Must be one of: {VALID_PRIORITIES}"
+            )
+        if self.due_date and not DATE_PATTERN.match(self.due_date):
+            raise ValueError(
+                f"Invalid due_date '{self.due_date}'. "
+                f"Use YYYY-MM-DD format."
+            )
+
+    @classmethod
+    def from_dict(cls, data):
+        """Create a Task from a database row dict."""
+        return cls(
+            id=data.get("id"),
+            title=data["title"],
+            description=data.get("description", ""),
+            status=data.get("status", "todo"),
+            priority=data.get("priority", "medium"),
+            category=data.get("category", "general"),
+            due_date=data.get("due_date"),
+            created_at=data.get("created_at"),
+            completed_at=data.get("completed_at"),
+        )
+
+    def to_dict(self):
+        """Convert to a plain dict (useful for JSON export)."""
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "status": self.status,
+            "priority": self.priority,
+            "category": self.category,
+            "due_date": self.due_date,
+            "created_at": self.created_at,
+            "completed_at": self.completed_at,
+        }
+
+    @property
+    def is_overdue(self):
+        """Check if the task is past its due date and not done."""
+        if not self.due_date or self.status == "done":
+            return False
+        try:
+            due = datetime.strptime(self.due_date, "%Y-%m-%d").date()
+            return due < datetime.now().date()
+        except ValueError:
+            return False
+
+    @property
+    def priority_icon(self):
+        """Return an emoji for the priority level."""
+        icons = {"high": "🔴", "medium": "🟡", "low": "🟢"}
+        return icons.get(self.priority, "⚪")
+
+    @property
+    def status_icon(self):
+        """Return an emoji for the status."""
+        icons = {"todo": "⬜", "in_progress": "🔄", "done": "✅"}
+        return icons.get(self.status, "❓")
+
+    def __str__(self):
+        overdue = " ⚠️ OVERDUE" if self.is_overdue else ""
+        due = f" (due {self.due_date})" if self.due_date else ""
+        return (
+            f"{self.status_icon} {self.priority_icon} "
+            f"[{self.id}] {self.title}{due}{overdue}"
+        )</code></pre>
+
+                <div class="card card-info">
+                    <h3>🧠 Skills Spotcheck</h3>
+                    <ul>
+                        <li><strong>Dataclasses</strong> (<a href="lesson_01.html">Lesson 1</a>) — clean class definition with type hints</li>
+                        <li><strong>Magic methods</strong> (<a href="lesson_03.html">Lesson 3</a>) — <code>__post_init__</code> for validation, <code>__str__</code> for display</li>
+                        <li><strong>Regex</strong> (<a href="lesson_06.html">Lesson 6</a>) — <code>DATE_PATTERN</code> validates the date format</li>
+                        <li><strong>Properties</strong> — <code>is_overdue</code>, <code>priority_icon</code>, <code>status_icon</code> are computed attributes</li>
+                        <li><strong><code>@classmethod</code></strong> — <code>from_dict()</code> is a factory method for creating Tasks from database rows</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: The Task Manager -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>⚙️ Step 3 — The Task Manager (<code>manager.py</code>)</h2>
+
+                <p>The manager is the <strong>brain</strong> of the application. It sits between the CLI and the database, handling validation, business rules, and data transformation:</p>
+
+<pre><code class="language-python">"""
+manager.py — Business logic for TaskFlow.
+"""
+import json
+from pathlib import Path
+
+from .database import Database
+from .models import Task
+
+
+class TaskManager:
+    """Orchestrates task operations between the CLI and database."""
+
+    def __init__(self, db_path=None):
+        self.db = Database(db_path)
+
+    def add_task(self, title, description="", priority="medium",
+                 category="general", due_date=None):
+        """Validate and create a new task. Returns the Task object."""
+        # Validate by creating a Task object first
+        task = Task(
+            title=title,
+            description=description,
+            priority=priority,
+            category=category,
+            due_date=due_date,
+        )
+        task_id = self.db.insert_task(
+            title=task.title,
+            description=task.description,
+            priority=task.priority,
+            category=task.category,
+            due_date=task.due_date,
+        )
+        task.id = task_id
+        return task
+
+    def get_task(self, task_id):
+        """Get a task by id. Returns Task or None."""
+        data = self.db.get_task(task_id)
+        return Task.from_dict(data) if data else None
+
+    def list_tasks(self, status=None, priority=None, category=None):
+        """Get filtered list of Task objects."""
+        rows = self.db.get_all_tasks(
+            status=status, priority=priority, category=category
+        )
+        return [Task.from_dict(r) for r in rows]
+
+    def search(self, keyword):
+        """Search tasks by keyword. Returns list of Task objects."""
+        rows = self.db.search_tasks(keyword)
+        return [Task.from_dict(r) for r in rows]
+
+    def update_task(self, task_id, **fields):
+        """Update a task's fields after validation."""
+        # Validate new values by checking constraints
+        if "status" in fields and fields["status"] not in ("todo", "in_progress", "done"):
+            raise ValueError(f"Invalid status: {fields['status']}")
+        if "priority" in fields and fields["priority"] not in ("low", "medium", "high"):
+            raise ValueError(f"Invalid priority: {fields['priority']}")
+
+        return self.db.update_task(task_id, **fields)
+
+    def complete_task(self, task_id):
+        """Mark a task as done."""
+        return self.db.mark_complete(task_id)
+
+    def delete_task(self, task_id):
+        """Delete a task."""
+        return self.db.delete_task(task_id)
+
+    def get_stats(self):
+        """Get task statistics."""
+        return self.db.get_stats()
+
+    def export_tasks(self, filepath="tasks_export.json"):
+        """Export all tasks to a JSON file."""
+        tasks = self.list_tasks()
+        data = [t.to_dict() for t in tasks]
+        path = Path(filepath)
+        with open(path, "w") as f:
+            json.dump(data, f, indent=2, default=str)
+        return path, len(data)</code></pre>
+
+                <!-- Mermaid: Manager flow -->
+                <div class="mermaid">
+sequenceDiagram
+    participant CLI as 🖥️ CLI
+    participant MGR as ⚙️ Manager
+    participant MODEL as 📦 Model
+    participant DB as 🗄️ Database
+    CLI->>MGR: add_task("Buy groceries", priority="high")
+    MGR->>MODEL: Task(title="Buy groceries", ...)
+    MODEL-->>MGR: ✅ Validated Task
+    MGR->>DB: insert_task(title, priority, ...)
+    DB-->>MGR: task_id = 1
+    MGR-->>CLI: Task object (id=1)
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: API Integration -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>🌐 Step 4 — API Integration (<code>api.py</code>)</h2>
+
+                <p>Let's add a motivational feature — fetch a random inspirational quote when the user asks for one. This uses the skills from <a href="lesson_10.html">Lesson 10</a>:</p>
+
+<pre><code class="language-python">"""
+api.py — External API integrations for TaskFlow.
+"""
+import requests
+
+
+QUOTE_API_URL = "https://dummyjson.com/quotes/random"
+TIMEOUT = 5  # seconds
+
+
+def get_random_quote():
+    """
+    Fetch a random inspirational quote.
+    Returns a dict with 'quote' and 'author', or None on failure.
+    """
+    try:
+        response = requests.get(QUOTE_API_URL, timeout=TIMEOUT)
+        response.raise_for_status()
+        data = response.json()
+        return {
+            "quote": data.get("quote", "Keep going!"),
+            "author": data.get("author", "Unknown"),
+        }
+    except requests.exceptions.Timeout:
+        return {"quote": "Patience is a virtue.", "author": "Proverb"}
+    except requests.exceptions.RequestException:
+        return None</code></pre>
+
+                <div class="card card-accent">
+                    <h3>💡 Graceful Degradation</h3>
+                    <p>The API call is a "nice to have" — if it fails, the app still works perfectly. That's <strong>graceful degradation</strong>. We provide a fallback quote on timeout and return <code>None</code> on other errors so the CLI can handle it. Never let a non-essential feature crash your application.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: The CLI Interface -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🖥️ Step 5 — The CLI Interface (<code>cli.py</code>)</h2>
+
+                <p>The CLI is the user-facing layer. It handles menus, input parsing, output formatting, and delegates all logic to the manager:</p>
+
+<pre><code class="language-python">"""
+cli.py — Command-line interface for TaskFlow.
+"""
+from .manager import TaskManager
+from .api import get_random_quote
+
+
+COMMANDS = {
+    "add":      "Add a new task",
+    "list":     "List tasks (with optional filters)",
+    "view":     "View a task's details",
+    "done":     "Mark a task as complete",
+    "update":   "Update a task's fields",
+    "delete":   "Delete a task",
+    "search":   "Search tasks by keyword",
+    "stats":    "View productivity statistics",
+    "export":   "Export tasks to JSON",
+    "quote":    "Get an inspirational quote",
+    "help":     "Show this help message",
+    "quit":     "Exit TaskFlow",
+}
+
+
+class TaskFlowCLI:
+    """Interactive command-line interface for TaskFlow."""
+
+    def __init__(self, db_path=None):
+        self.manager = TaskManager(db_path)
+
+    def run(self):
+        """Main application loop."""
+        print("\n🚀 Welcome to TaskFlow!")
+        print("Type 'help' to see available commands.\n")
+
+        while True:
+            try:
+                command = input("taskflow> ").strip().lower()
+            except (KeyboardInterrupt, EOFError):
+                print("\nGoodbye! 👋")
+                break
+
+            if not command:
+                continue
+
+            method = getattr(self, f"cmd_{command}", None)
+            if method:
+                try:
+                    method()
+                except Exception as e:
+                    print(f"❌ Error: {e}")
+            else:
+                print(f"Unknown command: '{command}'. Type 'help' for options.")
+
+    # ── Commands ─────────────────────────────────────────────
+
+    def cmd_help(self):
+        """Show available commands."""
+        print("\n📋 Available Commands:")
+        for cmd, desc in COMMANDS.items():
+            print(f"  {cmd:<10} {desc}")
+        print()
+
+    def cmd_add(self):
+        """Add a new task."""
+        title = input("  Title: ").strip()
+        if not title:
+            print("  Title is required.")
+            return
+
+        description = input("  Description (optional): ").strip()
+        priority = input("  Priority [low/medium/high] (medium): ").strip().lower() or "medium"
+        category = input("  Category (general): ").strip() or "general"
+        due_date = input("  Due date YYYY-MM-DD (optional): ").strip() or None
+
+        task = self.manager.add_task(
+            title=title,
+            description=description,
+            priority=priority,
+            category=category,
+            due_date=due_date,
+        )
+        print(f"  ✅ Created: {task}")
+
+    def cmd_list(self):
+        """List tasks with optional filters."""
+        print("  Filter by (press Enter to skip):")
+        status = input("    Status [todo/in_progress/done]: ").strip().lower() or None
+        priority = input("    Priority [low/medium/high]: ").strip().lower() or None
+        category = input("    Category: ").strip() or None
+
+        tasks = self.manager.list_tasks(
+            status=status, priority=priority, category=category
+        )
+
+        if not tasks:
+            print("\n  📭 No tasks found.")
+            return
+
+        print(f"\n  📋 Tasks ({len(tasks)}):")
+        for task in tasks:
+            print(f"    {task}")
+        print()
+
+    def cmd_view(self):
+        """View detailed information about a task."""
+        try:
+            task_id = int(input("  Task ID: "))
+        except ValueError:
+            print("  Invalid ID.")
+            return
+
+        task = self.manager.get_task(task_id)
+        if not task:
+            print(f"  Task {task_id} not found.")
+            return
+
+        overdue = " ⚠️ OVERDUE" if task.is_overdue else ""
+        print(f"\n  {'═' * 40}")
+        print(f"  {task.priority_icon} {task.title}{overdue}")
+        print(f"  {'═' * 40}")
+        print(f"  ID:          {task.id}")
+        print(f"  Status:      {task.status_icon} {task.status}")
+        print(f"  Priority:    {task.priority_icon} {task.priority}")
+        print(f"  Category:    {task.category}")
+        print(f"  Due Date:    {task.due_date or '—'}")
+        print(f"  Created:     {task.created_at}")
+        if task.completed_at:
+            print(f"  Completed:   {task.completed_at}")
+        if task.description:
+            print(f"  Description: {task.description}")
+        print(f"  {'═' * 40}\n")
+
+    def cmd_done(self):
+        """Mark a task as complete."""
+        try:
+            task_id = int(input("  Task ID: "))
+        except ValueError:
+            print("  Invalid ID.")
+            return
+
+        if self.manager.complete_task(task_id):
+            print(f"  ✅ Task {task_id} marked as done!")
+        else:
+            print(f"  Task {task_id} not found.")
+
+    def cmd_update(self):
+        """Update a task's fields."""
+        try:
+            task_id = int(input("  Task ID: "))
+        except ValueError:
+            print("  Invalid ID.")
+            return
+
+        task = self.manager.get_task(task_id)
+        if not task:
+            print(f"  Task {task_id} not found.")
+            return
+
+        print(f"  Updating: {task.title}")
+        print("  (Press Enter to keep current value)\n")
+
+        fields = {}
+        title = input(f"    Title [{task.title}]: ").strip()
+        if title:
+            fields["title"] = title
+        desc = input(f"    Description [{task.description or '—'}]: ").strip()
+        if desc:
+            fields["description"] = desc
+        priority = input(f"    Priority [{task.priority}]: ").strip().lower()
+        if priority:
+            fields["priority"] = priority
+        category = input(f"    Category [{task.category}]: ").strip()
+        if category:
+            fields["category"] = category
+        due = input(f"    Due date [{task.due_date or '—'}]: ").strip()
+        if due:
+            fields["due_date"] = due
+
+        if fields:
+            self.manager.update_task(task_id, **fields)
+            print(f"  ✅ Task {task_id} updated.")
+        else:
+            print("  No changes made.")
+
+    def cmd_delete(self):
+        """Delete a task."""
+        try:
+            task_id = int(input("  Task ID: "))
+        except ValueError:
+            print("  Invalid ID.")
+            return
+
+        task = self.manager.get_task(task_id)
+        if not task:
+            print(f"  Task {task_id} not found.")
+            return
+
+        confirm = input(f"  Delete '{task.title}'? (y/n): ").strip().lower()
+        if confirm == "y":
+            self.manager.delete_task(task_id)
+            print(f"  🗑️ Task {task_id} deleted.")
+        else:
+            print("  Cancelled.")
+
+    def cmd_search(self):
+        """Search tasks by keyword."""
+        keyword = input("  Search: ").strip()
+        if not keyword:
+            return
+
+        results = self.manager.search(keyword)
+        if not results:
+            print(f"  🔍 No tasks matching '{keyword}'.")
+            return
+
+        print(f"\n  🔍 Found {len(results)} result(s):")
+        for task in results:
+            print(f"    {task}")
+        print()
+
+    def cmd_stats(self):
+        """Show productivity statistics."""
+        stats = self.manager.get_stats()
+
+        print(f"\n  📊 TaskFlow Statistics")
+        print(f"  {'─' * 30}")
+        print(f"  Total tasks: {stats['total']}")
+
+        if stats["by_status"]:
+            print(f"\n  By Status:")
+            icons = {"todo": "⬜", "in_progress": "🔄", "done": "✅"}
+            for status, count in stats["by_status"].items():
+                print(f"    {icons.get(status, '  ')} {status}: {count}")
+
+        if stats["by_priority"]:
+            print(f"\n  By Priority:")
+            icons = {"high": "🔴", "medium": "🟡", "low": "🟢"}
+            for priority, count in stats["by_priority"].items():
+                print(f"    {icons.get(priority, '  ')} {priority}: {count}")
+
+        if stats["by_category"]:
+            print(f"\n  By Category:")
+            for cat, count in stats["by_category"].items():
+                print(f"    📁 {cat}: {count}")
+
+        # Completion rate
+        done = stats["by_status"].get("done", 0)
+        if stats["total"] > 0:
+            rate = (done / stats["total"]) * 100
+            print(f"\n  🎯 Completion rate: {rate:.0f}%")
+        print()
+
+    def cmd_export(self):
+        """Export tasks to JSON."""
+        filename = input("  Filename [tasks_export.json]: ").strip()
+        filename = filename or "tasks_export.json"
+        path, count = self.manager.export_tasks(filename)
+        print(f"  📁 Exported {count} tasks to {path}")
+
+    def cmd_quote(self):
+        """Display an inspirational quote."""
+        result = get_random_quote()
+        if result:
+            print(f'\n  💬 "{result["quote"]}"')
+            print(f"     — {result['author']}\n")
+        else:
+            print("  Could not fetch a quote right now. Keep going anyway! 💪")
+
+    def cmd_quit(self):
+        """Exit the application."""
+        print("Goodbye! 👋")
+        raise SystemExit(0)</code></pre>
+
+                <div class="card card-info">
+                    <h3>🧠 Command Dispatch Pattern</h3>
+                    <p>Notice the <code>getattr(self, f"cmd_{command}", None)</code> pattern. Instead of a long <code>if/elif</code> chain, we dynamically look up a method named <code>cmd_&lt;command&gt;</code>. This means adding a new command is as simple as defining a new method — no need to modify the dispatch logic. This is a common pattern in CLI frameworks.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Entry Point -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🚪 Step 6 — The Entry Point (<code>__main__.py</code>)</h2>
+
+                <p>This tiny file makes the package runnable with <code>python -m taskflow</code>:</p>
+
+<pre><code class="language-python">"""
+__main__.py — Entry point for `python -m taskflow`.
+"""
+from .cli import TaskFlowCLI
+
+
+def main():
+    app = TaskFlowCLI()
+    app.run()
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+                <p>And the package's <code>__init__.py</code>:</p>
+
+<pre><code class="language-python">"""TaskFlow — A CLI task manager built with Python."""
+
+__version__ = "1.0.0"</code></pre>
+
+                <div class="card card-success">
+                    <h3>✅ Running Your App</h3>
+<pre><code class="language-bash"># From the outer taskflow/ directory
+cd taskflow
+pip install requests
+python -m taskflow</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Writing Tests -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>🧪 Step 7 — Writing Tests</h2>
+
+                <p>Tests verify that your code works correctly and keeps working as you make changes. Python's built-in <code>unittest</code> module provides everything we need.</p>
+
+                <h3><code>tests/test_models.py</code></h3>
+
+<pre><code class="language-python">"""Tests for the Task model."""
+import unittest
+from taskflow.models import Task
+
+
+class TestTask(unittest.TestCase):
+    """Test Task creation and validation."""
+
+    def test_create_valid_task(self):
+        task = Task(title="Buy groceries")
+        self.assertEqual(task.title, "Buy groceries")
+        self.assertEqual(task.status, "todo")
+        self.assertEqual(task.priority, "medium")
+
+    def test_title_stripped(self):
+        task = Task(title="  Whitespace title  ")
+        self.assertEqual(task.title, "Whitespace title")
+
+    def test_empty_title_raises(self):
+        with self.assertRaises(ValueError):
+            Task(title="")
+
+    def test_blank_title_raises(self):
+        with self.assertRaises(ValueError):
+            Task(title="   ")
+
+    def test_invalid_status_raises(self):
+        with self.assertRaises(ValueError):
+            Task(title="Test", status="invalid")
+
+    def test_invalid_priority_raises(self):
+        with self.assertRaises(ValueError):
+            Task(title="Test", priority="urgent")
+
+    def test_invalid_due_date_raises(self):
+        with self.assertRaises(ValueError):
+            Task(title="Test", due_date="tomorrow")
+
+    def test_valid_due_date(self):
+        task = Task(title="Test", due_date="2026-12-31")
+        self.assertEqual(task.due_date, "2026-12-31")
+
+    def test_priority_icon(self):
+        self.assertEqual(Task(title="T", priority="high").priority_icon, "🔴")
+        self.assertEqual(Task(title="T", priority="medium").priority_icon, "🟡")
+        self.assertEqual(Task(title="T", priority="low").priority_icon, "🟢")
+
+    def test_status_icon(self):
+        self.assertEqual(Task(title="T", status="todo").status_icon, "⬜")
+        self.assertEqual(Task(title="T", status="done").status_icon, "✅")
+
+    def test_from_dict(self):
+        data = {"id": 1, "title": "Test", "status": "done", "priority": "high"}
+        task = Task.from_dict(data)
+        self.assertEqual(task.id, 1)
+        self.assertEqual(task.title, "Test")
+        self.assertEqual(task.status, "done")
+
+    def test_to_dict(self):
+        task = Task(title="Test", priority="low", id=5)
+        d = task.to_dict()
+        self.assertEqual(d["title"], "Test")
+        self.assertEqual(d["priority"], "low")
+        self.assertEqual(d["id"], 5)
+
+    def test_str_representation(self):
+        task = Task(title="Test", id=1, priority="high", status="todo")
+        result = str(task)
+        self.assertIn("Test", result)
+        self.assertIn("[1]", result)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+
+                <h3><code>tests/test_database.py</code></h3>
+
+<pre><code class="language-python">"""Tests for the Database layer."""
+import unittest
+from pathlib import Path
+from taskflow.database import Database
+
+
+class TestDatabase(unittest.TestCase):
+    """Test database CRUD operations using an in-memory database."""
+
+    def setUp(self):
+        """Create a fresh in-memory database for each test."""
+        self.db = Database(db_path=Path(":memory:"))
+
+    def test_insert_and_get(self):
+        task_id = self.db.insert_task("Test task", priority="high")
+        task = self.db.get_task(task_id)
+        self.assertIsNotNone(task)
+        self.assertEqual(task["title"], "Test task")
+        self.assertEqual(task["priority"], "high")
+        self.assertEqual(task["status"], "todo")
+
+    def test_get_nonexistent(self):
+        result = self.db.get_task(999)
+        self.assertIsNone(result)
+
+    def test_get_all_empty(self):
+        tasks = self.db.get_all_tasks()
+        self.assertEqual(tasks, [])
+
+    def test_get_all_with_filter(self):
+        self.db.insert_task("Task A", priority="high")
+        self.db.insert_task("Task B", priority="low")
+        high = self.db.get_all_tasks(priority="high")
+        self.assertEqual(len(high), 1)
+        self.assertEqual(high[0]["title"], "Task A")
+
+    def test_search(self):
+        self.db.insert_task("Buy groceries")
+        self.db.insert_task("Clean house")
+        results = self.db.search_tasks("grocer")
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["title"], "Buy groceries")
+
+    def test_update(self):
+        task_id = self.db.insert_task("Old title")
+        updated = self.db.update_task(task_id, title="New title")
+        self.assertTrue(updated)
+        task = self.db.get_task(task_id)
+        self.assertEqual(task["title"], "New title")
+
+    def test_update_nonexistent(self):
+        result = self.db.update_task(999, title="Nope")
+        self.assertFalse(result)
+
+    def test_mark_complete(self):
+        task_id = self.db.insert_task("Finish project")
+        self.db.mark_complete(task_id)
+        task = self.db.get_task(task_id)
+        self.assertEqual(task["status"], "done")
+        self.assertIsNotNone(task["completed_at"])
+
+    def test_delete(self):
+        task_id = self.db.insert_task("Delete me")
+        deleted = self.db.delete_task(task_id)
+        self.assertTrue(deleted)
+        self.assertIsNone(self.db.get_task(task_id))
+
+    def test_delete_nonexistent(self):
+        result = self.db.delete_task(999)
+        self.assertFalse(result)
+
+    def test_stats(self):
+        self.db.insert_task("A", priority="high")
+        self.db.insert_task("B", priority="low")
+        self.db.insert_task("C", priority="high")
+        stats = self.db.get_stats()
+        self.assertEqual(stats["total"], 3)
+        self.assertEqual(stats["by_priority"]["high"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+
+                <h3><code>tests/test_manager.py</code></h3>
+
+<pre><code class="language-python">"""Tests for the TaskManager business logic."""
+import unittest
+import tempfile
+from pathlib import Path
+from taskflow.manager import TaskManager
+
+
+class TestTaskManager(unittest.TestCase):
+    """Test the manager layer."""
+
+    def setUp(self):
+        """Create a manager with a temporary database."""
+        self.tmp_dir = tempfile.mkdtemp()
+        self.db_path = Path(self.tmp_dir) / "test_tasks.db"
+        self.manager = TaskManager(db_path=self.db_path)
+
+    def test_add_and_get_task(self):
+        task = self.manager.add_task("Test", priority="high")
+        self.assertEqual(task.title, "Test")
+        self.assertEqual(task.priority, "high")
+        self.assertIsNotNone(task.id)
+
+        retrieved = self.manager.get_task(task.id)
+        self.assertEqual(retrieved.title, "Test")
+
+    def test_add_invalid_title(self):
+        with self.assertRaises(ValueError):
+            self.manager.add_task("")
+
+    def test_list_tasks(self):
+        self.manager.add_task("Task A", priority="high")
+        self.manager.add_task("Task B", priority="low")
+        tasks = self.manager.list_tasks()
+        self.assertEqual(len(tasks), 2)
+
+    def test_list_filtered(self):
+        self.manager.add_task("High task", priority="high")
+        self.manager.add_task("Low task", priority="low")
+        high = self.manager.list_tasks(priority="high")
+        self.assertEqual(len(high), 1)
+        self.assertEqual(high[0].title, "High task")
+
+    def test_complete_task(self):
+        task = self.manager.add_task("Finish this")
+        self.manager.complete_task(task.id)
+        updated = self.manager.get_task(task.id)
+        self.assertEqual(updated.status, "done")
+
+    def test_search(self):
+        self.manager.add_task("Buy groceries")
+        self.manager.add_task("Clean kitchen")
+        results = self.manager.search("groceries")
+        self.assertEqual(len(results), 1)
+
+    def test_delete_task(self):
+        task = self.manager.add_task("Delete me")
+        self.assertTrue(self.manager.delete_task(task.id))
+        self.assertIsNone(self.manager.get_task(task.id))
+
+    def test_export(self):
+        self.manager.add_task("Export test")
+        export_path = Path(self.tmp_dir) / "export.json"
+        path, count = self.manager.export_tasks(str(export_path))
+        self.assertEqual(count, 1)
+        self.assertTrue(path.exists())
+
+    def test_stats(self):
+        self.manager.add_task("A", category="work")
+        self.manager.add_task("B", category="work")
+        self.manager.add_task("C", category="personal")
+        stats = self.manager.get_stats()
+        self.assertEqual(stats["total"], 3)
+        self.assertEqual(stats["by_category"]["work"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+
+                <h3>Running the Tests</h3>
+
+<pre><code class="language-bash"># From the outer taskflow/ directory
+python -m pytest tests/ -v
+# or with unittest
+python -m unittest discover tests/ -v</code></pre>
+
+                <div class="card card-output">
+                    <h3>Expected Output:</h3>
+<pre><code>tests/test_database.py::TestDatabase::test_delete ✓
+tests/test_database.py::TestDatabase::test_delete_nonexistent ✓
+tests/test_database.py::TestDatabase::test_get_all_empty ✓
+tests/test_database.py::TestDatabase::test_get_all_with_filter ✓
+tests/test_database.py::TestDatabase::test_get_nonexistent ✓
+tests/test_database.py::TestDatabase::test_insert_and_get ✓
+tests/test_database.py::TestDatabase::test_mark_complete ✓
+tests/test_database.py::TestDatabase::test_search ✓
+tests/test_database.py::TestDatabase::test_stats ✓
+tests/test_database.py::TestDatabase::test_update ✓
+tests/test_database.py::TestDatabase::test_update_nonexistent ✓
+tests/test_models.py::TestTask::test_blank_title_raises ✓
+tests/test_models.py::TestTask::test_create_valid_task ✓
+...
+======================== 30+ passed ========================</code></pre>
+                </div>
+
+                <!-- Mermaid: Test coverage -->
+                <div class="mermaid">
+graph LR
+    TM["🧪 test_models.py<br/>14 tests"] --> M["📦 models.py"]
+    TD["🧪 test_database.py<br/>11 tests"] --> D["🗄️ database.py"]
+    TMG["🧪 test_manager.py<br/>9 tests"] --> MG["⚙️ manager.py"]
+    MG --> D
+    MG --> M
+    style TM fill:#f0fdf4,stroke:#22c55e,color:#1e293b
+    style TD fill:#f0fdf4,stroke:#22c55e,color:#1e293b
+    style TMG fill:#f0fdf4,stroke:#22c55e,color:#1e293b
+    style M fill:#faf5ff,stroke:#a855f7,color:#1e293b
+    style D fill:#fefce8,stroke:#f59e0b,color:#1e293b
+    style MG fill:#eff6ff,stroke:#3b82f6,color:#1e293b
+                </div>
+
+                <div class="card card-info">
+                    <h3>🧠 Testing Best Practices</h3>
+                    <ul>
+                        <li><strong><code>setUp()</code></strong> runs before every test, giving each test a fresh database — tests never interfere with each other</li>
+                        <li><strong>In-memory databases</strong> (<code>:memory:</code>) are fast and leave no files behind</li>
+                        <li><strong>Test one thing per method</strong> — each test has a clear name and checks one behavior</li>
+                        <li><strong>Test happy paths AND edge cases</strong> — valid data, empty data, not-found, duplicates</li>
+                        <li>We test models, database, and manager <strong>independently</strong> — that's the payoff of layered architecture</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Running the Project -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>▶️ Running the Project</h2>
+
+                <h3>Setup</h3>
+
+<pre><code class="language-bash"># 1. Navigate to the project
+cd taskflow
+
+# 2. Create virtual environment
+python -m venv .venv
+source .venv/bin/activate    # Linux/Mac
+# .venv\Scripts\activate     # Windows
+
+# 3. Install dependencies
+pip install requests
+
+# 4. Run the app
+python -m taskflow
+
+# 5. Run tests
+python -m unittest discover tests/ -v</code></pre>
+
+                <div class="card card-output">
+                    <h3>Sample Session:</h3>
+<pre><code>🚀 Welcome to TaskFlow!
+Type 'help' to see available commands.
+
+taskflow> add
+  Title: Build portfolio website
+  Description (optional): React + TypeScript + Tailwind
+  Priority [low/medium/high] (medium): high
+  Category (general): projects
+  Due date YYYY-MM-DD (optional): 2026-05-01
+  ✅ Created: ⬜ 🔴 [1] Build portfolio website (due 2026-05-01)
+
+taskflow> add
+  Title: Buy groceries
+  Description (optional):
+  Priority [low/medium/high] (medium):
+  Category (general): personal
+  Due date YYYY-MM-DD (optional):
+  ✅ Created: ⬜ 🟡 [2] Buy groceries
+
+taskflow> add
+  Title: Read Python docs on asyncio
+  Description (optional): Chapter on coroutines
+  Priority [low/medium/high] (medium): low
+  Category (general): learning
+  Due date YYYY-MM-DD (optional):
+  ✅ Created: ⬜ 🟢 [3] Read Python docs on asyncio
+
+taskflow> list
+  Filter by (press Enter to skip):
+    Status [todo/in_progress/done]:
+    Priority [low/medium/high]:
+    Category:
+
+  📋 Tasks (3):
+    ⬜ 🔴 [1] Build portfolio website (due 2026-05-01)
+    ⬜ 🟡 [2] Buy groceries
+    ⬜ 🟢 [3] Read Python docs on asyncio
+
+taskflow> done
+  Task ID: 2
+  ✅ Task 2 marked as done!
+
+taskflow> stats
+
+  📊 TaskFlow Statistics
+  ──────────────────────────────
+  Total tasks: 3
+
+  By Status:
+    ⬜ todo: 2
+    ✅ done: 1
+
+  By Priority:
+    🔴 high: 1
+    🟡 medium: 1
+    🟢 low: 1
+
+  By Category:
+    📁 projects: 1
+    📁 personal: 1
+    📁 learning: 1
+
+  🎯 Completion rate: 33%
+
+taskflow> quote
+
+  💬 "The only way to do great work is to love what you do."
+     — Steve Jobs
+
+taskflow> quit
+Goodbye! 👋</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 11: Extension Challenges -->
+            <!-- ============================================================ -->
+            <section id="section11" class="lesson-section">
+                <h2>🚀 Extension Challenges</h2>
+
+                <p>You've built a complete, working application. Want to push further? Here are challenges to try on your own:</p>
+
+                <div class="card card-accent">
+                    <h3>🔥 Challenge 1: Due Date Reminders</h3>
+                    <p>Add a <code>reminders</code> command that shows tasks due within the next 3 days (or overdue). Use <code>datetime</code> to compare dates and highlight urgent items.</p>
+                </div>
+
+                <div class="card card-accent">
+                    <h3>🔥 Challenge 2: Tags System</h3>
+                    <p>Add a <code>tags</code> table with a many-to-many relationship to tasks (via a <code>task_tags</code> junction table). Allow adding/removing tags and filtering tasks by tag.</p>
+                </div>
+
+                <div class="card card-accent">
+                    <h3>🔥 Challenge 3: Import from JSON</h3>
+                    <p>Add an <code>import</code> command that reads a JSON file and bulk-inserts tasks. Validate each task before inserting, and report how many succeeded vs. failed.</p>
+                </div>
+
+                <div class="card card-accent">
+                    <h3>🔥 Challenge 4: <code>argparse</code> Interface</h3>
+                    <p>Add an alternative non-interactive interface using <code>argparse</code> so users can run commands directly from the terminal:</p>
+<pre><code class="language-bash">python -m taskflow add "Buy groceries" --priority high --due 2026-04-20
+python -m taskflow list --status todo
+python -m taskflow done 3</code></pre>
+                </div>
+
+                <div class="card card-accent">
+                    <h3>🔥 Challenge 5: Rich Terminal Output</h3>
+                    <p>Install the <code>rich</code> library and replace plain <code>print()</code> output with beautiful tables, panels, and colored text. The <code>rich</code> library has a <code>Table</code> class that produces gorgeous terminal tables with almost no effort.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 12: Course Wrap-Up -->
+            <!-- ============================================================ -->
+            <section id="section12" class="lesson-section">
+                <h2>🎓 Course Wrap-Up</h2>
+
+                <div class="card card-success" style="text-align: center; padding: 2rem;">
+                    <h3>🏆 Congratulations!</h3>
+                    <p style="font-size: 1.1em;">You've completed the <strong>Intermediate Python</strong> course!</p>
+                </div>
+
+                <p>Let's take a moment to appreciate everything you've learned across 12 lessons:</p>
+
+                <h3>What You've Mastered</h3>
+
+                <!-- Mermaid: Course map -->
+                <div class="mermaid">
+graph TD
+    subgraph M1["📦 Module 1: OOP"]
+        L1["Lesson 1<br/>Classes & Objects"]
+        L2["Lesson 2<br/>Inheritance"]
+        L3["Lesson 3<br/>Magic Methods"]
+    end
+    subgraph M2["📂 Module 2: Data"]
+        L4["Lesson 4<br/>File I/O"]
+        L5["Lesson 5<br/>Error Handling"]
+        L6["Lesson 6<br/>Regex"]
+    end
+    subgraph M3["⚡ Module 3: Pythonic"]
+        L7["Lesson 7<br/>Generators"]
+        L8["Lesson 8<br/>Itertools"]
+        L9["Lesson 9<br/>Environments"]
+    end
+    subgraph M4["🌍 Module 4: Real-World"]
+        L10["Lesson 10<br/>APIs"]
+        L11["Lesson 11<br/>SQLite"]
+        L12["Lesson 12<br/>Capstone 🏆"]
+    end
+    M1 --> M2 --> M3 --> M4
+    style L12 fill:#fef3c7,stroke:#f59e0b,color:#1e293b
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th>Key Skills</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>OOP</strong></td>
+                                <td>Classes, inheritance, polymorphism, magic methods, operator overloading, dataclasses</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Working with Data</strong></td>
+                                <td>File I/O, context managers, custom exceptions, logging, regular expressions</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pythonic Code</strong></td>
+                                <td>Comprehensions, generators, itertools, functools, decorators, virtual environments, project structure</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Real-World</strong></td>
+                                <td>REST APIs, HTTP, JSON, authentication, SQLite, SQL, parameterized queries, testing, layered architecture</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Where to Go Next</h3>
+
+                <p>You're now solidly intermediate. Here are paths to continue your Python journey:</p>
+
+                <ul>
+                    <li><strong>Web Development</strong> — Learn Flask or Django to build web applications with the OOP, SQL, and API skills you already have</li>
+                    <li><strong>Data Science</strong> — Pick up pandas, NumPy, and matplotlib to analyze data with the file I/O and SQL foundations from this course</li>
+                    <li><strong>Async Python</strong> — Explore <code>asyncio</code> and <code>aiohttp</code> for high-performance concurrent applications</li>
+                    <li><strong>Advanced Testing</strong> — Learn pytest, mocking, fixtures, and test-driven development (TDD)</li>
+                    <li><strong>CLI Frameworks</strong> — Upgrade from <code>input()</code> to <code>click</code> or <code>typer</code> for professional CLIs</li>
+                    <li><strong>Type Checking</strong> — Add <code>mypy</code> to catch bugs before they happen with static type checking</li>
+                    <li><strong>Packaging</strong> — Learn to publish your own packages to PyPI with <code>pyproject.toml</code> and <code>build</code></li>
+                </ul>
+
+                <h3>📚 Recommended Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/" target="_blank" rel="noopener">Python Official Documentation</a></li>
+                    <li><a href="https://realpython.com/" target="_blank" rel="noopener">Real Python — Tutorials &amp; Articles</a></li>
+                    <li><a href="https://www.pythonmorsels.com/" target="_blank" rel="noopener">Python Morsels — Weekly Exercises</a></li>
+                    <li><a href="https://exercism.org/tracks/python" target="_blank" rel="noopener">Exercism Python Track</a></li>
+                    <li><a href="https://github.com/TheAlgorithms/Python" target="_blank" rel="noopener">The Algorithms — Python</a></li>
+                </ul>
+
+                <div class="card card-info" style="text-align: center; padding: 2rem;">
+                    <h3>🐍 Keep Building!</h3>
+                    <p>The best way to cement these skills is to <strong>build something</strong>. Pick a project you're excited about and start coding. You have the tools — now go create.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Quiz Section -->
+            <!-- ============================================================ -->
+            <section class="quiz-section">
+                <h2>🧪 Knowledge Check</h2>
+                <p>Final quiz — test your understanding of the capstone concepts:</p>
+
+                <div class="quiz-container">
+                    <!-- Question 1 -->
+                    <div class="quiz-question" data-correct="1">
+                        <h3>Question 1</h3>
+                        <p>In TaskFlow's layered architecture, which layer should contain raw SQL queries?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="0">
+                                The CLI layer (<code>cli.py</code>)
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="1">
+                                The database layer (<code>database.py</code>)
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="2">
+                                The manager layer (<code>manager.py</code>)
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="3">
+                                The model layer (<code>models.py</code>)
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="quiz-question" data-correct="2">
+                        <h3>Question 2</h3>
+                        <p>Why does the <code>Database</code> class accept a <code>db_path</code> parameter instead of hardcoding the database file?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="0">
+                                SQLite requires the path to be passed as a parameter
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="1">
+                                It makes the code run faster by using absolute paths
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="2">
+                                It allows tests to use in-memory or temporary databases without affecting real data
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="3">
+                                Python doesn't allow hardcoded strings in class definitions
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="quiz-question" data-correct="0">
+                        <h3>Question 3</h3>
+                        <p>What is the purpose of the <code>setUp()</code> method in a <code>unittest.TestCase</code> class?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="0">
+                                It runs before every test method to prepare a clean state
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="1">
+                                It runs once before all tests in the file to install dependencies
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="2">
+                                It defines which tests to run and which to skip
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="3">
+                                It automatically generates test data using AI
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_11.html" class="prev-lesson">← Previous: Database Basics with SQLite</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <!-- No next lesson — this is the final one! -->
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

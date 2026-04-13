@@ -1,0 +1,99 @@
+{
+  "course": {
+    "title": "Intermediate Python",
+    "subtitle": "Level Up Your Python Skills",
+    "description": "Take your Python skills to the next level with object-oriented programming, file I/O, error handling, regex, generators, itertools, virtual environments, APIs, databases, and a capstone project.",
+    "author": {
+      "name": "Ray De La Paz",
+      "email": "contact via website",
+      "website": "https://rays-home.netlify.app/",
+      "bio": "[Author bio — update as needed]"
+    },
+    "version": "1.0.0",
+    "lastUpdated": "2026-04-12",
+    "language": "en",
+    "difficulty": "intermediate",
+    "estimatedHours": 30,
+    "prerequisite": "Introduction to Programming with Python (or equivalent)",
+    "tags": ["python", "intermediate", "OOP", "APIs", "databases", "testing"]
+  },
+
+  "branding": {
+    "primaryColor": "#3b82f6",
+    "secondaryColor": "#f8fafc",
+    "accentColor": "#6366f1",
+    "fontFamily": "Segoe UI, system-ui, -apple-system, sans-serif",
+    "logo": "images/logo.png",
+    "favicon": "favicon.png"
+  },
+
+  "navigation": {
+    "showBreadcrumbs": true,
+    "showProgressBar": true,
+    "showLessonNav": true,
+    "showSearch": true,
+    "showThemeToggle": true,
+    "keyboardShortcuts": true,
+    "externalLinks": [
+      { "label": "Ray's House of Fun", "url": "https://rays-home.netlify.app/" },
+      { "label": "Contact", "url": "https://rays-home.netlify.app/contact" }
+    ]
+  },
+
+  "modules": [
+    {
+      "id": "module-1",
+      "title": "Object-Oriented Programming",
+      "description": "Master classes, inheritance, polymorphism, and magic methods to write clean, organized, reusable code.",
+      "lessons": [
+        { "id": "lesson-1-1", "title": "Classes & Objects", "filename": "lesson_01.html", "duration": "60 minutes", "difficulty": "intermediate" },
+        { "id": "lesson-1-2", "title": "Inheritance & Polymorphism", "filename": "lesson_02.html", "duration": "60 minutes", "difficulty": "intermediate" },
+        { "id": "lesson-1-3", "title": "Magic Methods & Operator Overloading", "filename": "lesson_03.html", "duration": "55 minutes", "difficulty": "intermediate" }
+      ]
+    },
+    {
+      "id": "module-2",
+      "title": "Working with Data",
+      "description": "Handle files, errors, and text patterns like a pro with context managers, custom exceptions, and regular expressions.",
+      "lessons": [
+        { "id": "lesson-2-1", "title": "File I/O & Context Managers", "filename": "lesson_04.html", "duration": "55 minutes", "difficulty": "intermediate" },
+        { "id": "lesson-2-2", "title": "Error Handling in Depth", "filename": "lesson_05.html", "duration": "55 minutes", "difficulty": "intermediate" },
+        { "id": "lesson-2-3", "title": "Regular Expressions", "filename": "lesson_06.html", "duration": "60 minutes", "difficulty": "intermediate" }
+      ]
+    },
+    {
+      "id": "module-3",
+      "title": "Pythonic Code & Performance",
+      "description": "Write elegant, efficient Python with comprehensions, generators, itertools, and proper project structure.",
+      "lessons": [
+        { "id": "lesson-3-1", "title": "Comprehensions & Generators", "filename": "lesson_07.html", "duration": "55 minutes", "difficulty": "intermediate" },
+        { "id": "lesson-3-2", "title": "Itertools & Functional Patterns", "filename": "lesson_08.html", "duration": "55 minutes", "difficulty": "intermediate" },
+        { "id": "lesson-3-3", "title": "Virtual Environments & Package Management", "filename": "lesson_09.html", "duration": "45 minutes", "difficulty": "intermediate" }
+      ]
+    },
+    {
+      "id": "module-4",
+      "title": "Real-World Applications",
+      "description": "Connect Python to the outside world with APIs, databases, and a complete capstone project.",
+      "lessons": [
+        { "id": "lesson-4-1", "title": "Working with APIs", "filename": "lesson_10.html", "duration": "60 minutes", "difficulty": "intermediate" },
+        { "id": "lesson-4-2", "title": "Database Basics with SQLite", "filename": "lesson_11.html", "duration": "60 minutes", "difficulty": "intermediate" },
+        { "id": "lesson-4-3", "title": "Capstone — CLI Task Manager", "filename": "lesson_12.html", "duration": "90 minutes", "difficulty": "intermediate" }
+      ]
+    }
+  ],
+
+  "features": {
+    "codeHighlighting": true,
+    "copyCodeButton": true,
+    "progressTracking": true,
+    "offlineSupport": false,
+    "responsiveDesign": true,
+    "accessibility": true,
+    "printFriendly": true,
+    "searchEnabled": true,
+    "darkMode": true,
+    "mermaidDiagrams": true,
+    "svgDarkModeSupport": true
+  }
+}

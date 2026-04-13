@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn to define Python classes, use __init__, create instance attributes and methods, and understand self — Intermediate Python Lesson 1.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Classes &amp; Objects - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 1</a></li>
+            <li aria-current="page">Lesson 1: Classes &amp; Objects</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>🏗️ Lesson 1: Classes &amp; Objects</h1>
+                <p class="lead">Stop scattering related data across loose variables — learn to bundle state and behavior into classes, the building blocks of object-oriented Python.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Explain what object-oriented programming is and why it matters</li>
+                        <li>Define a class with attributes and methods</li>
+                        <li>Use <code>__init__</code> to initialize object state</li>
+                        <li>Understand how <code>self</code> connects methods to their instance</li>
+                        <li>Create multiple independent objects from a single class</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Project:</strong> Build a <code>BankAccount</code> class with deposits, withdrawals, and a transaction log</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">Why Object-Oriented Programming?</a></li>
+                        <li><a href="#section2" class="toc-link">Defining Your First Class</a></li>
+                        <li><a href="#section3" class="toc-link">The <code>__init__</code> Method &amp; <code>self</code></a></li>
+                        <li><a href="#section4" class="toc-link">Instance Attributes</a></li>
+                        <li><a href="#section5" class="toc-link">Instance Methods</a></li>
+                        <li><a href="#section6" class="toc-link">Putting It Together — Multiple Objects</a></li>
+                        <li><a href="#section7" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section8" class="toc-link">Best Practices</a></li>
+                        <li><a href="#section9" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: Why OOP? -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🤔 Why Object-Oriented Programming?</h2>
+
+                <p>In the intro course, you stored data in variables and operated on it with functions. That works fine for small scripts, but imagine managing a game with 50 enemies — each with its own health, position, speed, and attack pattern. Juggling dozens of separate lists and dictionaries gets messy fast.</p>
+
+                <p><strong>Object-oriented programming (OOP)</strong> solves this by letting you bundle related data and the functions that operate on that data into a single unit called an <em>object</em>. The blueprint for creating objects is called a <em>class</em>.</p>
+
+                <div class="card card-accent">
+                    <h4>📖 Key Terms</h4>
+                    <p><strong>Class:</strong> A blueprint or template that defines what data (attributes) and behavior (methods) objects of that type will have.</p>
+                    <p><strong>Object (Instance):</strong> A specific thing created from a class, with its own copy of the data.</p>
+                    <p><strong>Attribute:</strong> A variable that belongs to an object — its state.</p>
+                    <p><strong>Method:</strong> A function that belongs to an object — its behavior.</p>
+                </div>
+
+                <h3>📦 Without OOP vs. With OOP</h3>
+
+                <p>Here's how you might track a player character without classes:</p>
+
+                <pre><code class="language-python"># Without OOP — scattered variables
+player_name = "Kara"
+player_health = 100
+player_x = 0
+player_y = 0
+
+def move_player(x, y, dx, dy):
+    return x + dx, y + dy
+
+def take_damage(health, amount):
+    return max(0, health - amount)
+
+# Every function needs the data passed in manually
+player_x, player_y = move_player(player_x, player_y, 3, 5)
+player_health = take_damage(player_health, 20)</code></pre>
+
+                <p>Now imagine two players, three enemies, and ten items. The variable soup becomes unmanageable. With a class, all the data and behavior travels together:</p>
+
+                <pre><code class="language-python"># With OOP — everything bundled together
+class Player:
+    def __init__(self, name):
+        self.name = name
+        self.health = 100
+        self.x = 0
+        self.y = 0
+
+    def move(self, dx, dy):
+        self.x += dx
+        self.y += dy
+
+    def take_damage(self, amount):
+        self.health = max(0, self.health - amount)
+
+# Clean and self-contained
+kara = Player("Kara")
+kara.move(3, 5)
+kara.take_damage(20)
+
+# Need another player? Easy.
+leo = Player("Leo")
+leo.move(-2, 1)</code></pre>
+
+                <div class="card card-output">
+                    <h4>💡 Notice</h4>
+                    <p>Each player carries its own <code>name</code>, <code>health</code>, <code>x</code>, and <code>y</code>. You call methods <em>on the object</em> instead of passing everything as arguments.</p>
+                </div>
+
+                <!-- Mermaid: OOP concept map -->
+                <h3>🗺️ The OOP Mental Model</h3>
+                <div class="mermaid">
+                    graph LR
+                        A["🏗️ Class<br/>(Blueprint)"] -->|creates| B["📦 Object 1<br/>(Instance)"]
+                        A -->|creates| C["📦 Object 2<br/>(Instance)"]
+                        A -->|creates| D["📦 Object 3<br/>(Instance)"]
+                        B --- E["🔹 Attributes<br/>(Data)"]
+                        B --- F["🔸 Methods<br/>(Behavior)"]
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: Defining Your First Class -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>✏️ Defining Your First Class</h2>
+
+                <p>A class is defined with the <code>class</code> keyword followed by a name in <strong>PascalCase</strong> (each word capitalized, no underscores):</p>
+
+                <pre><code class="language-python">class Dog:
+    pass  # placeholder — we'll fill this in shortly</code></pre>
+
+                <p>That's a valid (if empty) class. You can already create objects from it:</p>
+
+                <pre><code class="language-python">my_dog = Dog()
+your_dog = Dog()
+
+print(type(my_dog))   # &lt;class '__main__.Dog'&gt;
+print(my_dog is your_dog)  # False — two separate objects</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>&lt;class '__main__.Dog'&gt;
+False</code></pre>
+                </div>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Naming Convention</h4>
+                    <p>Classes use <strong>PascalCase</strong>: <code>BankAccount</code>, <code>PlayerCharacter</code>, <code>HttpResponse</code>.</p>
+                    <p>Instances (objects) and regular variables use <strong>snake_case</strong>: <code>my_account</code>, <code>active_player</code>, <code>response</code>.</p>
+                    <p>This convention is universal in Python — follow it so your code reads naturally to other developers.</p>
+                </div>
+
+                <!-- SVG: Class → Object diagram -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Class as cookie cutter, objects as individual cookies" style="max-width: 100%; height: auto;">
+                        <!-- Class box (blueprint) -->
+                        <rect x="20" y="30" width="160" height="140" rx="12" fill="none" stroke="var(--accent-color, #6366f1)" stroke-width="2.5" stroke-dasharray="8 4"/>
+                        <text x="100" y="65" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="14" font-weight="bold">class Dog</text>
+                        <text x="100" y="90" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="12">name</text>
+                        <text x="100" y="110" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="12">breed</text>
+                        <text x="100" y="130" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="12">bark()</text>
+                        <text x="100" y="155" text-anchor="middle" fill="var(--accent-color, #6366f1)" font-size="11" font-style="italic">Blueprint</text>
+
+                        <!-- Arrow -->
+                        <line x1="195" y1="100" x2="240" y2="100" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead-classes)"/>
+                        <defs>
+                            <marker id="arrowhead-classes" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="var(--border-color, #e2e8f0)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Object 1 -->
+                        <rect x="255" y="15" width="150" height="75" rx="10" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="330" y="38" text-anchor="middle" fill="#3b82f6" font-size="12" font-weight="bold">🐕 rex</text>
+                        <text x="330" y="58" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">name = "Rex"</text>
+                        <text x="330" y="76" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">breed = "Husky"</text>
+
+                        <!-- Object 2 -->
+                        <rect x="255" y="110" width="150" height="75" rx="10" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2"/>
+                        <text x="330" y="133" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">🐕 bella</text>
+                        <text x="330" y="153" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">name = "Bella"</text>
+                        <text x="330" y="171" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">breed = "Poodle"</text>
+
+                        <!-- Object 3 -->
+                        <rect x="425" y="55" width="150" height="75" rx="10" fill="var(--card-bg, #ffffff)" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="500" y="78" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="bold">🐕 max</text>
+                        <text x="500" y="98" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">name = "Max"</text>
+                        <text x="500" y="116" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">breed = "Beagle"</text>
+
+                        <!-- Label -->
+                        <text x="420" y="175" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11" font-style="italic">Instances (Objects)</text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: __init__ and self -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>⚙️ The <code>__init__</code> Method &amp; <code>self</code></h2>
+
+                <p>An empty class isn't very useful. To give objects their initial state, you define a special method called <code>__init__</code> (short for "initialize"). Python calls it automatically every time you create a new object.</p>
+
+                <pre><code class="language-python">class Dog:
+    def __init__(self, name, breed):
+        self.name = name
+        self.breed = breed
+
+rex = Dog("Rex", "Husky")
+print(rex.name)   # Rex
+print(rex.breed)  # Husky</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Rex
+Husky</code></pre>
+                </div>
+
+                <h3>🔑 What is <code>self</code>?</h3>
+
+                <p><code>self</code> is a reference to the <em>specific object</em> being created or acted upon. When you write <code>self.name = name</code>, you're saying: "store the value of <code>name</code> as an attribute <em>on this particular object</em>."</p>
+
+                <div class="card card-info">
+                    <h4>🧠 How <code>self</code> Works Behind the Scenes</h4>
+                    <p>When you call <code>Dog("Rex", "Husky")</code>, Python:</p>
+                    <ol>
+                        <li>Creates a new, empty <code>Dog</code> object in memory</li>
+                        <li>Passes that new object as the first argument (<code>self</code>) to <code>__init__</code></li>
+                        <li><code>__init__</code> attaches attributes to <code>self</code>, giving the object its data</li>
+                        <li>The finished object is returned and assigned to <code>rex</code></li>
+                    </ol>
+                    <p>You never pass <code>self</code> explicitly — Python handles it for you.</p>
+                </div>
+
+                <!-- Mermaid: __init__ flow -->
+                <div class="mermaid">
+                    sequenceDiagram
+                        participant You as 👤 Your Code
+                        participant Py as 🐍 Python
+                        participant Obj as 📦 New Object
+
+                        You->>Py: Dog("Rex", "Husky")
+                        Py->>Obj: Create empty Dog object
+                        Py->>Obj: __init__(self, "Rex", "Husky")
+                        Obj->>Obj: self.name = "Rex"
+                        Obj->>Obj: self.breed = "Husky"
+                        Py-->>You: Return initialized object → rex
+                </div>
+
+                <h3>Default Values in <code>__init__</code></h3>
+
+                <p>Just like regular functions, <code>__init__</code> parameters can have defaults:</p>
+
+                <pre><code class="language-python">class Dog:
+    def __init__(self, name, breed="Mixed"):
+        self.name = name
+        self.breed = breed
+        self.energy = 100  # always starts at 100
+
+buddy = Dog("Buddy")           # breed defaults to "Mixed"
+luna = Dog("Luna", "Labrador")  # breed explicitly set
+
+print(f"{buddy.name} is a {buddy.breed}")
+print(f"{luna.name} is a {luna.breed}")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Buddy is a Mixed
+Luna is a Labrador</code></pre>
+                </div>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Common Mistake: Forgetting <code>self</code></h4>
+                    <p>If you write <code>name = name</code> instead of <code>self.name = name</code> inside <code>__init__</code>, the value is just a local variable — it disappears when <code>__init__</code> finishes. Always assign to <code>self.attribute</code> to keep data on the object.</p>
+                    <pre><code class="language-python"># ❌ Wrong — local variable, lost after __init__
+class Dog:
+    def __init__(self, name):
+        name = name  # does nothing useful!
+
+d = Dog("Rex")
+print(d.name)  # AttributeError: 'Dog' object has no attribute 'name'</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: Instance Attributes -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>🔹 Instance Attributes</h2>
+
+                <p>Instance attributes are variables attached to a specific object via <code>self</code>. Each object gets its own independent copy.</p>
+
+                <pre><code class="language-python">class Player:
+    def __init__(self, name, role):
+        self.name = name       # from parameter
+        self.role = role       # from parameter
+        self.level = 1         # hardcoded default
+        self.inventory = []    # each player gets their OWN list
+
+p1 = Player("Kara", "Warrior")
+p2 = Player("Leo", "Mage")
+
+p1.inventory.append("Sword")
+p2.inventory.append("Staff")
+
+print(p1.inventory)  # ['Sword']
+print(p2.inventory)  # ['Staff'] — separate lists!</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>['Sword']
+['Staff']</code></pre>
+                </div>
+
+                <div class="card card-success">
+                    <h4>✅ Key Insight</h4>
+                    <p>Because <code>self.inventory = []</code> runs inside <code>__init__</code>, a <strong>new empty list</strong> is created each time an object is instantiated. The two players don't share a list — they each own their own.</p>
+                </div>
+
+                <h3>Reading and Modifying Attributes</h3>
+
+                <p>Access attributes with dot notation. You can read them, modify them, or even add new ones after creation (though adding attributes outside <code>__init__</code> is generally discouraged).</p>
+
+                <pre><code class="language-python"># Read
+print(p1.name)       # Kara
+print(p1.level)      # 1
+
+# Modify
+p1.level = 5
+print(p1.level)      # 5
+
+# Add (works but not recommended)
+p1.title = "Champion"
+print(p1.title)      # Champion
+# p2 does NOT have .title — it was only added to p1</code></pre>
+
+                <!-- SVG: Attribute memory model -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two Player objects in memory with separate attributes" style="max-width: 100%; height: auto;">
+                        <!-- p1 box -->
+                        <rect x="10" y="10" width="240" height="160" rx="10" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="130" y="35" text-anchor="middle" fill="#3b82f6" font-size="14" font-weight="bold">p1 (Player)</text>
+                        <line x1="20" y1="45" x2="240" y2="45" stroke="var(--border-color, #e2e8f0)" stroke-width="1"/>
+                        <text x="25" y="68" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">.name = "Kara"</text>
+                        <text x="25" y="90" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">.role = "Warrior"</text>
+                        <text x="25" y="112" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">.level = 1</text>
+                        <text x="25" y="134" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">.inventory = ["Sword"]</text>
+
+                        <!-- p2 box -->
+                        <rect x="270" y="10" width="240" height="160" rx="10" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2"/>
+                        <text x="390" y="35" text-anchor="middle" fill="#10b981" font-size="14" font-weight="bold">p2 (Player)</text>
+                        <line x1="280" y1="45" x2="500" y2="45" stroke="var(--border-color, #e2e8f0)" stroke-width="1"/>
+                        <text x="285" y="68" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">.name = "Leo"</text>
+                        <text x="285" y="90" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">.role = "Mage"</text>
+                        <text x="285" y="112" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">.level = 1</text>
+                        <text x="285" y="134" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">.inventory = ["Staff"]</text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: Instance Methods -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>🔸 Instance Methods</h2>
+
+                <p>Methods are functions defined inside a class. Like <code>__init__</code>, they take <code>self</code> as their first parameter, giving them access to the object's attributes.</p>
+
+                <pre><code class="language-python">class Dog:
+    def __init__(self, name, breed):
+        self.name = name
+        self.breed = breed
+        self.energy = 100
+
+    def bark(self):
+        """Make the dog bark."""
+        if self.energy > 0:
+            self.energy -= 10
+            return f"{self.name} says: Woof! 🐕 (Energy: {self.energy})"
+        return f"{self.name} is too tired to bark."
+
+    def rest(self, hours):
+        """Restore energy based on hours of rest."""
+        restored = min(hours * 20, 100 - self.energy)
+        self.energy += restored
+        return f"{self.name} rested for {hours}h. Energy: {self.energy}"
+
+    def describe(self):
+        """Return a description string."""
+        return f"{self.name} the {self.breed} — Energy: {self.energy}/100"</code></pre>
+
+                <pre><code class="language-python">rex = Dog("Rex", "Husky")
+print(rex.bark())
+print(rex.bark())
+print(rex.rest(2))
+print(rex.describe())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Rex says: Woof! 🐕 (Energy: 90)
+Rex says: Woof! 🐕 (Energy: 80)
+Rex rested for 2h. Energy: 100
+Rex the Husky — Energy: 100/100</code></pre>
+                </div>
+
+                <h3>Methods That Call Other Methods</h3>
+
+                <p>Methods can call other methods on the same object using <code>self</code>:</p>
+
+                <pre><code class="language-python">class Dog:
+    def __init__(self, name, breed):
+        self.name = name
+        self.breed = breed
+        self.energy = 100
+        self.tricks = []
+
+    def learn_trick(self, trick):
+        self.tricks.append(trick)
+        return f"{self.name} learned '{trick}'!"
+
+    def perform_tricks(self):
+        if not self.tricks:
+            return f"{self.name} doesn't know any tricks yet."
+        results = []
+        for trick in self.tricks:
+            self.energy -= 5  # each trick costs energy
+            results.append(f"  ✨ {trick}")
+        return f"{self.name} performs:\n" + "\n".join(results)
+
+rex = Dog("Rex", "Husky")
+print(rex.learn_trick("Sit"))
+print(rex.learn_trick("Shake"))
+print(rex.perform_tricks())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Rex learned 'Sit'!
+Rex learned 'Shake'!
+Rex performs:
+  ✨ Sit
+  ✨ Shake</code></pre>
+                </div>
+
+                <!-- Mermaid: method interaction -->
+                <div class="mermaid">
+                    graph TD
+                        A["🔸 bark()"] -->|reads/modifies| D["🔹 self.energy"]
+                        B["🔸 rest(hours)"] -->|modifies| D
+                        C["🔸 describe()"] -->|reads| D
+                        C -->|reads| E["🔹 self.name"]
+                        C -->|reads| F["🔹 self.breed"]
+                        A -->|reads| E
+                        B -->|reads| E
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 Methods vs. Functions</h4>
+                    <p>A <strong>function</strong> is standalone: <code>len(my_list)</code>. A <strong>method</strong> is called <em>on</em> an object: <code>my_list.append(x)</code>. You've been using methods all along — <code>.append()</code>, <code>.upper()</code>, <code>.items()</code> — you just didn't know they were methods of <code>list</code>, <code>str</code>, and <code>dict</code> objects.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: Putting It Together — Multiple Objects -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>🧩 Putting It Together — Multiple Objects</h2>
+
+                <p>One of the biggest wins of OOP: you can create as many objects as you want from the same class, and each one tracks its own state independently.</p>
+
+                <pre><code class="language-python">class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+        self.transactions = []
+
+    def deposit(self, amount):
+        if amount <= 0:
+            return "Deposit must be positive."
+        self.balance += amount
+        self.transactions.append(f"+${amount:.2f}")
+        return f"Deposited ${amount:.2f}. Balance: ${self.balance:.2f}"
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            return "Withdrawal must be positive."
+        if amount > self.balance:
+            return f"Insufficient funds. Balance: ${self.balance:.2f}"
+        self.balance -= amount
+        self.transactions.append(f"-${amount:.2f}")
+        return f"Withdrew ${amount:.2f}. Balance: ${self.balance:.2f}"
+
+    def get_statement(self):
+        header = f"--- Statement for {self.owner} ---"
+        if not self.transactions:
+            return header + "\nNo transactions yet."
+        body = "\n".join(f"  {t}" for t in self.transactions)
+        footer = f"  Current balance: ${self.balance:.2f}"
+        return f"{header}\n{body}\n{footer}"</code></pre>
+
+                <pre><code class="language-python"># Create two separate accounts
+alice = BankAccount("Alice", 500)
+bob = BankAccount("Bob")
+
+# Alice's transactions
+print(alice.deposit(200))
+print(alice.withdraw(50))
+
+# Bob's transactions
+print(bob.deposit(1000))
+print(bob.withdraw(9999))  # should fail
+
+# Statements are independent
+print()
+print(alice.get_statement())
+print()
+print(bob.get_statement())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Deposited $200.00. Balance: $700.00
+Withdrew $50.00. Balance: $650.00
+Deposited $1000.00. Balance: $1000.00
+Insufficient funds. Balance: $1000.00
+
+--- Statement for Alice ---
+  +$200.00
+  -$50.00
+  Current balance: $650.00
+
+--- Statement for Bob ---
+  +$1000.00
+  Current balance: $1000.00</code></pre>
+                </div>
+
+                <h3>Objects in Collections</h3>
+
+                <p>Since objects are just values, you can store them in lists, dictionaries, or anywhere else:</p>
+
+                <pre><code class="language-python">kennel = [
+    Dog("Rex", "Husky"),
+    Dog("Bella", "Poodle"),
+    Dog("Max", "Beagle"),
+]
+
+for dog in kennel:
+    print(dog.describe())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Rex the Husky — Energy: 100/100
+Bella the Poodle — Energy: 100/100
+Max the Beagle — Energy: 100/100</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: Exercises -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🏋️ Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 1: Build a <code>Book</code> Class</h3>
+                    <p><strong>Objective:</strong> Practice defining a class with <code>__init__</code>, attributes, and a method.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a <code>Book</code> class with attributes: <code>title</code>, <code>author</code>, <code>pages</code>, and <code>current_page</code> (starts at 1)</li>
+                        <li>Add a <code>read(num_pages)</code> method that advances <code>current_page</code> but doesn't go past the last page</li>
+                        <li>Add a <code>progress()</code> method that returns a string like <code>"The Hobbit: 45% complete"</code></li>
+                    </ol>
+
+                    <h4>Starter Code:</h4>
+                    <pre><code class="language-python">class Book:
+    def __init__(self, title, author, pages):
+        # TODO: set attributes
+        pass
+
+    def read(self, num_pages):
+        # TODO: advance current_page (don't exceed total pages)
+        pass
+
+    def progress(self):
+        # TODO: return "Title: X% complete"
+        pass
+
+# Test it
+hobbit = Book("The Hobbit", "J.R.R. Tolkien", 310)
+hobbit.read(100)
+print(hobbit.progress())  # The Hobbit: 32% complete
+hobbit.read(500)          # should cap at page 310
+print(hobbit.progress())  # The Hobbit: 100% complete</code></pre>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>Use <code>min()</code> to cap <code>current_page</code> at <code>self.pages</code>. For the percentage, calculate <code>(current_page / pages) * 100</code> and use <code>int()</code> or <code>round()</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">class Book:
+    def __init__(self, title, author, pages):
+        self.title = title
+        self.author = author
+        self.pages = pages
+        self.current_page = 1
+
+    def read(self, num_pages):
+        self.current_page = min(self.current_page + num_pages, self.pages)
+
+    def progress(self):
+        pct = int((self.current_page / self.pages) * 100)
+        return f"{self.title}: {pct}% complete"
+
+hobbit = Book("The Hobbit", "J.R.R. Tolkien", 310)
+hobbit.read(100)
+print(hobbit.progress())  # The Hobbit: 32% complete
+hobbit.read(500)
+print(hobbit.progress())  # The Hobbit: 100% complete</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 2: Build a <code>TodoList</code> Class</h3>
+                    <p><strong>Objective:</strong> Practice using lists as attributes and methods that modify state.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a <code>TodoList</code> class with a <code>name</code> and an empty list of <code>tasks</code></li>
+                        <li>Each task is a dictionary: <code>{"text": "...", "done": False}</code></li>
+                        <li>Add methods: <code>add_task(text)</code>, <code>complete_task(index)</code>, and <code>show()</code></li>
+                        <li><code>show()</code> prints each task with a ✅ or ⬜ indicator</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>In <code>complete_task</code>, check the index is valid before setting <code>self.tasks[index]["done"] = True</code>. In <code>show()</code>, loop through tasks and use an f-string with a conditional: <code>"✅" if task["done"] else "⬜"</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">class TodoList:
+    def __init__(self, name):
+        self.name = name
+        self.tasks = []
+
+    def add_task(self, text):
+        self.tasks.append({"text": text, "done": False})
+
+    def complete_task(self, index):
+        if 0 <= index < len(self.tasks):
+            self.tasks[index]["done"] = True
+        else:
+            print(f"Invalid task index: {index}")
+
+    def show(self):
+        print(f"📋 {self.name}")
+        if not self.tasks:
+            print("  (no tasks)")
+            return
+        for i, task in enumerate(self.tasks):
+            icon = "✅" if task["done"] else "⬜"
+            print(f"  {i}. {icon} {task['text']}")
+
+# Test it
+my_list = TodoList("Weekend Chores")
+my_list.add_task("Grocery shopping")
+my_list.add_task("Clean kitchen")
+my_list.add_task("Walk the dog")
+my_list.complete_task(0)
+my_list.show()</code></pre>
+                    </details>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="card quiz-container">
+                    <h3>🎯 Quick Quiz</h3>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 1:</strong> What does <code>self</code> refer to inside a method?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="The class is the blueprint — self refers to something more specific.">
+                                A) The class itself
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! self is a reference to the specific instance the method was called on.">
+                                B) The specific object (instance) the method was called on
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="__init__ is just one method — self is used in all instance methods.">
+                                C) The <code>__init__</code> method
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 2:</strong> What happens if you write <code>name = name</code> instead of <code>self.name = name</code> inside <code>__init__</code>?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="Python won't crash at that line — the problem shows up later.">
+                                A) Python raises a SyntaxError
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Without self, the value isn't stored on the object at all.">
+                                B) The attribute is created but set to <code>None</code>
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! Without self, it's just a local variable that disappears when __init__ finishes. Accessing obj.name later raises AttributeError.">
+                                C) The value is lost — accessing <code>obj.name</code> later raises an <code>AttributeError</code>
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 3:</strong> If two objects are created from the same class, which statement is true?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="Each object gets its own copy of instance attributes via self.">
+                                A) They share the same attribute values
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! Each object gets independent copies of instance attributes. Changing one doesn't affect the other.">
+                                B) Each object has independent copies of instance attributes
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="You can create as many objects as you want from a single class.">
+                                C) Only one object can exist at a time per class
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Best Practices -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>📏 Best Practices</h2>
+
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li><strong>Initialize all attributes in <code>__init__</code></strong> — even if they start as <code>None</code> or empty. This makes it clear what data every object will have.</li>
+                    <li><strong>Use PascalCase for classes, snake_case for everything else</strong> — <code>BankAccount</code>, not <code>bank_account</code> or <code>bankAccount</code>.</li>
+                    <li><strong>Keep classes focused</strong> — a class should represent one concept. A <code>Dog</code> class shouldn't also manage the dog park schedule.</li>
+                    <li><strong>Add docstrings</strong> — describe what the class represents and what each method does.</li>
+                </ul>
+
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li><strong>Don't forget <code>self</code></strong> — it must be the first parameter of every instance method, including <code>__init__</code>.</li>
+                    <li><strong>Don't add attributes outside <code>__init__</code></strong> — <code>obj.new_attr = "surprise"</code> works but makes your class hard to understand.</li>
+                    <li><strong>Don't use mutable default arguments in <code>__init__</code> signatures</strong> — <code>def __init__(self, items=[])</code> is a classic Python trap. Use <code>None</code> and create inside the method instead.</li>
+                </ul>
+
+                <div class="card card-warning">
+                    <h4>⚠️ The Mutable Default Trap</h4>
+                    <pre><code class="language-python"># ❌ WRONG — all instances share the SAME list
+class Bad:
+    def __init__(self, items=[]):
+        self.items = items
+
+# ✅ CORRECT — each instance gets a fresh list
+class Good:
+    def __init__(self, items=None):
+        self.items = items if items is not None else []</code></pre>
+                    <p>Default arguments are evaluated <em>once</em> when the function is defined, not each time it's called. Using <code>None</code> as the sentinel avoids shared state.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Summary -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <div class="card card-success">
+                    <h3>🎉 Key Takeaways</h3>
+                    <ul>
+                        <li>A <strong>class</strong> is a blueprint; an <strong>object</strong> is a specific instance created from it</li>
+                        <li><code>__init__</code> runs automatically when you create an object — use it to set up initial state</li>
+                        <li><code>self</code> refers to the current instance and connects attributes/methods to their object</li>
+                        <li><strong>Instance attributes</strong> (via <code>self.x</code>) give each object its own data</li>
+                        <li><strong>Instance methods</strong> (with <code>self</code> as first param) define what an object can do</li>
+                        <li>Each object is independent — modifying one doesn't affect others</li>
+                    </ul>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Concept</th>
+                                <th>Syntax</th>
+                                <th>Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Define a class</td>
+                                <td><code>class MyClass:</code></td>
+                                <td>Create a blueprint</td>
+                            </tr>
+                            <tr>
+                                <td>Constructor</td>
+                                <td><code>def __init__(self, ...):</code></td>
+                                <td>Initialize object state</td>
+                            </tr>
+                            <tr>
+                                <td>Instance attribute</td>
+                                <td><code>self.name = value</code></td>
+                                <td>Store data on the object</td>
+                            </tr>
+                            <tr>
+                                <td>Instance method</td>
+                                <td><code>def method(self, ...):</code></td>
+                                <td>Define behavior</td>
+                            </tr>
+                            <tr>
+                                <td>Create an object</td>
+                                <td><code>obj = MyClass(args)</code></td>
+                                <td>Instantiate from blueprint</td>
+                            </tr>
+                            <tr>
+                                <td>Call a method</td>
+                                <td><code>obj.method(args)</code></td>
+                                <td>Trigger behavior on object</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/tutorial/classes.html" target="_blank" rel="noopener">Python Docs — Classes Tutorial</a></li>
+                    <li><a href="https://realpython.com/python3-object-oriented-programming/" target="_blank" rel="noopener">Real Python — OOP in Python 3</a></li>
+                    <li><a href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor</a> — paste any class example and step through it visually</li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll explore <strong>Inheritance &amp; Polymorphism</strong> — how to create specialized classes that build on existing ones, reuse code, and override behavior. You'll see how a <code>SavingsAccount</code> can inherit from <code>BankAccount</code> and add interest calculations.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎉 Great Start!</h3>
+                    <p>You've unlocked the foundation of object-oriented Python. Every class, library, and framework you'll use builds on these concepts.</p>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_02.html" class="next-lesson">Next: Inheritance &amp; Polymorphism →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

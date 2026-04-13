@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn SQL fundamentals and Python's sqlite3 module — creating tables, CRUD operations, parameterized queries, joins, and building data-backed applications. Intermediate Python Lesson 11.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Database Basics with SQLite - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 4</a></li>
+            <li aria-current="page">Lesson 11: Database Basics with SQLite</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>🗄️ Lesson 11: Database Basics with SQLite</h1>
+                <p class="lead">Learn to store, query, and manage structured data using SQL and Python's built-in <code>sqlite3</code> module. You'll master CRUD operations, parameterized queries, table relationships, and build a data-backed contact book application.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Explain what a relational database is and when to use one</li>
+                        <li>Connect to a SQLite database with Python's <code>sqlite3</code> module</li>
+                        <li>Create tables with appropriate column types and constraints</li>
+                        <li>Perform CRUD operations — <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code></li>
+                        <li>Use parameterized queries to prevent SQL injection</li>
+                        <li>Filter, sort, and aggregate data with <code>WHERE</code>, <code>ORDER BY</code>, and aggregate functions</li>
+                        <li>Create relationships between tables with foreign keys and <code>JOIN</code></li>
+                        <li>Use the <code>with</code> statement for safe connection management</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Prerequisites:</strong> Dictionaries, tuples, context managers (<a href="lesson_04.html">Lesson 4</a>), error handling (<a href="lesson_05.html">Lesson 5</a>)</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">Why Databases?</a></li>
+                        <li><a href="#section2" class="toc-link">SQLite &amp; the <code>sqlite3</code> Module</a></li>
+                        <li><a href="#section3" class="toc-link">Creating Tables</a></li>
+                        <li><a href="#section4" class="toc-link">Inserting Data</a></li>
+                        <li><a href="#section5" class="toc-link">Querying Data</a></li>
+                        <li><a href="#section6" class="toc-link">Filtering &amp; Sorting</a></li>
+                        <li><a href="#section7" class="toc-link">Updating &amp; Deleting</a></li>
+                        <li><a href="#section8" class="toc-link">Parameterized Queries &amp; SQL Injection</a></li>
+                        <li><a href="#section9" class="toc-link">Aggregate Functions</a></li>
+                        <li><a href="#section10" class="toc-link">Table Relationships &amp; JOINs</a></li>
+                        <li><a href="#section11" class="toc-link">Mini-Project: Contact Book</a></li>
+                        <li><a href="#section12" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section13" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: Why Databases? -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>💾 Why Databases?</h2>
+
+                <p>So far you've stored data in variables, lists, dicts, and files. These work fine for small scripts, but they hit walls fast:</p>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Approach</th>
+                                <th>Limitation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Variables / dicts</td>
+                                <td>Gone when the program exits</td>
+                            </tr>
+                            <tr>
+                                <td>Text / CSV files</td>
+                                <td>Hard to search, filter, or update specific records</td>
+                            </tr>
+                            <tr>
+                                <td>JSON files</td>
+                                <td>Must load entire file into memory; no built-in querying</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>A <strong>database</strong> solves all of these problems. It stores data on disk (persistent), supports powerful querying (find exactly what you need), handles concurrent access, and enforces data integrity with constraints.</p>
+
+                <h3>Relational Databases</h3>
+
+                <p>A <strong>relational database</strong> organizes data into <strong>tables</strong> (like spreadsheets) with <strong>rows</strong> (records) and <strong>columns</strong> (fields). Tables can reference each other through <strong>relationships</strong>.</p>
+
+                <!-- Theme-aware SVG: Table structure -->
+                <svg viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Relational database table structure" style="max-width: 700px; margin: 2rem auto; display: block;">
+                    <!-- Table header -->
+                    <rect x="100" y="20" width="500" height="40" rx="8" ry="8" fill="var(--accent-color)" opacity="0.9"/>
+                    <text x="350" y="46" text-anchor="middle" fill="white" font-size="15" font-weight="bold">📋 students</text>
+
+                    <!-- Column headers -->
+                    <rect x="100" y="60" width="125" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="1"/>
+                    <text x="162" y="82" text-anchor="middle" fill="var(--accent-color)" font-size="13" font-weight="bold">id</text>
+                    <rect x="225" y="60" width="150" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="1"/>
+                    <text x="300" y="82" text-anchor="middle" fill="var(--accent-color)" font-size="13" font-weight="bold">name</text>
+                    <rect x="375" y="60" width="100" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="1"/>
+                    <text x="425" y="82" text-anchor="middle" fill="var(--accent-color)" font-size="13" font-weight="bold">grade</text>
+                    <rect x="475" y="60" width="125" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="1"/>
+                    <text x="537" y="82" text-anchor="middle" fill="var(--accent-color)" font-size="13" font-weight="bold">email</text>
+
+                    <!-- Row 1 -->
+                    <rect x="100" y="95" width="125" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="162" y="117" text-anchor="middle" fill="var(--text-color)" font-size="12">1</text>
+                    <rect x="225" y="95" width="150" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="300" y="117" text-anchor="middle" fill="var(--text-color)" font-size="12">Ada Lovelace</text>
+                    <rect x="375" y="95" width="100" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="425" y="117" text-anchor="middle" fill="var(--text-color)" font-size="12">95</text>
+                    <rect x="475" y="95" width="125" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="537" y="117" text-anchor="middle" fill="var(--text-color)" font-size="12">ada@ex.com</text>
+
+                    <!-- Row 2 -->
+                    <rect x="100" y="130" width="125" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="162" y="152" text-anchor="middle" fill="var(--text-color)" font-size="12">2</text>
+                    <rect x="225" y="130" width="150" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="300" y="152" text-anchor="middle" fill="var(--text-color)" font-size="12">Alan Turing</text>
+                    <rect x="375" y="130" width="100" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="425" y="152" text-anchor="middle" fill="var(--text-color)" font-size="12">91</text>
+                    <rect x="475" y="130" width="125" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="537" y="152" text-anchor="middle" fill="var(--text-color)" font-size="12">alan@ex.com</text>
+
+                    <!-- Row 3 -->
+                    <rect x="100" y="165" width="125" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="162" y="187" text-anchor="middle" fill="var(--text-color)" font-size="12">3</text>
+                    <rect x="225" y="165" width="150" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="300" y="187" text-anchor="middle" fill="var(--text-color)" font-size="12">Grace Hopper</text>
+                    <rect x="375" y="165" width="100" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="425" y="187" text-anchor="middle" fill="var(--text-color)" font-size="12">88</text>
+                    <rect x="475" y="165" width="125" height="35" fill="var(--card-bg)" stroke="var(--border-color)" stroke-width="0.5"/>
+                    <text x="537" y="187" text-anchor="middle" fill="var(--text-color)" font-size="12">grace@ex.com</text>
+
+                    <!-- Labels -->
+                    <text x="55" y="117" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.7">← Row</text>
+                    <text x="300" y="230" text-anchor="middle" fill="var(--text-color)" font-size="11" opacity="0.7">↑ Columns</text>
+                </svg>
+
+                <p>You interact with relational databases using <strong>SQL</strong> (Structured Query Language) — a declarative language designed specifically for data. You tell the database <em>what</em> data you want, not <em>how</em> to find it.</p>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: SQLite & sqlite3 -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>🪶 SQLite &amp; the <code>sqlite3</code> Module</h2>
+
+                <p><strong>SQLite</strong> is a lightweight, file-based database engine. Unlike MySQL or PostgreSQL, it doesn't require a separate server — the entire database lives in a single file on disk. It's built into Python's standard library, so there's nothing to install.</p>
+
+                <div class="card card-success">
+                    <h3>✅ Why SQLite Is Perfect for Learning</h3>
+                    <ul>
+                        <li><strong>Zero setup</strong> — no server, no configuration, no accounts</li>
+                        <li><strong>Built into Python</strong> — <code>import sqlite3</code> and go</li>
+                        <li><strong>Single file</strong> — your database is just a <code>.db</code> file you can copy, share, or delete</li>
+                        <li><strong>Real SQL</strong> — the SQL you learn here transfers to PostgreSQL, MySQL, etc.</li>
+                        <li><strong>Production-worthy</strong> — used in Android, iOS, browsers, and countless applications</li>
+                    </ul>
+                </div>
+
+                <h3>Connecting to a Database</h3>
+
+<pre><code class="language-python">import sqlite3
+
+# Connect to a database file (creates it if it doesn't exist)
+conn = sqlite3.connect("my_database.db")
+
+# Create a cursor — this object executes SQL commands
+cursor = conn.cursor()
+
+# ... do work with the database ...
+
+# Always close when done
+conn.close()</code></pre>
+
+                <h3>The Better Way: Context Manager</h3>
+
+                <p>Use the <code>with</code> statement so the connection is properly handled even if errors occur. The connection object auto-commits on success and rolls back on exception:</p>
+
+<pre><code class="language-python">import sqlite3
+
+with sqlite3.connect("my_database.db") as conn:
+    cursor = conn.cursor()
+    # ... work with database ...
+    # Auto-commits if no exception, auto-rolls-back on exception</code></pre>
+
+                <!-- Mermaid: sqlite3 workflow -->
+                <div class="mermaid">
+graph LR
+    A["🐍 Python"] -->|"sqlite3.connect()"| B["📂 .db File"]
+    B -->|"conn.cursor()"| C["📝 Cursor"]
+    C -->|"cursor.execute(sql)"| D["⚙️ SQL Engine"]
+    D -->|"results"| C
+    C -->|"conn.commit()"| B
+    style A fill:#eff6ff,stroke:#3b82f6,color:#1e293b
+    style B fill:#fefce8,stroke:#f59e0b,color:#1e293b
+    style C fill:#f0fdf4,stroke:#22c55e,color:#1e293b
+    style D fill:#f8fafc,stroke:#6366f1,color:#1e293b
+                </div>
+
+                <div class="card card-info">
+                    <h3>🧠 In-Memory Databases</h3>
+                    <p>Pass <code>":memory:"</code> instead of a filename to create a temporary database that lives entirely in RAM. Great for testing and throwaway work:</p>
+<pre><code class="language-python">conn = sqlite3.connect(":memory:")</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: Creating Tables -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>🏗️ Creating Tables</h2>
+
+                <p>The <code>CREATE TABLE</code> statement defines the structure of your data — column names, data types, and constraints:</p>
+
+<pre><code class="language-python">import sqlite3
+
+with sqlite3.connect("school.db") as conn:
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS students (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT UNIQUE,
+            grade REAL DEFAULT 0.0,
+            enrolled_date TEXT DEFAULT CURRENT_DATE
+        )
+    """)</code></pre>
+
+                <h3>SQLite Data Types</h3>
+
+                <p>SQLite uses a simple type system — every value is one of five <strong>storage classes</strong>:</p>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SQLite Type</th>
+                                <th>Python Type</th>
+                                <th>Use For</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>INTEGER</code></td>
+                                <td><code>int</code></td>
+                                <td>Whole numbers, IDs, counts</td>
+                            </tr>
+                            <tr>
+                                <td><code>REAL</code></td>
+                                <td><code>float</code></td>
+                                <td>Decimals, grades, prices</td>
+                            </tr>
+                            <tr>
+                                <td><code>TEXT</code></td>
+                                <td><code>str</code></td>
+                                <td>Names, emails, dates, descriptions</td>
+                            </tr>
+                            <tr>
+                                <td><code>BLOB</code></td>
+                                <td><code>bytes</code></td>
+                                <td>Binary data (images, files)</td>
+                            </tr>
+                            <tr>
+                                <td><code>NULL</code></td>
+                                <td><code>None</code></td>
+                                <td>Missing or unknown values</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Column Constraints</h3>
+
+                <p>Constraints enforce rules on your data to keep it valid:</p>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Constraint</th>
+                                <th>Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>PRIMARY KEY</code></td>
+                                <td>Unique identifier for each row</td>
+                            </tr>
+                            <tr>
+                                <td><code>AUTOINCREMENT</code></td>
+                                <td>Auto-assigns the next integer</td>
+                            </tr>
+                            <tr>
+                                <td><code>NOT NULL</code></td>
+                                <td>Column cannot be empty</td>
+                            </tr>
+                            <tr>
+                                <td><code>UNIQUE</code></td>
+                                <td>No two rows can share this value</td>
+                            </tr>
+                            <tr>
+                                <td><code>DEFAULT value</code></td>
+                                <td>Value used when none is provided</td>
+                            </tr>
+                            <tr>
+                                <td><code>CHECK(expr)</code></td>
+                                <td>Custom validation rule</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+<pre><code class="language-python"># Example with CHECK constraint
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS products (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        price REAL NOT NULL CHECK(price >= 0),
+        quantity INTEGER NOT NULL DEFAULT 0 CHECK(quantity >= 0)
+    )
+""")</code></pre>
+
+                <div class="card card-warning">
+                    <h3>⚠️ <code>IF NOT EXISTS</code></h3>
+                    <p>Always use <code>CREATE TABLE IF NOT EXISTS</code> — otherwise you'll get an error if the table already exists when your script runs a second time.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: Inserting Data -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>➕ Inserting Data</h2>
+
+                <p>Use <code>INSERT INTO</code> to add rows. Always use <strong>placeholders</strong> (<code>?</code>) instead of f-strings — we'll explain why in the <a href="#section8">SQL Injection</a> section.</p>
+
+                <h3>Insert a Single Row</h3>
+
+<pre><code class="language-python">import sqlite3
+
+with sqlite3.connect("school.db") as conn:
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO students (name, email, grade)
+        VALUES (?, ?, ?)
+    """, ("Ada Lovelace", "ada@example.com", 95.5))
+
+    print(f"Inserted row with id: {cursor.lastrowid}")</code></pre>
+
+                <h3>Insert Multiple Rows</h3>
+
+                <p>Use <code>executemany()</code> to insert a batch of rows efficiently:</p>
+
+<pre><code class="language-python">students_data = [
+    ("Alan Turing", "alan@example.com", 91.0),
+    ("Grace Hopper", "grace@example.com", 88.5),
+    ("Linus Torvalds", "linus@example.com", 92.0),
+    ("Guido van Rossum", "guido@example.com", 97.0),
+]
+
+with sqlite3.connect("school.db") as conn:
+    cursor = conn.cursor()
+
+    cursor.executemany("""
+        INSERT INTO students (name, email, grade)
+        VALUES (?, ?, ?)
+    """, students_data)
+
+    print(f"Inserted {cursor.rowcount} rows")</code></pre>
+
+                <div class="card card-info">
+                    <h3>💡 Commit Behavior</h3>
+                    <p>When using the <code>with</code> statement, SQLite auto-commits when the block exits without an error. If you're <em>not</em> using <code>with</code>, you must call <code>conn.commit()</code> explicitly — otherwise your changes won't be saved!</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: Querying Data -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>🔍 Querying Data</h2>
+
+                <p>The <code>SELECT</code> statement retrieves data from a table. After executing a query, you use the cursor's fetch methods to read results:</p>
+
+                <h3>Fetch Methods</h3>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Returns</th>
+                                <th>Use When</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>fetchone()</code></td>
+                                <td>One row (tuple) or <code>None</code></td>
+                                <td>You expect exactly 0 or 1 result</td>
+                            </tr>
+                            <tr>
+                                <td><code>fetchall()</code></td>
+                                <td>List of all rows (tuples)</td>
+                                <td>You want every result in memory</td>
+                            </tr>
+                            <tr>
+                                <td><code>fetchmany(n)</code></td>
+                                <td>List of up to <code>n</code> rows</td>
+                                <td>Large result sets — process in batches</td>
+                            </tr>
+                            <tr>
+                                <td>Iterate cursor</td>
+                                <td>One row at a time</td>
+                                <td>Memory-efficient for large results</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+<pre><code class="language-python">import sqlite3
+
+with sqlite3.connect("school.db") as conn:
+    cursor = conn.cursor()
+
+    # Get all students
+    cursor.execute("SELECT * FROM students")
+    all_students = cursor.fetchall()
+    for row in all_students:
+        print(row)
+    # (1, 'Ada Lovelace', 'ada@example.com', 95.5, '2026-04-13')
+    # (2, 'Alan Turing', 'alan@example.com', 91.0, '2026-04-13')
+    # ...
+
+    # Select specific columns
+    cursor.execute("SELECT name, grade FROM students")
+    for name, grade in cursor.fetchall():
+        print(f"{name}: {grade}")
+
+    # Get one student
+    cursor.execute("SELECT * FROM students WHERE id = ?", (1,))
+    student = cursor.fetchone()
+    print(student)  # (1, 'Ada Lovelace', 'ada@example.com', 95.5, '...')</code></pre>
+
+                <h3>Iterating Directly Over the Cursor</h3>
+
+                <p>For large result sets, iterate directly over the cursor instead of loading everything with <code>fetchall()</code>:</p>
+
+<pre><code class="language-python">cursor.execute("SELECT name, grade FROM students")
+for name, grade in cursor:
+    print(f"{name}: {grade}")</code></pre>
+
+                <h3>Getting Column Names</h3>
+
+<pre><code class="language-python">cursor.execute("SELECT * FROM students")
+column_names = [desc[0] for desc in cursor.description]
+print(column_names)  # ['id', 'name', 'email', 'grade', 'enrolled_date']</code></pre>
+
+                <div class="card card-success">
+                    <h3>✅ Row Factory: Dict-Like Rows</h3>
+                    <p>Tired of accessing columns by index? Set <code>row_factory</code> to get dict-like rows:</p>
+<pre><code class="language-python">conn.row_factory = sqlite3.Row
+cursor = conn.cursor()
+cursor.execute("SELECT * FROM students WHERE id = ?", (1,))
+student = cursor.fetchone()
+
+# Access by name — much cleaner!
+print(student["name"])    # "Ada Lovelace"
+print(student["grade"])   # 95.5
+print(dict(student))      # Convert to a real dict</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: Filtering & Sorting -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>🎯 Filtering &amp; Sorting</h2>
+
+                <h3>WHERE — Filtering Rows</h3>
+
+                <p>The <code>WHERE</code> clause filters which rows are returned:</p>
+
+<pre><code class="language-python"># Students with grade above 90
+cursor.execute("SELECT name, grade FROM students WHERE grade > ?", (90,))
+
+# Exact match
+cursor.execute("SELECT * FROM students WHERE name = ?", ("Ada Lovelace",))
+
+# Pattern matching with LIKE
+cursor.execute("SELECT * FROM students WHERE name LIKE ?", ("%Turing%",))
+
+# Multiple conditions with AND / OR
+cursor.execute("""
+    SELECT name, grade FROM students
+    WHERE grade >= ? AND grade <= ?
+""", (85, 95))
+
+# IN — match any value in a list
+cursor.execute("""
+    SELECT * FROM students WHERE name IN (?, ?, ?)
+""", ("Ada Lovelace", "Alan Turing", "Grace Hopper"))
+
+# NULL checks
+cursor.execute("SELECT * FROM students WHERE email IS NOT NULL")</code></pre>
+
+                <h3>ORDER BY — Sorting Results</h3>
+
+<pre><code class="language-python"># Ascending (default)
+cursor.execute("SELECT name, grade FROM students ORDER BY grade")
+
+# Descending — highest first
+cursor.execute("SELECT name, grade FROM students ORDER BY grade DESC")
+
+# Multiple sort keys
+cursor.execute("""
+    SELECT name, grade FROM students
+    ORDER BY grade DESC, name ASC
+""")</code></pre>
+
+                <h3>LIMIT &amp; OFFSET — Pagination</h3>
+
+<pre><code class="language-python"># Top 3 students
+cursor.execute("""
+    SELECT name, grade FROM students
+    ORDER BY grade DESC
+    LIMIT 3
+""")
+
+# Skip first 3, get next 3 (page 2)
+cursor.execute("""
+    SELECT name, grade FROM students
+    ORDER BY grade DESC
+    LIMIT 3 OFFSET 3
+""")</code></pre>
+
+                <!-- Mermaid: Query clause order -->
+                <div class="mermaid">
+graph LR
+    S["SELECT"] --> F["FROM"] --> W["WHERE"] --> O["ORDER BY"] --> L["LIMIT"]
+    style S fill:#eff6ff,stroke:#3b82f6,color:#1e293b
+    style F fill:#f0fdf4,stroke:#22c55e,color:#1e293b
+    style W fill:#fefce8,stroke:#f59e0b,color:#1e293b
+    style O fill:#faf5ff,stroke:#a855f7,color:#1e293b
+    style L fill:#fff1f2,stroke:#ef4444,color:#1e293b
+                </div>
+
+                <div class="card card-accent">
+                    <h3>💡 SQL Clause Order</h3>
+                    <p>SQL clauses must appear in this order: <code>SELECT</code> → <code>FROM</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>ORDER BY</code> → <code>LIMIT</code>. You can skip any clause, but you can't reorder them.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: Updating & Deleting -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>✏️ Updating &amp; Deleting</h2>
+
+                <h3>UPDATE — Modify Existing Rows</h3>
+
+<pre><code class="language-python"># Update one student's grade
+cursor.execute("""
+    UPDATE students SET grade = ? WHERE id = ?
+""", (98.0, 1))
+
+# Update multiple columns
+cursor.execute("""
+    UPDATE students
+    SET email = ?, grade = ?
+    WHERE name = ?
+""", ("new_ada@example.com", 99.0, "Ada Lovelace"))
+
+print(f"Rows updated: {cursor.rowcount}")</code></pre>
+
+                <h3>DELETE — Remove Rows</h3>
+
+<pre><code class="language-python"># Delete a specific student
+cursor.execute("DELETE FROM students WHERE id = ?", (3,))
+
+# Delete students with low grades
+cursor.execute("DELETE FROM students WHERE grade < ?", (60,))
+
+print(f"Rows deleted: {cursor.rowcount}")</code></pre>
+
+                <div class="card card-warning">
+                    <h3>🚨 Always Use WHERE with UPDATE and DELETE!</h3>
+                    <p>Without a <code>WHERE</code> clause, <code>UPDATE</code> changes <strong>every row</strong> and <code>DELETE</code> removes <strong>every row</strong> in the table. This is the most common SQL mistake — always double-check your <code>WHERE</code> condition.</p>
+<pre><code class="language-sql">-- ❌ DANGER: This deletes ALL students!
+DELETE FROM students;
+
+-- ✅ SAFE: Only deletes one specific student
+DELETE FROM students WHERE id = 3;</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Parameterized Queries & SQL Injection -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🛡️ Parameterized Queries &amp; SQL Injection</h2>
+
+                <p><strong>SQL injection</strong> is one of the most common and dangerous security vulnerabilities. It happens when user input is inserted directly into SQL strings:</p>
+
+<pre><code class="language-python"># ❌ NEVER DO THIS — vulnerable to SQL injection!
+name = input("Enter student name: ")
+cursor.execute(f"SELECT * FROM students WHERE name = '{name}'")</code></pre>
+
+                <p>If the user enters <code>'; DROP TABLE students; --</code> instead of a name, the query becomes:</p>
+
+<pre><code class="language-sql">SELECT * FROM students WHERE name = ''; DROP TABLE students; --'</code></pre>
+
+                <p>That deletes your entire table. This is known as the <strong>"Bobby Tables"</strong> attack.</p>
+
+                <!-- Theme-aware SVG: SQL Injection illustration -->
+                <svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SQL injection illustration" style="max-width: 700px; margin: 2rem auto; display: block;">
+                    <!-- Bad approach -->
+                    <rect x="20" y="15" width="310" height="80" rx="10" fill="var(--card-bg)" stroke="#ef4444" stroke-width="2"/>
+                    <text x="175" y="38" text-anchor="middle" fill="#ef4444" font-size="14" font-weight="bold">❌ String Formatting</text>
+                    <text x="175" y="58" text-anchor="middle" fill="var(--text-color)" font-size="11" font-family="monospace">f"...WHERE name = '{name}'"</text>
+                    <text x="175" y="78" text-anchor="middle" fill="#ef4444" font-size="11">User input → SQL code!</text>
+
+                    <!-- Good approach -->
+                    <rect x="370" y="15" width="310" height="80" rx="10" fill="var(--card-bg)" stroke="#22c55e" stroke-width="2"/>
+                    <text x="525" y="38" text-anchor="middle" fill="#22c55e" font-size="14" font-weight="bold">✅ Parameterized Query</text>
+                    <text x="525" y="58" text-anchor="middle" fill="var(--text-color)" font-size="11" font-family="monospace">"...WHERE name = ?", (name,)</text>
+                    <text x="525" y="78" text-anchor="middle" fill="#22c55e" font-size="11">User input → safe data only</text>
+
+                    <!-- Bottom rule -->
+                    <rect x="80" y="120" width="540" height="50" rx="10" fill="var(--card-bg)" stroke="var(--accent-color)" stroke-width="1.5" stroke-dasharray="6,3"/>
+                    <text x="350" y="142" text-anchor="middle" fill="var(--accent-color)" font-size="13" font-weight="bold">🔑 Rule: ALWAYS use ? placeholders for user data.</text>
+                    <text x="350" y="160" text-anchor="middle" fill="var(--text-color)" font-size="12">Never use f-strings, .format(), or % with SQL.</text>
+                </svg>
+
+                <h3>The Fix: Parameterized Queries</h3>
+
+                <p>Parameterized queries treat user input as <strong>data</strong>, never as SQL code. The database engine handles escaping and quoting automatically:</p>
+
+<pre><code class="language-python"># ✅ SAFE — parameterized query
+name = input("Enter student name: ")
+cursor.execute("SELECT * FROM students WHERE name = ?", (name,))
+
+# ✅ Multiple parameters
+cursor.execute("""
+    SELECT * FROM students
+    WHERE grade >= ? AND grade <= ?
+""", (min_grade, max_grade))
+
+# ✅ Named parameters (alternative style)
+cursor.execute("""
+    SELECT * FROM students
+    WHERE name = :name AND grade >= :min_grade
+""", {"name": "Ada Lovelace", "min_grade": 90})</code></pre>
+
+                <div class="card card-info">
+                    <h3>🧠 Why Not Just Escape Special Characters?</h3>
+                    <p>Manual escaping is error-prone and always one edge case away from failure. Parameterized queries separate code from data at the <em>protocol level</em> — the database knows the difference before it ever sees the values. Use <code>?</code> placeholders. Every time. No exceptions.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Aggregate Functions -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>📊 Aggregate Functions</h2>
+
+                <p>Aggregate functions compute a single value from a set of rows:</p>
+
+<pre><code class="language-python"># Count all students
+cursor.execute("SELECT COUNT(*) FROM students")
+total = cursor.fetchone()[0]
+print(f"Total students: {total}")
+
+# Average grade
+cursor.execute("SELECT AVG(grade) FROM students")
+avg = cursor.fetchone()[0]
+print(f"Average grade: {avg:.1f}")
+
+# Highest and lowest grades
+cursor.execute("SELECT MAX(grade), MIN(grade) FROM students")
+high, low = cursor.fetchone()
+print(f"Highest: {high}, Lowest: {low}")
+
+# Sum of all grades (maybe for a total points system)
+cursor.execute("SELECT SUM(grade) FROM students")
+total_points = cursor.fetchone()[0]
+print(f"Total points: {total_points}")</code></pre>
+
+                <h3>GROUP BY — Aggregate Per Group</h3>
+
+                <p>Group rows by a column and compute aggregates for each group:</p>
+
+<pre><code class="language-python"># Suppose students have a 'year' column
+cursor.execute("""
+    SELECT enrolled_date, COUNT(*), AVG(grade)
+    FROM students
+    GROUP BY enrolled_date
+""")
+for date, count, avg_grade in cursor:
+    print(f"  {date}: {count} students, avg grade {avg_grade:.1f}")
+
+# HAVING — filter groups (like WHERE but for aggregates)
+cursor.execute("""
+    SELECT enrolled_date, AVG(grade) as avg_g
+    FROM students
+    GROUP BY enrolled_date
+    HAVING avg_g > 90
+""")</code></pre>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Function</th>
+                                <th>Returns</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>COUNT(*)</code></td>
+                                <td>Number of rows</td>
+                            </tr>
+                            <tr>
+                                <td><code>COUNT(col)</code></td>
+                                <td>Number of non-NULL values in column</td>
+                            </tr>
+                            <tr>
+                                <td><code>AVG(col)</code></td>
+                                <td>Average (mean) value</td>
+                            </tr>
+                            <tr>
+                                <td><code>SUM(col)</code></td>
+                                <td>Sum of all values</td>
+                            </tr>
+                            <tr>
+                                <td><code>MAX(col)</code></td>
+                                <td>Largest value</td>
+                            </tr>
+                            <tr>
+                                <td><code>MIN(col)</code></td>
+                                <td>Smallest value</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Table Relationships & JOINs -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>🔗 Table Relationships &amp; JOINs</h2>
+
+                <p>Real applications need multiple related tables. A <strong>foreign key</strong> links a column in one table to the primary key of another:</p>
+
+<pre><code class="language-python">import sqlite3
+
+with sqlite3.connect("school.db") as conn:
+    cursor = conn.cursor()
+
+    # Enable foreign key enforcement (off by default in SQLite!)
+    cursor.execute("PRAGMA foreign_keys = ON")
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS courses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            instructor TEXT
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS enrollments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            course_id INTEGER NOT NULL,
+            grade REAL,
+            FOREIGN KEY (student_id) REFERENCES students(id),
+            FOREIGN KEY (course_id) REFERENCES courses(id)
+        )
+    """)</code></pre>
+
+                <!-- Mermaid: ER diagram -->
+                <div class="mermaid">
+erDiagram
+    students {
+        INTEGER id PK
+        TEXT name
+        TEXT email
+        REAL grade
+    }
+    courses {
+        INTEGER id PK
+        TEXT name
+        TEXT instructor
+    }
+    enrollments {
+        INTEGER id PK
+        INTEGER student_id FK
+        INTEGER course_id FK
+        REAL grade
+    }
+    students ||--o{ enrollments : "has"
+    courses ||--o{ enrollments : "has"
+                </div>
+
+                <h3>JOIN — Combine Tables</h3>
+
+                <p>A <code>JOIN</code> combines rows from two tables based on a related column. The most common type is <code>INNER JOIN</code>, which returns only rows that have matches in <strong>both</strong> tables:</p>
+
+<pre><code class="language-python"># Insert sample data
+cursor.executemany("INSERT INTO courses (name, instructor) VALUES (?, ?)", [
+    ("Python 101", "Dr. Van Rossum"),
+    ("Algorithms", "Prof. Knuth"),
+])
+
+cursor.executemany("""
+    INSERT INTO enrollments (student_id, course_id, grade) VALUES (?, ?, ?)
+""", [
+    (1, 1, 95.0),  # Ada in Python 101
+    (1, 2, 89.0),  # Ada in Algorithms
+    (2, 1, 91.0),  # Alan in Python 101
+])
+
+# INNER JOIN — students with their courses
+cursor.execute("""
+    SELECT s.name, c.name AS course, e.grade
+    FROM enrollments e
+    INNER JOIN students s ON e.student_id = s.id
+    INNER JOIN courses c ON e.course_id = c.id
+    ORDER BY s.name, c.name
+""")
+for student, course, grade in cursor:
+    print(f"  {student} — {course}: {grade}")</code></pre>
+
+                <div class="card card-output">
+                    <h3>Output:</h3>
+<pre><code>  Ada Lovelace — Algorithms: 89.0
+  Ada Lovelace — Python 101: 95.0
+  Alan Turing — Python 101: 91.0</code></pre>
+                </div>
+
+                <h3>Types of JOINs</h3>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Join Type</th>
+                                <th>Returns</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>INNER JOIN</code></td>
+                                <td>Only rows with matches in <strong>both</strong> tables</td>
+                            </tr>
+                            <tr>
+                                <td><code>LEFT JOIN</code></td>
+                                <td>All rows from left table, matched rows from right (<code>NULL</code> if no match)</td>
+                            </tr>
+                            <tr>
+                                <td><code>CROSS JOIN</code></td>
+                                <td>Every combination of rows from both tables (Cartesian product)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+<pre><code class="language-python"># LEFT JOIN — show ALL students, even those not enrolled in anything
+cursor.execute("""
+    SELECT s.name, c.name AS course
+    FROM students s
+    LEFT JOIN enrollments e ON s.id = e.student_id
+    LEFT JOIN courses c ON e.course_id = c.id
+""")
+for student, course in cursor:
+    print(f"  {student} — {course or '(no courses)'}")</code></pre>
+
+                <div class="card card-accent">
+                    <h3>💡 <code>PRAGMA foreign_keys = ON</code></h3>
+                    <p>SQLite disables foreign key enforcement by default for backward compatibility. Always run <code>PRAGMA foreign_keys = ON</code> after connecting if you want the database to actually enforce your <code>FOREIGN KEY</code> constraints. Without it, you can insert invalid references without error.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 11: Mini-Project: Contact Book -->
+            <!-- ============================================================ -->
+            <section id="section11" class="lesson-section">
+                <h2>🏗️ Mini-Project: Contact Book</h2>
+
+                <p>Let's build a complete CLI contact book that stores data in SQLite. This brings together everything from this lesson: table creation, CRUD, parameterized queries, and error handling.</p>
+
+<pre><code class="language-python">"""
+contact_book.py — A CLI contact book backed by SQLite.
+"""
+import sqlite3
+
+
+DB_FILE = "contacts.db"
+
+
+def get_connection():
+    """Create and return a database connection with row_factory."""
+    conn = sqlite3.connect(DB_FILE)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def init_db():
+    """Create the contacts table if it doesn't exist."""
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS contacts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                phone TEXT,
+                email TEXT UNIQUE,
+                category TEXT DEFAULT 'general',
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+
+def add_contact(name, phone=None, email=None, category="general"):
+    """Add a new contact. Returns the new contact's id."""
+    with get_connection() as conn:
+        try:
+            cursor = conn.execute("""
+                INSERT INTO contacts (name, phone, email, category)
+                VALUES (?, ?, ?, ?)
+            """, (name, phone, email, category))
+            print(f"✅ Added: {name} (id={cursor.lastrowid})")
+            return cursor.lastrowid
+        except sqlite3.IntegrityError as e:
+            print(f"❌ Could not add contact: {e}")
+            return None
+
+
+def list_contacts(category=None):
+    """List all contacts, optionally filtered by category."""
+    with get_connection() as conn:
+        if category:
+            cursor = conn.execute(
+                "SELECT * FROM contacts WHERE category = ? ORDER BY name",
+                (category,)
+            )
+        else:
+            cursor = conn.execute("SELECT * FROM contacts ORDER BY name")
+
+        contacts = cursor.fetchall()
+        if not contacts:
+            print("📭 No contacts found.")
+            return
+
+        print(f"\n{'ID':<5} {'Name':<25} {'Phone':<15} {'Email':<30} {'Category':<10}")
+        print("-" * 85)
+        for c in contacts:
+            print(f"{c['id']:<5} {c['name']:<25} {c['phone'] or '—':<15} "
+                  f"{c['email'] or '—':<30} {c['category']:<10}")
+        print(f"\n  Total: {len(contacts)} contact(s)")
+
+
+def search_contacts(query):
+    """Search contacts by name, phone, or email."""
+    with get_connection() as conn:
+        cursor = conn.execute("""
+            SELECT * FROM contacts
+            WHERE name LIKE ? OR phone LIKE ? OR email LIKE ?
+            ORDER BY name
+        """, (f"%{query}%", f"%{query}%", f"%{query}%"))
+
+        results = cursor.fetchall()
+        if not results:
+            print(f"🔍 No contacts matching '{query}'.")
+            return
+
+        print(f"\n🔍 Found {len(results)} result(s) for '{query}':")
+        for c in results:
+            print(f"  [{c['id']}] {c['name']} — {c['phone'] or 'no phone'} — {c['email'] or 'no email'}")
+
+
+def update_contact(contact_id, **fields):
+    """Update a contact's fields by id."""
+    if not fields:
+        print("Nothing to update.")
+        return
+
+    set_clause = ", ".join(f"{key} = ?" for key in fields)
+    values = list(fields.values()) + [contact_id]
+
+    with get_connection() as conn:
+        cursor = conn.execute(
+            f"UPDATE contacts SET {set_clause} WHERE id = ?", values
+        )
+        if cursor.rowcount:
+            print(f"✅ Updated contact {contact_id}.")
+        else:
+            print(f"❌ No contact with id {contact_id}.")
+
+
+def delete_contact(contact_id):
+    """Delete a contact by id."""
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "DELETE FROM contacts WHERE id = ?", (contact_id,)
+        )
+        if cursor.rowcount:
+            print(f"🗑️ Deleted contact {contact_id}.")
+        else:
+            print(f"❌ No contact with id {contact_id}.")
+
+
+def show_stats():
+    """Show database statistics."""
+    with get_connection() as conn:
+        total = conn.execute("SELECT COUNT(*) FROM contacts").fetchone()[0]
+        categories = conn.execute("""
+            SELECT category, COUNT(*) as cnt
+            FROM contacts GROUP BY category ORDER BY cnt DESC
+        """).fetchall()
+
+    print(f"\n📊 Contact Book Stats")
+    print(f"  Total contacts: {total}")
+    if categories:
+        print(f"  By category:")
+        for row in categories:
+            print(f"    {row['category']}: {row['cnt']}")
+
+
+def main():
+    """Interactive contact book CLI."""
+    init_db()
+    print("📒 Contact Book")
+    print("Commands: add, list, search, update, delete, stats, quit\n")
+
+    while True:
+        command = input(">>> ").strip().lower()
+
+        if command == "quit":
+            print("Goodbye! 👋")
+            break
+
+        elif command == "add":
+            name = input("  Name: ").strip()
+            if not name:
+                print("  Name is required.")
+                continue
+            phone = input("  Phone (optional): ").strip() or None
+            email = input("  Email (optional): ").strip() or None
+            category = input("  Category [general]: ").strip() or "general"
+            add_contact(name, phone, email, category)
+
+        elif command == "list":
+            cat = input("  Category filter (or Enter for all): ").strip() or None
+            list_contacts(cat)
+
+        elif command == "search":
+            query = input("  Search: ").strip()
+            if query:
+                search_contacts(query)
+
+        elif command == "update":
+            try:
+                cid = int(input("  Contact ID: "))
+            except ValueError:
+                print("  Invalid ID.")
+                continue
+            print("  Enter new values (or Enter to skip):")
+            fields = {}
+            for field in ("name", "phone", "email", "category"):
+                val = input(f"    {field}: ").strip()
+                if val:
+                    fields[field] = val
+            update_contact(cid, **fields)
+
+        elif command == "delete":
+            try:
+                cid = int(input("  Contact ID: "))
+            except ValueError:
+                print("  Invalid ID.")
+                continue
+            confirm = input(f"  Delete contact {cid}? (y/n): ").strip().lower()
+            if confirm == "y":
+                delete_contact(cid)
+
+        elif command == "stats":
+            show_stats()
+
+        else:
+            print("Unknown command. Try: add, list, search, update, delete, stats, quit")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+                <div class="card card-output">
+                    <h3>Sample Session:</h3>
+<pre><code>📒 Contact Book
+Commands: add, list, search, update, delete, stats, quit
+
+>>> add
+  Name: Maria Santos
+  Phone (optional): 555-0101
+  Email (optional): maria@example.com
+  Category [general]: friend
+✅ Added: Maria Santos (id=1)
+
+>>> add
+  Name: Dr. Rivera
+  Phone (optional): 555-0202
+  Email (optional): rivera@clinic.com
+  Category [general]: medical
+✅ Added: Dr. Rivera (id=2)
+
+>>> list
+
+ID    Name                      Phone           Email                          Category
+-------------------------------------------------------------------------------------
+2     Dr. Rivera                555-0202        rivera@clinic.com              medical
+1     Maria Santos              555-0101        maria@example.com              friend
+
+  Total: 2 contact(s)
+
+>>> search
+  Search: maria
+🔍 Found 1 result(s) for 'maria':
+  [1] Maria Santos — 555-0101 — maria@example.com
+
+>>> stats
+📊 Contact Book Stats
+  Total contacts: 2
+  By category:
+    friend: 1
+    medical: 1
+
+>>> quit
+Goodbye! 👋</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 12: Hands-on Exercises -->
+            <!-- ============================================================ -->
+            <section id="section12" class="lesson-section">
+                <h2>💪 Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-accent">
+                    <h3>Exercise 1: Inventory Tracker</h3>
+                    <p>Create a simple inventory management system. Write functions to:</p>
+                    <ol>
+                        <li>Create a <code>products</code> table with: <code>id</code> (auto PK), <code>name</code> (text, not null, unique), <code>price</code> (real, ≥ 0), <code>quantity</code> (integer, ≥ 0)</li>
+                        <li><code>add_product(name, price, quantity)</code> — inserts a product</li>
+                        <li><code>restock(product_id, amount)</code> — increases quantity by amount</li>
+                        <li><code>sell(product_id, amount)</code> — decreases quantity by amount (but not below 0)</li>
+                        <li><code>low_stock_report(threshold=5)</code> — prints products with quantity ≤ threshold</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>For <code>sell()</code>, first check the current quantity with a <code>SELECT</code>, then only <code>UPDATE</code> if there's enough stock. Use <code>CHECK(quantity >= 0)</code> on the table as a safety net. For <code>restock()</code>, use <code>UPDATE products SET quantity = quantity + ? WHERE id = ?</code> — you can do arithmetic directly in SQL!</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+<pre><code class="language-python">import sqlite3
+
+DB = "inventory.db"
+
+
+def get_conn():
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    with get_conn() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS products (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE,
+                price REAL NOT NULL CHECK(price >= 0),
+                quantity INTEGER NOT NULL DEFAULT 0 CHECK(quantity >= 0)
+            )
+        """)
+
+
+def add_product(name, price, quantity=0):
+    with get_conn() as conn:
+        try:
+            cursor = conn.execute(
+                "INSERT INTO products (name, price, quantity) VALUES (?, ?, ?)",
+                (name, price, quantity)
+            )
+            print(f"Added '{name}' (id={cursor.lastrowid})")
+        except sqlite3.IntegrityError as e:
+            print(f"Error: {e}")
+
+
+def restock(product_id, amount):
+    if amount <= 0:
+        print("Amount must be positive.")
+        return
+    with get_conn() as conn:
+        cursor = conn.execute(
+            "UPDATE products SET quantity = quantity + ? WHERE id = ?",
+            (amount, product_id)
+        )
+        if cursor.rowcount:
+            print(f"Restocked product {product_id} by {amount}.")
+        else:
+            print(f"Product {product_id} not found.")
+
+
+def sell(product_id, amount):
+    if amount <= 0:
+        print("Amount must be positive.")
+        return
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT name, quantity FROM products WHERE id = ?",
+            (product_id,)
+        ).fetchone()
+        if not row:
+            print(f"Product {product_id} not found.")
+            return
+        if row["quantity"] < amount:
+            print(f"Not enough stock for '{row['name']}' "
+                  f"(have {row['quantity']}, need {amount}).")
+            return
+        conn.execute(
+            "UPDATE products SET quantity = quantity - ? WHERE id = ?",
+            (amount, product_id)
+        )
+        print(f"Sold {amount}x '{row['name']}'. "
+              f"Remaining: {row['quantity'] - amount}")
+
+
+def low_stock_report(threshold=5):
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM products WHERE quantity <= ? ORDER BY quantity",
+            (threshold,)
+        ).fetchall()
+    if not rows:
+        print("All products are well-stocked!")
+        return
+    print(f"\n⚠️ Low Stock (≤ {threshold}):")
+    for r in rows:
+        print(f"  [{r['id']}] {r['name']}: {r['quantity']} left (${r['price']:.2f})")
+
+
+if __name__ == "__main__":
+    init_db()
+    add_product("Widget", 9.99, 10)
+    add_product("Gadget", 24.95, 3)
+    add_product("Doohickey", 4.50, 1)
+    sell(1, 7)
+    restock(3, 20)
+    low_stock_report()</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-accent">
+                    <h3>Exercise 2: Reading Log with JOIN</h3>
+                    <p>Create a reading log database with two tables:</p>
+                    <ol>
+                        <li><code>books</code> — <code>id</code> (auto PK), <code>title</code> (not null), <code>author</code> (not null), <code>pages</code> (integer)</li>
+                        <li><code>reading_log</code> — <code>id</code> (auto PK), <code>book_id</code> (foreign key → books.id), <code>date_read</code> (text, default CURRENT_DATE), <code>pages_read</code> (integer), <code>notes</code> (text)</li>
+                    </ol>
+                    <p>Write functions to:</p>
+                    <ul>
+                        <li><code>add_book(title, author, pages)</code></li>
+                        <li><code>log_reading(book_id, pages_read, notes="")</code></li>
+                        <li><code>reading_summary()</code> — use a JOIN to show each book's title, total pages read, and number of reading sessions</li>
+                    </ul>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>For <code>reading_summary()</code>, use a <code>LEFT JOIN</code> from <code>books</code> to <code>reading_log</code> with <code>GROUP BY</code>, <code>SUM(pages_read)</code>, and <code>COUNT(reading_log.id)</code>. The <code>LEFT JOIN</code> ensures books with no reading entries still show up.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+<pre><code class="language-python">import sqlite3
+
+DB = "reading_log.db"
+
+
+def get_conn():
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def init_db():
+    with get_conn() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS books (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                author TEXT NOT NULL,
+                pages INTEGER
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS reading_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                book_id INTEGER NOT NULL,
+                date_read TEXT DEFAULT CURRENT_DATE,
+                pages_read INTEGER NOT NULL,
+                notes TEXT,
+                FOREIGN KEY (book_id) REFERENCES books(id)
+            )
+        """)
+
+
+def add_book(title, author, pages=None):
+    with get_conn() as conn:
+        cursor = conn.execute(
+            "INSERT INTO books (title, author, pages) VALUES (?, ?, ?)",
+            (title, author, pages)
+        )
+        print(f"Added book: '{title}' by {author} (id={cursor.lastrowid})")
+        return cursor.lastrowid
+
+
+def log_reading(book_id, pages_read, notes=""):
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT INTO reading_log (book_id, pages_read, notes) VALUES (?, ?, ?)",
+            (book_id, pages_read, notes)
+        )
+        print(f"Logged {pages_read} pages for book {book_id}.")
+
+
+def reading_summary():
+    with get_conn() as conn:
+        rows = conn.execute("""
+            SELECT
+                b.title,
+                b.author,
+                b.pages AS total_pages,
+                COUNT(rl.id) AS sessions,
+                COALESCE(SUM(rl.pages_read), 0) AS pages_read
+            FROM books b
+            LEFT JOIN reading_log rl ON b.id = rl.book_id
+            GROUP BY b.id
+            ORDER BY pages_read DESC
+        """).fetchall()
+
+    print(f"\n📚 Reading Summary")
+    print(f"{'Title':<30} {'Author':<20} {'Read':<12} {'Sessions':<10}")
+    print("-" * 72)
+    for r in rows:
+        total = f"{r['pages_read']}/{r['total_pages']}p" if r['total_pages'] else f"{r['pages_read']}p"
+        print(f"{r['title']:<30} {r['author']:<20} {total:<12} {r['sessions']:<10}")
+
+
+if __name__ == "__main__":
+    init_db()
+    b1 = add_book("Dune", "Frank Herbert", 412)
+    b2 = add_book("Neuromancer", "William Gibson", 271)
+    log_reading(b1, 50, "Just started — worldbuilding is incredible")
+    log_reading(b1, 80, "The spice must flow")
+    log_reading(b2, 30, "Cyberpunk classic")
+    reading_summary()</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 13: Summary -->
+            <!-- ============================================================ -->
+            <section id="section13" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <p>You now know how to store and manage persistent, structured data with SQLite — a skill that powers everything from mobile apps to data science pipelines. Here's what we covered:</p>
+
+                <ul>
+                    <li><strong>Relational databases</strong> organize data into tables with rows and columns, queried with SQL</li>
+                    <li><strong>SQLite</strong> is file-based, built into Python, and requires zero setup</li>
+                    <li><strong><code>CREATE TABLE</code></strong> defines your schema — columns, types (<code>INTEGER</code>, <code>TEXT</code>, <code>REAL</code>), and constraints (<code>PRIMARY KEY</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>)</li>
+                    <li><strong><code>INSERT</code></strong> adds data; use <code>executemany()</code> for batches</li>
+                    <li><strong><code>SELECT</code></strong> queries data with <code>fetchone()</code>, <code>fetchall()</code>, or cursor iteration</li>
+                    <li><strong><code>WHERE</code></strong> filters, <strong><code>ORDER BY</code></strong> sorts, <strong><code>LIMIT</code></strong> paginates</li>
+                    <li><strong><code>UPDATE</code></strong> and <strong><code>DELETE</code></strong> modify data — always include a <code>WHERE</code> clause!</li>
+                    <li><strong>Parameterized queries</strong> (<code>?</code> placeholders) prevent SQL injection — never use f-strings with SQL</li>
+                    <li><strong>Aggregate functions</strong> (<code>COUNT</code>, <code>AVG</code>, <code>SUM</code>, <code>MAX</code>, <code>MIN</code>) summarize data; <code>GROUP BY</code> groups them</li>
+                    <li><strong>Foreign keys</strong> create relationships; <code>JOIN</code> combines related tables</li>
+                    <li><strong><code>sqlite3.Row</code></strong> gives dict-like access to columns by name</li>
+                </ul>
+
+                <!-- Quick Reference Table -->
+                <h3>🔑 Quick Reference</h3>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>SQL / Python</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Connect</td>
+                                <td><code>sqlite3.connect("file.db")</code></td>
+                            </tr>
+                            <tr>
+                                <td>Create table</td>
+                                <td><code>CREATE TABLE IF NOT EXISTS t (...)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Insert</td>
+                                <td><code>INSERT INTO t (col) VALUES (?)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Query</td>
+                                <td><code>SELECT col FROM t WHERE ...</code></td>
+                            </tr>
+                            <tr>
+                                <td>Update</td>
+                                <td><code>UPDATE t SET col = ? WHERE id = ?</code></td>
+                            </tr>
+                            <tr>
+                                <td>Delete</td>
+                                <td><code>DELETE FROM t WHERE id = ?</code></td>
+                            </tr>
+                            <tr>
+                                <td>Join</td>
+                                <td><code>SELECT ... FROM a JOIN b ON a.id = b.a_id</code></td>
+                            </tr>
+                            <tr>
+                                <td>Aggregate</td>
+                                <td><code>SELECT COUNT(*), AVG(col) FROM t GROUP BY ...</code></td>
+                            </tr>
+                            <tr>
+                                <td>Dict-like rows</td>
+                                <td><code>conn.row_factory = sqlite3.Row</code></td>
+                            </tr>
+                            <tr>
+                                <td>Foreign keys</td>
+                                <td><code>PRAGMA foreign_keys = ON</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python Docs — sqlite3 Module</a></li>
+                    <li><a href="https://www.sqlite.org/lang.html" target="_blank" rel="noopener">SQLite SQL Language Reference</a></li>
+                    <li><a href="https://www.sqlitetutorial.net/" target="_blank" rel="noopener">SQLite Tutorial — Comprehensive SQL Guide</a></li>
+                    <li><a href="https://sqlzoo.net/" target="_blank" rel="noopener">SQLZOO — Interactive SQL Practice</a></li>
+                    <li><a href="https://bobby-tables.com/" target="_blank" rel="noopener">Bobby Tables — SQL Injection Guide</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the final lesson, you'll combine <strong>everything</strong> from this course into a <strong>Capstone Project</strong> — a CLI Task Manager with OOP, SQLite, API integration, proper project structure, and a test suite. It's your chance to prove you've leveled up.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎯 Almost There!</h3>
+                    <p>You've now mastered both <strong>APIs</strong> and <strong>databases</strong> — the two pillars of real-world data handling. One more lesson and you'll have completed the entire Intermediate Python course!</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Quiz Section -->
+            <!-- ============================================================ -->
+            <section class="quiz-section">
+                <h2>🧪 Knowledge Check</h2>
+                <p>Test your understanding with these quick questions:</p>
+
+                <div class="quiz-container">
+                    <!-- Question 1 -->
+                    <div class="quiz-question" data-correct="2">
+                        <h3>Question 1</h3>
+                        <p>Why is this code dangerous?<br>
+                        <code>cursor.execute(f"DELETE FROM users WHERE id = {user_input}")</code></p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="0">
+                                It's slow because f-strings are slower than concatenation
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="1">
+                                SQLite doesn't support the DELETE command
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="2">
+                                It's vulnerable to SQL injection — user input is treated as SQL code
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="3">
+                                The <code>f</code> prefix is invalid syntax in SQL
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="quiz-question" data-correct="1">
+                        <h3>Question 2</h3>
+                        <p>What does <code>cursor.fetchone()</code> return when there are no matching rows?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="0">
+                                An empty tuple <code>()</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="1">
+                                <code>None</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="2">
+                                An empty list <code>[]</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2" value="3">
+                                It raises a <code>StopIteration</code> exception
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="quiz-question" data-correct="0">
+                        <h3>Question 3</h3>
+                        <p>Which SQL clause would you use to get the average grade for each course?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="0">
+                                <code>SELECT course, AVG(grade) FROM enrollments GROUP BY course</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="1">
+                                <code>SELECT course, AVG(grade) FROM enrollments ORDER BY course</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="2">
+                                <code>SELECT course, AVG(grade) FROM enrollments WHERE course</code>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q3" value="3">
+                                <code>SELECT course, AVG(grade) FROM enrollments HAVING course</code>
+                            </label>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_10.html" class="prev-lesson">← Previous: Working with APIs</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_12.html" class="next-lesson">Next: Capstone — CLI Task Manager →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

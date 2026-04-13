@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Master Python comprehensions and generators — list/dict/set comprehensions, generator expressions, yield, lazy evaluation, and memory-efficient data processing — Intermediate Python Lesson 7.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Comprehensions &amp; Generators - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 3</a></li>
+            <li aria-current="page">Lesson 7: Comprehensions &amp; Generators</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>⚡ Lesson 7: Comprehensions &amp; Generators</h1>
+                <p class="lead">Write elegant, Pythonic one-liners with comprehensions and process massive datasets without running out of memory using generators and <code>yield</code>.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Transform data concisely with list, dict, and set comprehensions</li>
+                        <li>Apply filters and nested loops inside comprehensions</li>
+                        <li>Build generator functions with <code>yield</code> for lazy evaluation</li>
+                        <li>Use generator expressions for memory-efficient pipelines</li>
+                        <li>Choose between comprehensions, generators, and loops for a given task</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Project:</strong> Build a data pipeline that processes a large CSV lazily, filtering and transforming rows without loading the entire file</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">Why Comprehensions?</a></li>
+                        <li><a href="#section2" class="toc-link">List Comprehensions</a></li>
+                        <li><a href="#section3" class="toc-link">Dictionary Comprehensions</a></li>
+                        <li><a href="#section4" class="toc-link">Set Comprehensions</a></li>
+                        <li><a href="#section5" class="toc-link">Nested Comprehensions</a></li>
+                        <li><a href="#section6" class="toc-link">Generator Functions &amp; <code>yield</code></a></li>
+                        <li><a href="#section7" class="toc-link">Generator Expressions</a></li>
+                        <li><a href="#section8" class="toc-link">Chaining Generators into Pipelines</a></li>
+                        <li><a href="#section9" class="toc-link">When to Use What</a></li>
+                        <li><a href="#section10" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section11" class="toc-link">Best Practices</a></li>
+                        <li><a href="#section12" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: Why Comprehensions? -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🤔 Why Comprehensions?</h2>
+
+                <p>One of the most common patterns in programming is: take a collection, transform each element, and collect the results. In many languages, this requires a multi-line loop. In Python, you can express it in a single, readable line.</p>
+
+                <pre><code class="language-python"># The loop way — 4 lines
+squares = []
+for x in range(10):
+    squares.append(x ** 2)
+
+# The comprehension way — 1 line, same result
+squares = [x ** 2 for x in range(10)]
+
+print(squares)
+# [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</code></pre>
+
+                <p>Comprehensions aren't just shorter — they're a <strong>declarative</strong> way to express data transformations. Instead of describing <em>how</em> to build the list step by step, you describe <em>what</em> the result looks like. This makes code easier to read once you're familiar with the syntax.</p>
+
+                <div class="card card-accent">
+                    <h4>📖 Key Terms</h4>
+                    <p><strong>Comprehension:</strong> A concise syntax for building a list, dict, or set from an iterable with optional transformation and filtering.</p>
+                    <p><strong>Generator:</strong> A function that produces values one at a time using <code>yield</code>, pausing between each value — lazy evaluation.</p>
+                    <p><strong>Lazy evaluation:</strong> Computing values only when they're needed, rather than all at once. Saves memory for large datasets.</p>
+                    <p><strong>Iterable:</strong> Any object you can loop over — lists, strings, files, ranges, generators, and more.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: List Comprehensions -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>📋 List Comprehensions</h2>
+
+                <p>The basic syntax is: <code>[expression for item in iterable]</code></p>
+
+                <!-- SVG: Comprehension anatomy -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 640 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anatomy of a list comprehension: [expression for item in iterable if condition]" style="max-width: 100%; height: auto;">
+                        <!-- Full expression -->
+                        <rect x="20" y="10" width="600" height="38" rx="6" fill="var(--card-bg, #ffffff)" stroke="var(--border-color, #e2e8f0)" stroke-width="1.5"/>
+                        <text x="320" y="36" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="16" font-family="monospace" font-weight="bold">[x ** 2  for x in range(10)  if x % 2 == 0]</text>
+
+                        <!-- Bracket: expression -->
+                        <line x1="40" y1="56" x2="40" y2="72" stroke="#6366f1" stroke-width="2"/>
+                        <line x1="40" y1="72" x2="150" y2="72" stroke="#6366f1" stroke-width="2"/>
+                        <line x1="150" y1="56" x2="150" y2="72" stroke="#6366f1" stroke-width="2"/>
+                        <text x="95" y="92" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="bold">Expression</text>
+                        <text x="95" y="108" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">What to produce</text>
+
+                        <!-- Bracket: for clause -->
+                        <line x1="175" y1="56" x2="175" y2="72" stroke="#3b82f6" stroke-width="2"/>
+                        <line x1="175" y1="72" x2="390" y2="72" stroke="#3b82f6" stroke-width="2"/>
+                        <line x1="390" y1="56" x2="390" y2="72" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="282" y="92" text-anchor="middle" fill="#3b82f6" font-size="12" font-weight="bold">Iteration</text>
+                        <text x="282" y="108" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Where to get data</text>
+
+                        <!-- Bracket: if clause -->
+                        <line x1="415" y1="56" x2="415" y2="72" stroke="#10b981" stroke-width="2"/>
+                        <line x1="415" y1="72" x2="595" y2="72" stroke="#10b981" stroke-width="2"/>
+                        <line x1="595" y1="56" x2="595" y2="72" stroke="#10b981" stroke-width="2"/>
+                        <text x="505" y="92" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">Filter (optional)</text>
+                        <text x="505" y="108" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Which to keep</text>
+
+                        <!-- Result -->
+                        <text x="320" y="135" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12">Result: <tspan font-family="monospace" font-weight="bold">[0, 4, 16, 36, 64]</tspan></text>
+                    </svg>
+                </div>
+
+                <h3>Transform Every Element</h3>
+
+                <pre><code class="language-python"># Uppercase every name
+names = ["alice", "bob", "carlos"]
+upper_names = [name.upper() for name in names]
+print(upper_names)  # ['ALICE', 'BOB', 'CARLOS']
+
+# Convert temperatures from Celsius to Fahrenheit
+celsius = [0, 20, 37, 100]
+fahrenheit = [(c * 9/5) + 32 for c in celsius]
+print(fahrenheit)  # [32.0, 68.0, 98.6, 212.0]
+
+# Get lengths of words
+words = ["Python", "is", "awesome"]
+lengths = [len(w) for w in words]
+print(lengths)  # [6, 2, 7]</code></pre>
+
+                <h3>Filter with <code>if</code></h3>
+
+                <p>Add an <code>if</code> clause to keep only elements that satisfy a condition:</p>
+
+                <pre><code class="language-python"># Even numbers only
+evens = [x for x in range(20) if x % 2 == 0]
+print(evens)  # [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+
+# Words longer than 3 characters
+words = ["the", "quick", "brown", "fox", "jumps", "over", "a", "lazy", "dog"]
+long_words = [w for w in words if len(w) > 3]
+print(long_words)  # ['quick', 'brown', 'jumps', 'over', 'lazy']
+
+# Filter and transform in one step
+scores = [45, 92, 78, 55, 88, 31, 95, 67]
+passing_grades = [f"{s} ✅" for s in scores if s >= 60]
+print(passing_grades)
+# ['92 ✅', '78 ✅', '88 ✅', '95 ✅', '67 ✅']</code></pre>
+
+                <h3>Conditional Expression (if/else)</h3>
+
+                <p>To transform differently based on a condition, put the <code>if</code>/<code>else</code> in the <strong>expression</strong> part (before <code>for</code>):</p>
+
+                <pre><code class="language-python"># Label each score as pass or fail
+scores = [45, 92, 78, 55, 88, 31]
+
+labels = ["pass" if s >= 60 else "fail" for s in scores]
+print(labels)
+# ['fail', 'pass', 'pass', 'fail', 'pass', 'fail']
+
+# Clamp values to a range
+values = [-5, 3, 12, 8, -1, 15, 7]
+clamped = [max(0, min(10, v)) for v in values]
+print(clamped)
+# [0, 3, 10, 8, 0, 10, 7]</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Two Different <code>if</code> Positions</h4>
+                    <p><strong>Filter</strong> (<code>if</code> after <code>for</code>): <code>[x for x in items if condition]</code> — keeps or drops items.</p>
+                    <p><strong>Transform</strong> (<code>if</code>/<code>else</code> before <code>for</code>): <code>[a if condition else b for x in items]</code> — chooses between two expressions for every item.</p>
+                    <p>A filter <code>if</code> cannot have an <code>else</code>. A transform <code>if</code>/<code>else</code> <strong>must</strong> have an <code>else</code>.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: Dictionary Comprehensions -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>📖 Dictionary Comprehensions</h2>
+
+                <p>Same idea as list comprehensions, but produce a dictionary. Use curly braces with a <code>key: value</code> expression:</p>
+
+                <pre><code class="language-python"># Basic: {key_expr: value_expr for item in iterable}
+
+# Square numbers as key-value pairs
+squares = {x: x ** 2 for x in range(6)}
+print(squares)
+# {0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25}
+
+# Word lengths
+words = ["hello", "world", "python", "is", "great"]
+word_lengths = {w: len(w) for w in words}
+print(word_lengths)
+# {'hello': 5, 'world': 5, 'python': 6, 'is': 2, 'great': 5}</code></pre>
+
+                <h3>Transforming Dictionaries</h3>
+
+                <pre><code class="language-python"># Invert a dictionary (swap keys and values)
+original = {"a": 1, "b": 2, "c": 3}
+inverted = {v: k for k, v in original.items()}
+print(inverted)  # {1: 'a', 2: 'b', 3: 'c'}
+
+# Filter a dictionary
+scores = {"Alice": 95, "Bob": 67, "Carlos": 82, "Dana": 58, "Eve": 91}
+honors = {name: score for name, score in scores.items() if score >= 80}
+print(honors)  # {'Alice': 95, 'Carlos': 82, 'Eve': 91}
+
+# Transform values
+prices_usd = {"widget": 9.99, "gadget": 24.99, "doohickey": 4.99}
+prices_eur = {item: round(price * 0.92, 2) for item, price in prices_usd.items()}
+print(prices_eur)
+# {'widget': 9.19, 'gadget': 22.99, 'doohickey': 4.59}</code></pre>
+
+                <h3>Building from Parallel Lists</h3>
+
+                <pre><code class="language-python"># zip() pairs up two lists
+names = ["Alice", "Bob", "Carlos"]
+ages = [30, 25, 35]
+
+people = {name: age for name, age in zip(names, ages)}
+print(people)  # {'Alice': 30, 'Bob': 25, 'Carlos': 35}</code></pre>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: Set Comprehensions -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>🔵 Set Comprehensions</h2>
+
+                <p>Curly braces without a colon produce a set — automatically deduplicating values:</p>
+
+                <pre><code class="language-python"># Basic set comprehension
+squares = {x ** 2 for x in range(-5, 6)}
+print(squares)  # {0, 1, 4, 9, 16, 25} — no duplicates!
+
+# Extract unique first letters
+names = ["Alice", "Anna", "Bob", "Barbara", "Carlos", "Cathy"]
+initials = {name[0] for name in names}
+print(initials)  # {'A', 'B', 'C'}
+
+# Unique word lengths in a sentence
+sentence = "the quick brown fox jumps over the lazy dog"
+unique_lengths = {len(w) for w in sentence.split()}
+print(sorted(unique_lengths))  # [1, 3, 4, 5]</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 Set vs. List Comprehension</h4>
+                    <p>Use a <strong>set comprehension</strong> when you need unique values and don't care about order. Use a <strong>list comprehension</strong> when order matters or duplicates are meaningful. Sets also give you fast <code>in</code> membership testing — O(1) instead of O(n).</p>
+                </div>
+
+                <!-- Mermaid: Comprehension types -->
+                <div class="mermaid">
+                    graph TD
+                        A{"What are you<br/>building?"} --> B["Ordered collection<br/>with possible duplicates"]
+                        A --> C["Key-value mapping"]
+                        A --> D["Unique values only"]
+                        B --> B2["[expr for x in iter]<br/>List comprehension"]
+                        C --> C2["{k: v for x in iter}<br/>Dict comprehension"]
+                        D --> D2["{expr for x in iter}<br/>Set comprehension"]
+                        style B2 fill:#3b82f6,color:#fff
+                        style C2 fill:#6366f1,color:#fff
+                        style D2 fill:#10b981,color:#fff
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: Nested Comprehensions -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>🔄 Nested Comprehensions</h2>
+
+                <p>You can nest <code>for</code> clauses in a comprehension. The order matches the equivalent nested loop — outer loop first, inner loop second:</p>
+
+                <pre><code class="language-python"># Flatten a 2D list
+matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+
+# Nested loop version
+flat = []
+for row in matrix:
+    for val in row:
+        flat.append(val)
+
+# Comprehension version — same order as the loop
+flat = [val for row in matrix for val in row]
+print(flat)  # [1, 2, 3, 4, 5, 6, 7, 8, 9]</code></pre>
+
+                <h3>Cartesian Product</h3>
+
+                <pre><code class="language-python"># All combinations of suit and rank
+suits = ["♠", "♥", "♦", "♣"]
+ranks = ["A", "K", "Q", "J", "10"]
+
+cards = [f"{rank}{suit}" for suit in suits for rank in ranks]
+print(cards[:8])
+# ['A♠', 'K♠', 'Q♠', 'J♠', '10♠', 'A♥', 'K♥', 'Q♥']
+print(f"Total: {len(cards)} cards")
+# Total: 20 cards</code></pre>
+
+                <h3>Nested with Filter</h3>
+
+                <pre><code class="language-python"># Find all pairs where the sum is 10
+pairs = [(a, b) for a in range(1, 10) for b in range(a, 10) if a + b == 10]
+print(pairs)
+# [(1, 9), (2, 8), (3, 7), (4, 6), (5, 5)]</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Readability Limit</h4>
+                    <p>Two levels of nesting is usually the limit for comprehension readability. If you need three or more loops, or complex logic inside, use a regular <code>for</code> loop. Comprehensions are meant to be <em>clearer</em> than loops — if they're harder to read, switch back.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: Generator Functions & yield -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>🔋 Generator Functions &amp; <code>yield</code></h2>
+
+                <p>A list comprehension builds the <em>entire list in memory at once</em>. What if you're processing a million records? You'd need a million items in RAM. <strong>Generators</strong> solve this by producing values <em>one at a time</em>, on demand.</p>
+
+                <h3>Your First Generator</h3>
+
+                <pre><code class="language-python">def count_up_to(n):
+    """Generate numbers from 1 to n."""
+    i = 1
+    while i <= n:
+        yield i  # Pause here, produce i, resume when next() is called
+        i += 1
+
+# Create a generator object (nothing executes yet!)
+gen = count_up_to(5)
+print(type(gen))  # &lt;class 'generator'&gt;
+
+# Pull values one at a time
+print(next(gen))  # 1
+print(next(gen))  # 2
+print(next(gen))  # 3
+
+# Or use in a for loop (most common)
+for num in count_up_to(5):
+    print(num, end=" ")
+# 1 2 3 4 5</code></pre>
+
+                <div class="card card-accent">
+                    <h4>📖 How <code>yield</code> Works</h4>
+                    <p>When Python sees <code>yield</code> in a function, it becomes a <strong>generator function</strong>. Calling it doesn't execute the body — it returns a generator object. Each call to <code>next()</code> runs the function until the next <code>yield</code>, produces that value, and <strong>freezes</strong> the function's state (local variables, position). The next <code>next()</code> call resumes from exactly where it left off.</p>
+                </div>
+
+                <!-- SVG: Generator lifecycle -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generator lifecycle: call function creates generator, next() runs to yield, value produced, repeat until StopIteration" style="max-width: 100%; height: auto;">
+                        <defs>
+                            <marker id="arrowhead07" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="var(--border-color, #e2e8f0)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Step 1: Create -->
+                        <rect x="10" y="30" width="135" height="70" rx="10" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2.5"/>
+                        <text x="77" y="58" text-anchor="middle" fill="#3b82f6" font-size="12" font-weight="bold">① Call function</text>
+                        <text x="77" y="78" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="10">Returns generator</text>
+                        <text x="77" y="92" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10" font-style="italic">No code runs yet</text>
+
+                        <!-- Arrow -->
+                        <line x1="145" y1="65" x2="170" y2="65" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead07)"/>
+
+                        <!-- Step 2: next() -->
+                        <rect x="170" y="30" width="135" height="70" rx="10" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2.5"/>
+                        <text x="237" y="58" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="bold">② next(gen)</text>
+                        <text x="237" y="78" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="10">Runs to next yield</text>
+                        <text x="237" y="92" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10" font-style="italic">Produces value</text>
+
+                        <!-- Arrow -->
+                        <line x1="305" y1="65" x2="330" y2="65" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead07)"/>
+
+                        <!-- Step 3: Frozen -->
+                        <rect x="330" y="30" width="135" height="70" rx="10" fill="var(--card-bg, #ffffff)" stroke="#f59e0b" stroke-width="2.5"/>
+                        <text x="397" y="58" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="bold">③ Frozen</text>
+                        <text x="397" y="78" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="10">State preserved</text>
+                        <text x="397" y="92" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10" font-style="italic">Waits for next()</text>
+
+                        <!-- Arrow -->
+                        <line x1="465" y1="65" x2="490" y2="65" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead07)"/>
+
+                        <!-- Step 4: Done -->
+                        <rect x="490" y="30" width="135" height="70" rx="10" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="557" y="58" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">④ Return</text>
+                        <text x="557" y="78" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="10">Function ends</text>
+                        <text x="557" y="92" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10" font-style="italic">StopIteration</text>
+
+                        <!-- Loop arrow from Frozen back to next() -->
+                        <path d="M 397 100 L 397 135 L 237 135 L 237 100" fill="none" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead07)"/>
+                        <text x="317" y="155" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Repeat until done</text>
+
+                        <!-- Memory note -->
+                        <rect x="140" y="175" width="360" height="30" rx="6" fill="#10b981" opacity="0.15"/>
+                        <text x="320" y="195" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">💡 Only ONE value in memory at a time!</text>
+                    </svg>
+                </div>
+
+                <h3>Practical Generator: Reading Large Files</h3>
+
+                <pre><code class="language-python">def read_large_csv(filepath):
+    """Yield one parsed row at a time — never loads entire file."""
+    with open(filepath, "r", encoding="utf-8") as f:
+        header = f.readline().strip().split(",")
+        for line in f:
+            values = line.strip().split(",")
+            yield dict(zip(header, values))
+
+# Process a million-row file with constant memory usage
+for row in read_large_csv("huge_data.csv"):
+    if float(row["amount"]) > 1000:
+        print(f"Large transaction: {row['id']} — ${row['amount']}")</code></pre>
+
+                <h3>Generator vs. List: Memory Comparison</h3>
+
+                <pre><code class="language-python">import sys
+
+# List: stores ALL 1 million numbers in memory
+numbers_list = [x ** 2 for x in range(1_000_000)]
+print(f"List size: {sys.getsizeof(numbers_list):,} bytes")
+# List size: 8,448,728 bytes (~8 MB)
+
+# Generator: stores only the recipe, not the values
+numbers_gen = (x ** 2 for x in range(1_000_000))
+print(f"Generator size: {sys.getsizeof(numbers_gen):,} bytes")
+# Generator size: 200 bytes (!!)</code></pre>
+
+                <div class="card card-success">
+                    <h4>✅ Key Insight</h4>
+                    <p>A list of 1 million items uses ~8 MB. The equivalent generator uses ~200 bytes. The generator computes each value on-the-fly and discards it after use. This is <strong>lazy evaluation</strong> — values are computed only when needed.</p>
+                </div>
+
+                <h3>Generators Are Single-Use</h3>
+
+                <pre><code class="language-python">gen = (x ** 2 for x in range(5))
+
+# First pass: works fine
+print(list(gen))  # [0, 1, 4, 9, 16]
+
+# Second pass: empty! Generator is exhausted
+print(list(gen))  # []
+
+# If you need multiple passes, use a list or re-create the generator</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Single-Use Pitfall</h4>
+                    <p>Generators can only be iterated <strong>once</strong>. After exhaustion, they produce no more values. If you need to iterate multiple times, either convert to a list first (<code>list(gen)</code>) or create a new generator each time.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: Generator Expressions -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🌀 Generator Expressions</h2>
+
+                <p>A <strong>generator expression</strong> looks like a list comprehension but with parentheses instead of brackets. It creates a generator, not a list:</p>
+
+                <pre><code class="language-python"># List comprehension — builds the entire list
+squares_list = [x ** 2 for x in range(10)]
+
+# Generator expression — produces values lazily
+squares_gen = (x ** 2 for x in range(10))
+
+# Both work with for loops
+for s in squares_gen:
+    print(s, end=" ")
+# 0 1 4 9 16 25 36 49 64 81</code></pre>
+
+                <h3>Passing Directly to Functions</h3>
+
+                <p>Generator expressions are perfect for passing directly to functions that consume iterables. You can drop the extra parentheses when the generator is the <em>only</em> argument:</p>
+
+                <pre><code class="language-python"># Sum of squares — no intermediate list needed
+total = sum(x ** 2 for x in range(1000))
+print(total)  # 332833500
+
+# Largest word length
+words = ["Python", "is", "remarkably", "elegant"]
+longest = max(len(w) for w in words)
+print(longest)  # 10
+
+# Check if any value passes a test
+scores = [45, 67, 82, 55, 91]
+has_honor = any(s >= 90 for s in scores)
+print(has_honor)  # True (stops at first True — efficient!)
+
+# Check if ALL pass
+all_passing = all(s >= 60 for s in scores)
+print(all_passing)  # False (stops at first False)</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 Short-Circuit Evaluation</h4>
+                    <p><code>any()</code> and <code>all()</code> with generators are especially efficient because they <strong>short-circuit</strong>. <code>any()</code> stops as soon as it finds a <code>True</code> value, and <code>all()</code> stops as soon as it finds a <code>False</code>. With a generator, items after the short-circuit point are never computed at all.</p>
+                </div>
+
+                <h3>Joining Strings Efficiently</h3>
+
+                <pre><code class="language-python"># Generate formatted lines and join them
+names = ["Alice", "Bob", "Carlos"]
+scores = [95, 87, 92]
+
+report = "\n".join(
+    f"  {name}: {score}/100"
+    for name, score in zip(names, scores)
+)
+print(report)
+#   Alice: 95/100
+#   Bob: 87/100
+#   Carlos: 92/100</code></pre>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Chaining Generators into Pipelines -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🔗 Chaining Generators into Pipelines</h2>
+
+                <p>The real power of generators shows when you chain them together. Each stage processes one item at a time and passes it to the next — like an assembly line. The entire pipeline runs with <strong>constant memory</strong> regardless of input size.</p>
+
+                <pre><code class="language-python">def read_lines(filepath):
+    """Stage 1: Yield lines from a file."""
+    with open(filepath, "r", encoding="utf-8") as f:
+        for line in f:
+            yield line.strip()
+
+def filter_nonempty(lines):
+    """Stage 2: Skip blank lines."""
+    for line in lines:
+        if line:
+            yield line
+
+def parse_csv_row(lines):
+    """Stage 3: Split each line into fields."""
+    for line in lines:
+        yield line.split(",")
+
+def filter_high_value(rows, threshold=1000):
+    """Stage 4: Keep rows where amount > threshold."""
+    for row in rows:
+        if len(row) >= 3 and float(row[2]) > threshold:
+            yield row
+
+
+# Chain the pipeline — nothing executes until we iterate!
+lines = read_lines("transactions.csv")
+nonempty = filter_nonempty(lines)
+rows = parse_csv_row(nonempty)
+high_value = filter_high_value(rows, threshold=5000)
+
+# NOW it runs — one item flows through the entire chain at a time
+for row in high_value:
+    print(f"  {row[0]}: ${row[2]}")</code></pre>
+
+                <!-- Mermaid: Pipeline diagram -->
+                <div class="mermaid">
+                    graph LR
+                        A["📄 File"] -->|"line"| B["read_lines()"]
+                        B -->|"line"| C["filter_nonempty()"]
+                        C -->|"line"| D["parse_csv_row()"]
+                        D -->|"row"| E["filter_high_value()"]
+                        E -->|"row"| F["🖥️ Output"]
+                        style A fill:#6366f1,color:#fff
+                        style F fill:#10b981,color:#fff
+                </div>
+
+                <h3>Pipeline with Generator Expressions</h3>
+
+                <p>For simpler transformations, you can chain generator expressions:</p>
+
+                <pre><code class="language-python"># Process log file: find error messages, extract timestamps
+with open("server.log", "r") as f:
+    lines = (line.strip() for line in f)
+    errors = (line for line in lines if "ERROR" in line)
+    timestamps = (line.split()[0] for line in errors)
+
+    for ts in timestamps:
+        print(f"Error at: {ts}")</code></pre>
+
+                <div class="card card-accent">
+                    <h4>📖 Why Pipelines Are Powerful</h4>
+                    <p><strong>Memory:</strong> Only one item exists in memory at any point — process terabytes with megabytes of RAM.</p>
+                    <p><strong>Composability:</strong> Each stage is a simple function that does one thing. Mix, match, and reorder stages easily.</p>
+                    <p><strong>Testability:</strong> Each stage can be tested independently with a small list.</p>
+                    <p><strong>Laziness:</strong> Nothing executes until you consume the final generator — setup is instant.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: When to Use What -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>🤔 When to Use What</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Situation</th>
+                                <th>Use</th>
+                                <th>Why</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Simple transform/filter, need all results</td>
+                                <td>List comprehension</td>
+                                <td>Concise, readable, and you can iterate multiple times</td>
+                            </tr>
+                            <tr>
+                                <td>Build a lookup table or mapping</td>
+                                <td>Dict comprehension</td>
+                                <td>Creates key-value pairs in one expression</td>
+                            </tr>
+                            <tr>
+                                <td>Need unique values</td>
+                                <td>Set comprehension</td>
+                                <td>Auto-deduplication</td>
+                            </tr>
+                            <tr>
+                                <td>Large dataset / stream processing</td>
+                                <td>Generator (function or expression)</td>
+                                <td>Constant memory, lazy evaluation</td>
+                            </tr>
+                            <tr>
+                                <td>Feeding <code>sum()</code>, <code>max()</code>, <code>any()</code>, <code>all()</code></td>
+                                <td>Generator expression</td>
+                                <td>No need to store the list — feed directly</td>
+                            </tr>
+                            <tr>
+                                <td>Complex logic, side effects, state</td>
+                                <td>Regular <code>for</code> loop</td>
+                                <td>Readability trumps brevity</td>
+                            </tr>
+                            <tr>
+                                <td>Multi-stage data processing</td>
+                                <td>Generator pipeline</td>
+                                <td>Composable, testable, memory-efficient</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <pre><code class="language-python"># ✅ Good: Simple transform → list comprehension
+names = [user.name.upper() for user in users]
+
+# ✅ Good: Feeding a function → generator expression
+total = sum(order.total for order in orders if order.status == "complete")
+
+# ✅ Good: Complex logic → regular loop
+results = []
+for item in inventory:
+    if item.quantity == 0:
+        send_restock_alert(item)
+        continue
+    price = calculate_discount(item)
+    results.append({"item": item.name, "price": price})
+
+# ❌ Bad: Too complex for a comprehension
+# result = [{"item": i.name, "price": calculate_discount(i)}
+#           for i in inventory if i.quantity > 0
+#           if not send_restock_alert(i)]  # Side effects in comprehension!</code></pre>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Exercises -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>🏋️ Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 1: Comprehension Workout</h3>
+                    <p><strong>Objective:</strong> Practice all three types of comprehensions with filters and transforms.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Given a list of dictionaries representing students, use a <strong>list comprehension</strong> to create a list of formatted strings for students with GPA ≥ 3.5</li>
+                        <li>Use a <strong>dict comprehension</strong> to create a grade-to-students mapping (A: 4.0, B: 3.0–3.9, etc.)</li>
+                        <li>Use a <strong>set comprehension</strong> to find all unique majors</li>
+                        <li>Use a <strong>nested comprehension</strong> to flatten the course lists</li>
+                    </ol>
+
+                    <h4>Starter Code:</h4>
+                    <pre><code class="language-python">students = [
+    {"name": "Alice", "gpa": 3.9, "major": "CS", "courses": ["Python", "Algorithms"]},
+    {"name": "Bob", "gpa": 3.2, "major": "Math", "courses": ["Calculus", "Stats"]},
+    {"name": "Carlos", "gpa": 3.7, "major": "CS", "courses": ["Python", "Databases"]},
+    {"name": "Dana", "gpa": 2.8, "major": "Bio", "courses": ["Chemistry", "Genetics"]},
+    {"name": "Eve", "gpa": 4.0, "major": "CS", "courses": ["ML", "Python", "Ethics"]},
+    {"name": "Frank", "gpa": 3.5, "major": "Math", "courses": ["Stats", "Linear Algebra"]},
+]
+
+# 1. Honor roll: list of "Name (GPA)" strings for GPA >= 3.5
+honor_roll = # TODO
+
+# 2. GPA lookup: {name: gpa} dict for all students
+gpa_lookup = # TODO
+
+# 3. Unique majors: set of all majors
+majors = # TODO
+
+# 4. All courses: flat list of every course (with duplicates)
+all_courses = # TODO
+
+# 5. Unique courses: set of all unique courses
+unique_courses = # TODO
+
+print("Honor Roll:", honor_roll)
+print("GPA Lookup:", gpa_lookup)
+print("Majors:", majors)
+print("All Courses:", all_courses)
+print("Unique Courses:", unique_courses)</code></pre>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>For the honor roll, filter with <code>if s["gpa"] >= 3.5</code>. For the flat course list, use a nested comprehension: <code>[course for s in students for course in s["courses"]]</code>. For unique courses, wrap it in a set comprehension instead.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">students = [
+    {"name": "Alice", "gpa": 3.9, "major": "CS", "courses": ["Python", "Algorithms"]},
+    {"name": "Bob", "gpa": 3.2, "major": "Math", "courses": ["Calculus", "Stats"]},
+    {"name": "Carlos", "gpa": 3.7, "major": "CS", "courses": ["Python", "Databases"]},
+    {"name": "Dana", "gpa": 2.8, "major": "Bio", "courses": ["Chemistry", "Genetics"]},
+    {"name": "Eve", "gpa": 4.0, "major": "CS", "courses": ["ML", "Python", "Ethics"]},
+    {"name": "Frank", "gpa": 3.5, "major": "Math", "courses": ["Stats", "Linear Algebra"]},
+]
+
+# 1. Honor roll
+honor_roll = [f"{s['name']} ({s['gpa']})" for s in students if s["gpa"] >= 3.5]
+
+# 2. GPA lookup
+gpa_lookup = {s["name"]: s["gpa"] for s in students}
+
+# 3. Unique majors
+majors = {s["major"] for s in students}
+
+# 4. All courses (flat, with duplicates)
+all_courses = [course for s in students for course in s["courses"]]
+
+# 5. Unique courses
+unique_courses = {course for s in students for course in s["courses"]}
+
+print("Honor Roll:", honor_roll)
+# ['Alice (3.9)', 'Carlos (3.7)', 'Eve (4.0)', 'Frank (3.5)']
+
+print("GPA Lookup:", gpa_lookup)
+# {'Alice': 3.9, 'Bob': 3.2, 'Carlos': 3.7, 'Dana': 2.8, 'Eve': 4.0, 'Frank': 3.5}
+
+print("Majors:", majors)
+# {'CS', 'Math', 'Bio'}
+
+print("All Courses:", all_courses)
+# ['Python', 'Algorithms', 'Calculus', 'Stats', 'Python', 'Databases',
+#  'Chemistry', 'Genetics', 'ML', 'Python', 'Ethics', 'Stats', 'Linear Algebra']
+
+print("Unique Courses:", unique_courses)
+# {'Python', 'Algorithms', 'Calculus', 'Stats', 'Databases',
+#  'Chemistry', 'Genetics', 'ML', 'Ethics', 'Linear Algebra'}</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 2: Lazy Data Pipeline</h3>
+                    <p><strong>Objective:</strong> Build a generator pipeline that processes data stage by stage with constant memory.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Write a generator <code>generate_transactions(n)</code> that yields <code>n</code> random transactions (dicts with <code>id</code>, <code>amount</code>, <code>category</code>)</li>
+                        <li>Write a generator <code>filter_category(transactions, category)</code> that yields only matching transactions</li>
+                        <li>Write a generator <code>apply_tax(transactions, rate)</code> that adds a <code>tax</code> and <code>total</code> field to each transaction</li>
+                        <li>Chain all three into a pipeline and process 1 million transactions without running out of memory</li>
+                        <li>Use <code>sum()</code> with a generator expression to compute the total revenue</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>Use <code>random.choice()</code> for categories and <code>random.uniform()</code> for amounts. Each generator takes the previous generator as its input and yields modified items. The key insight: at any moment, only <em>one transaction</em> exists in memory across the entire pipeline.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">import random
+import sys
+
+def generate_transactions(n):
+    """Stage 1: Generate n random transactions."""
+    categories = ["food", "tech", "clothing", "books", "travel"]
+    for i in range(n):
+        yield {
+            "id": f"TXN-{i:07d}",
+            "amount": round(random.uniform(1, 500), 2),
+            "category": random.choice(categories),
+        }
+
+def filter_category(transactions, category):
+    """Stage 2: Keep only transactions in the given category."""
+    for txn in transactions:
+        if txn["category"] == category:
+            yield txn
+
+def apply_tax(transactions, rate=0.08):
+    """Stage 3: Add tax and total fields."""
+    for txn in transactions:
+        txn["tax"] = round(txn["amount"] * rate, 2)
+        txn["total"] = round(txn["amount"] + txn["tax"], 2)
+        yield txn
+
+
+# Build the pipeline (instant — nothing executes yet)
+NUM_TRANSACTIONS = 1_000_000
+
+all_txns = generate_transactions(NUM_TRANSACTIONS)
+tech_only = filter_category(all_txns, "tech")
+with_tax = apply_tax(tech_only, rate=0.10)
+
+# Process: count and sum totals
+count = 0
+total_revenue = 0.0
+for txn in with_tax:
+    count += 1
+    total_revenue += txn["total"]
+
+print(f"Processed {NUM_TRANSACTIONS:,} transactions")
+print(f"Tech transactions: {count:,}")
+print(f"Total tech revenue: ${total_revenue:,.2f}")
+print(f"Average tech sale: ${total_revenue / count:,.2f}")
+
+# Memory usage is constant regardless of NUM_TRANSACTIONS!</code></pre>
+                    </details>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="card quiz-container">
+                    <h3>🎯 Quick Quiz</h3>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 1:</strong> What's the key difference between <code>[x**2 for x in range(10)]</code> and <code>(x**2 for x in range(10))</code>?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="Both produce the same values in the same order — the difference is about when they're computed.">
+                                A) They produce different values
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! The list comprehension (brackets) builds all 10 values immediately in memory. The generator expression (parentheses) creates a lazy object that computes each value only when requested. For small data it doesn't matter, but for millions of items the generator uses far less memory.">
+                                B) The list version stores all values in memory at once; the generator computes them one at a time on demand
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Both can be iterated with a for loop — the difference is about memory usage.">
+                                C) The generator version is faster but can't be used in a for loop
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 2:</strong> Where does the <code>if</code> go to <em>filter out</em> items in a list comprehension?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="That position is for conditional expressions (if/else transforms), not filtering. It must include an else.">
+                                A) Before the <code>for</code>: <code>[x if condition for x in items]</code>
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! A filter if goes after the for clause: [expression for item in iterable if condition]. Items that fail the condition are excluded from the result. This if cannot have an else — it's purely for filtering.">
+                                B) After the <code>for</code>: <code>[x for x in items if condition]</code>
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="The if clause is part of the comprehension itself, not a wrapper around it.">
+                                C) Outside the brackets: <code>if condition: [x for x in items]</code>
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 3:</strong> What happens when you iterate over a generator a second time?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="Generators don't restart — once a value is yielded and consumed, it's gone.">
+                                A) It produces the same values again from the beginning
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! Generators are single-use. Once exhausted (all values yielded), they produce nothing on subsequent iterations. If you need multiple passes, either convert to a list first or create a new generator.">
+                                B) It produces nothing — generators are exhausted after one pass
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Python doesn't raise an error — it simply yields nothing. A for loop over an exhausted generator just doesn't execute.">
+                                C) It raises a <code>StopIteration</code> error
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 11: Best Practices -->
+            <!-- ============================================================ -->
+            <section id="section11" class="lesson-section">
+                <h2>📏 Best Practices</h2>
+
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li><strong>Use comprehensions for simple transforms</strong> — they're more readable than the equivalent loop for straightforward cases</li>
+                    <li><strong>Use generators for large data</strong> — whenever you're processing files, API responses, or any data that might not fit in memory</li>
+                    <li><strong>Prefer generator expressions with <code>sum()</code>, <code>any()</code>, <code>all()</code>, <code>max()</code>, <code>min()</code></strong> — no reason to build a list just to aggregate it</li>
+                    <li><strong>Name your generators descriptively</strong> — <code>active_users</code> is better than <code>gen</code></li>
+                    <li><strong>Keep comprehensions to one or two lines</strong> — if it wraps past two lines, use a loop</li>
+                </ul>
+
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li><strong>Don't put side effects in comprehensions</strong> — <code>[print(x) for x in items]</code> builds a list of <code>None</code> values. Use a loop for side effects</li>
+                    <li><strong>Don't nest more than two levels</strong> — deeply nested comprehensions are harder to read than loops</li>
+                    <li><strong>Don't use a list comprehension when you only need to iterate once</strong> — use a generator expression to save memory</li>
+                    <li><strong>Don't forget that generators are single-use</strong> — if you <code>list(gen)</code> and then iterate <code>gen</code> again, you'll get nothing</li>
+                    <li><strong>Don't sacrifice readability for cleverness</strong> — a clear 4-line loop beats an obscure 1-line comprehension</li>
+                </ul>
+
+                <h3>💡 Pro Tips</h3>
+                <ul>
+                    <li><code>yield from</code> delegates to another generator: <code>yield from other_gen</code> is cleaner than looping over it</li>
+                    <li>Use <code>itertools.chain()</code> to concatenate multiple generators without nesting</li>
+                    <li>The <code>collections.Counter</code> constructor accepts any iterable, including generators: <code>Counter(word for line in f for word in line.split())</code></li>
+                    <li>In Python 3.12+, comprehensions share the enclosing scope — no more quirky variable leaking issues</li>
+                </ul>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 12: Summary -->
+            <!-- ============================================================ -->
+            <section id="section12" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <div class="card card-success">
+                    <h3>🎉 Key Takeaways</h3>
+                    <ul>
+                        <li><strong>List comprehensions</strong> — <code>[expr for x in iter if cond]</code> — concise, readable data transformation</li>
+                        <li><strong>Dict comprehensions</strong> — <code>{k: v for x in iter}</code> — build mappings in one line</li>
+                        <li><strong>Set comprehensions</strong> — <code>{expr for x in iter}</code> — auto-deduplicate values</li>
+                        <li><strong>Generator functions</strong> — use <code>yield</code> to produce values lazily, one at a time</li>
+                        <li><strong>Generator expressions</strong> — <code>(expr for x in iter)</code> — lazy comprehensions that save memory</li>
+                        <li><strong>Pipelines</strong> — chain generators for composable, memory-efficient data processing</li>
+                        <li><strong>Generators are single-use</strong> — once exhausted, they produce nothing</li>
+                    </ul>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Syntax</th>
+                                <th>Result</th>
+                                <th>Memory</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>[x**2 for x in range(n)]</code></td>
+                                <td>List</td>
+                                <td>O(n) — all values stored</td>
+                            </tr>
+                            <tr>
+                                <td><code>{x: x**2 for x in range(n)}</code></td>
+                                <td>Dict</td>
+                                <td>O(n) — all pairs stored</td>
+                            </tr>
+                            <tr>
+                                <td><code>{x**2 for x in range(n)}</code></td>
+                                <td>Set</td>
+                                <td>O(n) — unique values stored</td>
+                            </tr>
+                            <tr>
+                                <td><code>(x**2 for x in range(n))</code></td>
+                                <td>Generator</td>
+                                <td>O(1) — one value at a time</td>
+                            </tr>
+                            <tr>
+                                <td><code>def f(): yield ...</code></td>
+                                <td>Generator function</td>
+                                <td>O(1) — lazy, stateful</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions" target="_blank" rel="noopener">Python Docs — List Comprehensions</a></li>
+                    <li><a href="https://docs.python.org/3/howto/functional.html#generators" target="_blank" rel="noopener">Python Functional Programming HOWTO — Generators</a></li>
+                    <li><a href="https://docs.python.org/3/reference/expressions.html#generator-expressions" target="_blank" rel="noopener">Python Docs — Generator Expressions</a></li>
+                    <li><a href="https://peps.python.org/pep-0289/" target="_blank" rel="noopener">PEP 289 — Generator Expressions</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll explore <strong>Itertools &amp; Functional Patterns</strong> — Python's powerful <code>itertools</code> module for advanced iteration, plus <code>functools</code> tools like <code>lru_cache</code>, <code>reduce</code>, and <code>partial</code>.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎉 Level Up!</h3>
+                    <p>You can now write concise Pythonic data transformations and build memory-efficient processing pipelines. Combined with file I/O and error handling, you're ready to tackle real-world data at any scale.</p>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_06.html" class="prev-lesson">← Previous: Regular Expressions</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_08.html" class="next-lesson">Next: Itertools &amp; Functional Patterns →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

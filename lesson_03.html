@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn Python magic methods and operator overloading — __str__, __repr__, __len__, __eq__, __lt__, and more — Intermediate Python Lesson 3.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Magic Methods &amp; Operator Overloading - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 1</a></li>
+            <li aria-current="page">Lesson 3: Magic Methods &amp; Operator Overloading</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>✨ Lesson 3: Magic Methods &amp; Operator Overloading</h1>
+                <p class="lead">Teach your classes to work with Python's built-in operations — <code>print()</code>, <code>len()</code>, <code>==</code>, <code>&lt;</code>, <code>+</code>, and more — by implementing special "dunder" methods.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Explain what magic (dunder) methods are and when Python calls them</li>
+                        <li>Implement <code>__str__</code> and <code>__repr__</code> for human-readable and debug-friendly output</li>
+                        <li>Make objects support <code>len()</code> with <code>__len__</code></li>
+                        <li>Overload comparison operators with <code>__eq__</code> and <code>__lt__</code></li>
+                        <li>Overload arithmetic operators like <code>+</code> with <code>__add__</code></li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Project:</strong> Build a <code>Money</code> class that supports printing, comparisons, and arithmetic</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">What Are Magic Methods?</a></li>
+                        <li><a href="#section2" class="toc-link"><code>__str__</code> vs <code>__repr__</code></a></li>
+                        <li><a href="#section3" class="toc-link"><code>__len__</code> — Making Objects Measurable</a></li>
+                        <li><a href="#section4" class="toc-link"><code>__eq__</code> — Equality Comparison</a></li>
+                        <li><a href="#section5" class="toc-link"><code>__lt__</code> and Ordering</a></li>
+                        <li><a href="#section6" class="toc-link">Arithmetic Operators — <code>__add__</code> and Friends</a></li>
+                        <li><a href="#section7" class="toc-link"><code>__bool__</code> — Truthiness</a></li>
+                        <li><a href="#section8" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section9" class="toc-link">Best Practices</a></li>
+                        <li><a href="#section10" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: What Are Magic Methods? -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🪄 What Are Magic Methods?</h2>
+
+                <p>You've already used one magic method — <code>__init__</code>. It's called automatically when you create an object. Python has dozens of these <strong>special methods</strong> (also called <em>dunder methods</em> because of the <strong>d</strong>ouble <strong>under</strong>score) that hook into built-in operations.</p>
+
+                <p>When you write <code>print(obj)</code>, Python actually calls <code>obj.__str__()</code>. When you write <code>len(obj)</code>, Python calls <code>obj.__len__()</code>. When you write <code>a == b</code>, Python calls <code>a.__eq__(b)</code>.</p>
+
+                <p>By implementing these methods in your classes, you make your objects behave like built-in types — clean, intuitive, and Pythonic.</p>
+
+                <div class="card card-accent">
+                    <h4>📖 Key Terms</h4>
+                    <p><strong>Magic method (dunder method):</strong> A method with double underscores on both sides (e.g., <code>__str__</code>) that Python calls automatically in certain situations.</p>
+                    <p><strong>Operator overloading:</strong> Defining what operators like <code>+</code>, <code>==</code>, <code>&lt;</code> do for your custom objects.</p>
+                    <p><strong>Protocol:</strong> An informal interface — if your object implements the right dunder methods, Python treats it as that kind of thing (printable, comparable, iterable, etc.).</p>
+                </div>
+
+                <!-- Mermaid: built-in operations → magic methods -->
+                <div class="mermaid">
+                    flowchart LR
+                        A["print(obj)"] --> B["obj.__str__()"]
+                        C["len(obj)"] --> D["obj.__len__()"]
+                        E["a == b"] --> F["a.__eq__(b)"]
+                        G["a + b"] --> H["a.__add__(b)"]
+                        I["a &lt; b"] --> J["a.__lt__(b)"]
+                        style B fill:#6366f1,color:#fff
+                        style D fill:#6366f1,color:#fff
+                        style F fill:#6366f1,color:#fff
+                        style H fill:#6366f1,color:#fff
+                        style J fill:#6366f1,color:#fff
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 Why "Magic"?</h4>
+                    <p>They're called "magic" because you never call them directly (you wouldn't write <code>obj.__str__()</code> — you write <code>str(obj)</code> or <code>print(obj)</code>). Python calls them behind the scenes, which feels a bit magical. But there's nothing mysterious about them — they're just regular methods with special names.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: __str__ vs __repr__ -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>🖨️ <code>__str__</code> vs <code>__repr__</code></h2>
+
+                <p>These two methods both return strings, but they serve different audiences:</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Called By</th>
+                                <th>Audience</th>
+                                <th>Goal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>__str__</code></td>
+                                <td><code>print()</code>, <code>str()</code>, f-strings</td>
+                                <td>End users</td>
+                                <td>Readable, friendly output</td>
+                            </tr>
+                            <tr>
+                                <td><code>__repr__</code></td>
+                                <td>REPL, <code>repr()</code>, debuggers, containers</td>
+                                <td>Developers</td>
+                                <td>Unambiguous, recreatable output</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Without Either Method</h3>
+
+                <p>If you don't define <code>__str__</code> or <code>__repr__</code>, you get Python's default — the class name and memory address, which is useless:</p>
+
+                <pre><code class="language-python">class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+p = Product("Widget", 9.99)
+print(p)</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>&lt;__main__.Product object at 0x7f3b2c1a5e10&gt;</code></pre>
+                </div>
+
+                <h3>Adding <code>__repr__</code></h3>
+
+                <p>The convention for <code>__repr__</code> is to return a string that <em>looks like</em> a valid Python expression that could recreate the object:</p>
+
+                <pre><code class="language-python">class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __repr__(self):
+        return f"Product({self.name!r}, {self.price!r})"
+
+p = Product("Widget", 9.99)
+print(repr(p))  # Developer view
+print(p)        # Also uses __repr__ since __str__ isn't defined</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Product('Widget', 9.99)
+Product('Widget', 9.99)</code></pre>
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 The <code>!r</code> Format Spec</h4>
+                    <p>Inside an f-string, <code>{self.name!r}</code> applies <code>repr()</code> to the value. For strings, this adds the surrounding quotes — so you get <code>Product('Widget', 9.99)</code> instead of <code>Product(Widget, 9.99)</code>. This makes the output copy-pasteable as actual Python code.</p>
+                </div>
+
+                <h3>Adding <code>__str__</code></h3>
+
+                <p>Now add a friendlier version for end users:</p>
+
+                <pre><code class="language-python">class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __repr__(self):
+        return f"Product({self.name!r}, {self.price!r})"
+
+    def __str__(self):
+        return f"{self.name} — ${self.price:.2f}"
+
+p = Product("Widget", 9.99)
+print(p)           # Uses __str__ → friendly
+print(repr(p))     # Uses __repr__ → developer-facing
+print(f"Item: {p}")  # f-strings use __str__</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Widget — $9.99
+Product('Widget', 9.99)
+Item: Widget — $9.99</code></pre>
+                </div>
+
+                <h3>Fallback Behavior</h3>
+
+                <p>If you only implement one, implement <code>__repr__</code>. Python falls back to <code>__repr__</code> when <code>__str__</code> isn't defined, but <em>not</em> the other way around.</p>
+
+                <!-- SVG: Fallback chain -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="print(obj) checks __str__ first, then falls back to __repr__" style="max-width: 100%; height: auto;">
+                        <!-- print(obj) -->
+                        <rect x="10" y="55" width="120" height="45" rx="8" fill="var(--accent-color, #6366f1)" opacity="0.9"/>
+                        <text x="70" y="83" text-anchor="middle" fill="white" font-size="13" font-weight="bold">print(obj)</text>
+
+                        <!-- Arrow 1 -->
+                        <line x1="130" y1="77" x2="185" y2="77" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead03)"/>
+
+                        <!-- __str__ box -->
+                        <rect x="185" y="55" width="140" height="45" rx="8" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="255" y="83" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="13" font-weight="bold">__str__</text>
+                        <text x="255" y="30" text-anchor="middle" fill="#10b981" font-size="11" font-weight="bold">✅ Try first</text>
+
+                        <!-- Arrow 2 -->
+                        <line x1="325" y1="77" x2="385" y2="77" stroke="var(--border-color, #e2e8f0)" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrowhead03)"/>
+                        <text x="355" y="68" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">fallback</text>
+
+                        <!-- __repr__ box -->
+                        <rect x="385" y="55" width="140" height="45" rx="8" fill="var(--card-bg, #ffffff)" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="455" y="83" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="13" font-weight="bold">__repr__</text>
+                        <text x="455" y="30" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">🔄 Fallback</text>
+
+                        <!-- Arrow marker -->
+                        <defs>
+                            <marker id="arrowhead03" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="var(--border-color, #e2e8f0)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Inside containers note -->
+                        <text x="455" y="130" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Lists &amp; dicts always</text>
+                        <text x="455" y="145" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">use __repr__ for items</text>
+                    </svg>
+                </div>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Containers Use <code>__repr__</code></h4>
+                    <p>When objects are inside a list or dict and you print the container, Python uses <code>__repr__</code> for each element — not <code>__str__</code>.</p>
+                    <pre><code class="language-python">products = [Product("Widget", 9.99), Product("Gadget", 24.50)]
+print(products)
+# [Product('Widget', 9.99), Product('Gadget', 24.50)]  ← __repr__</code></pre>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: __len__ -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>📏 <code>__len__</code> — Making Objects Measurable</h2>
+
+                <p>The built-in <code>len()</code> function works on lists, strings, and dicts because they all implement <code>__len__</code>. You can do the same for your classes:</p>
+
+                <pre><code class="language-python">class Playlist:
+    def __init__(self, name):
+        self.name = name
+        self.songs = []
+
+    def add(self, song):
+        self.songs.append(song)
+
+    def __len__(self):
+        return len(self.songs)
+
+    def __repr__(self):
+        return f"Playlist({self.name!r}, {len(self)} songs)"
+
+    def __str__(self):
+        return f"🎵 {self.name} ({len(self)} songs)"
+
+
+playlist = Playlist("Road Trip")
+playlist.add("Bohemian Rhapsody")
+playlist.add("Hotel California")
+playlist.add("Stairway to Heaven")
+
+print(len(playlist))   # 3
+print(playlist)        # 🎵 Road Trip (3 songs)</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>3
+🎵 Road Trip (3 songs)</code></pre>
+                </div>
+
+                <p><code>__len__</code> must return a non-negative integer. Once you define it, your object also works with <code>bool()</code> — an empty container is falsy, a non-empty one is truthy:</p>
+
+                <pre><code class="language-python">empty = Playlist("Empty")
+full = Playlist("Full")
+full.add("Some Song")
+
+print(bool(empty))  # False — len is 0
+print(bool(full))   # True  — len is 1</code></pre>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: __eq__ -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>⚖️ <code>__eq__</code> — Equality Comparison</h2>
+
+                <p>By default, <code>==</code> checks if two variables point to the <strong>exact same object in memory</strong> (identity). That's almost never what you want for custom classes:</p>
+
+                <pre><code class="language-python">class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+a = Point(3, 4)
+b = Point(3, 4)
+print(a == b)  # False! They're different objects</code></pre>
+
+                <p>Implement <code>__eq__</code> to define what "equal" means for your class:</p>
+
+                <pre><code class="language-python">class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __eq__(self, other):
+        if not isinstance(other, Point):
+            return NotImplemented
+        return self.x == other.x and self.y == other.y
+
+    def __repr__(self):
+        return f"Point({self.x}, {self.y})"
+
+a = Point(3, 4)
+b = Point(3, 4)
+c = Point(1, 2)
+
+print(a == b)  # True  — same coordinates
+print(a == c)  # False — different coordinates
+print(a == "hello")  # False — NotImplemented lets Python handle it</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>True
+False
+False</code></pre>
+                </div>
+
+                <div class="card card-accent">
+                    <h4>📖 Returning <code>NotImplemented</code></h4>
+                    <p>When <code>other</code> is an incompatible type, return <code>NotImplemented</code> (not <code>raise NotImplementedError</code>). This is a special singleton that tells Python: "I don't know how to compare with this type — try the other object's <code>__eq__</code> instead." If neither side can handle it, Python returns <code>False</code>.</p>
+                </div>
+
+                <div class="card card-warning">
+                    <h4>⚠️ <code>__eq__</code> Breaks Default Hashing</h4>
+                    <p>When you define <code>__eq__</code>, Python automatically sets <code>__hash__</code> to <code>None</code>, making your objects unhashable (can't be used as dict keys or in sets). If you need hashing, implement <code>__hash__</code> too — but only for immutable objects. We'll touch on this in the best practices section.</p>
+                </div>
+
+                <!-- Mermaid: eq flow -->
+                <div class="mermaid">
+                    flowchart TD
+                        A["a == b"] --> B{"a.__eq__(b)<br/>defined?"}
+                        B -->|Yes| C{"Returns<br/>NotImplemented?"}
+                        B -->|No| F["Compare by identity<br/>(same object in memory)"]
+                        C -->|No| D["✅ Use the result"]
+                        C -->|Yes| E{"b.__eq__(a)<br/>defined?"}
+                        E -->|Yes| G["Use b's result"]
+                        E -->|No| F
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: __lt__ and Ordering -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>📊 <code>__lt__</code> and Ordering</h2>
+
+                <p><code>__lt__</code> defines the <code>&lt;</code> operator for your objects. This is especially powerful because once you have <code>__lt__</code>, Python's <code>sorted()</code> and <code>min()</code>/<code>max()</code> automatically work:</p>
+
+                <pre><code class="language-python">class Student:
+    def __init__(self, name, gpa):
+        self.name = name
+        self.gpa = gpa
+
+    def __repr__(self):
+        return f"Student({self.name!r}, gpa={self.gpa})"
+
+    def __eq__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.gpa == other.gpa
+
+    def __lt__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.gpa < other.gpa
+
+students = [
+    Student("Alice", 3.9),
+    Student("Bob", 3.2),
+    Student("Carlos", 3.7),
+]
+
+# sorted() uses __lt__ under the hood
+for s in sorted(students):
+    print(s)
+
+print(f"\nTop student: {max(students)}")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Student('Bob', gpa=3.2)
+Student('Carlos', gpa=3.7)
+Student('Alice', gpa=3.9)
+
+Top student: Student('Alice', gpa=3.9)</code></pre>
+                </div>
+
+                <h3>The Full Set of Comparison Operators</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Operator</th>
+                                <th>Magic Method</th>
+                                <th>Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>==</code></td>
+                                <td><code>__eq__(self, other)</code></td>
+                                <td>Equal to</td>
+                            </tr>
+                            <tr>
+                                <td><code>!=</code></td>
+                                <td><code>__ne__(self, other)</code></td>
+                                <td>Not equal to</td>
+                            </tr>
+                            <tr>
+                                <td><code>&lt;</code></td>
+                                <td><code>__lt__(self, other)</code></td>
+                                <td>Less than</td>
+                            </tr>
+                            <tr>
+                                <td><code>&lt;=</code></td>
+                                <td><code>__le__(self, other)</code></td>
+                                <td>Less than or equal</td>
+                            </tr>
+                            <tr>
+                                <td><code>&gt;</code></td>
+                                <td><code>__gt__(self, other)</code></td>
+                                <td>Greater than</td>
+                            </tr>
+                            <tr>
+                                <td><code>&gt;=</code></td>
+                                <td><code>__ge__(self, other)</code></td>
+                                <td>Greater than or equal</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>The <code>@functools.total_ordering</code> Shortcut</h3>
+
+                <p>Implementing all six is tedious. Python's <code>functools</code> module has a decorator that fills in the rest if you define <code>__eq__</code> and one ordering method (<code>__lt__</code>):</p>
+
+                <pre><code class="language-python">from functools import total_ordering
+
+@total_ordering
+class Student:
+    def __init__(self, name, gpa):
+        self.name = name
+        self.gpa = gpa
+
+    def __eq__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.gpa == other.gpa
+
+    def __lt__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.gpa < other.gpa
+
+    def __repr__(self):
+        return f"Student({self.name!r}, gpa={self.gpa})"
+
+a = Student("Alice", 3.9)
+b = Student("Bob", 3.2)
+
+# All of these now work — even though we only defined __eq__ and __lt__
+print(a > b)   # True  (derived from __lt__)
+print(a >= b)  # True  (derived from __lt__ and __eq__)
+print(a <= b)  # False (derived from __lt__ and __eq__)
+print(a != b)  # True  (derived from __eq__)</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>True
+True
+False
+True</code></pre>
+                </div>
+
+                <div class="card card-success">
+                    <h4>✅ When to Use <code>@total_ordering</code></h4>
+                    <p>Use it whenever your objects have a natural ordering and you want the full comparison suite without boilerplate. Just define <code>__eq__</code> + one of <code>__lt__</code>, <code>__gt__</code>, <code>__le__</code>, or <code>__ge__</code>, and the decorator handles the rest.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: Arithmetic Operators -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>➕ Arithmetic Operators — <code>__add__</code> and Friends</h2>
+
+                <p>You can also define what happens when someone uses <code>+</code>, <code>-</code>, <code>*</code>, and other arithmetic operators on your objects. Let's build a <code>Vector</code> class:</p>
+
+                <pre><code class="language-python">class Vector:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __repr__(self):
+        return f"Vector({self.x}, {self.y})"
+
+    def __add__(self, other):
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other):
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.x - other.x, self.y - other.y)
+
+    def __mul__(self, scalar):
+        if not isinstance(scalar, (int, float)):
+            return NotImplemented
+        return Vector(self.x * scalar, self.y * scalar)
+
+    def __eq__(self, other):
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return self.x == other.x and self.y == other.y
+
+    def __abs__(self):
+        """abs(v) returns the magnitude (length) of the vector."""
+        return (self.x ** 2 + self.y ** 2) ** 0.5
+
+
+v1 = Vector(3, 4)
+v2 = Vector(1, 2)
+
+print(v1 + v2)        # Vector(4, 6)
+print(v1 - v2)        # Vector(2, 2)
+print(v1 * 3)         # Vector(9, 12)
+print(abs(v1))         # 5.0
+print(v1 == Vector(3, 4))  # True</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Vector(4, 6)
+Vector(2, 2)
+Vector(9, 12)
+5.0
+True</code></pre>
+                </div>
+
+                <h3>Arithmetic Magic Methods Reference</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Operator</th>
+                                <th>Magic Method</th>
+                                <th>Reverse Method</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>+</code></td>
+                                <td><code>__add__</code></td>
+                                <td><code>__radd__</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>-</code></td>
+                                <td><code>__sub__</code></td>
+                                <td><code>__rsub__</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>*</code></td>
+                                <td><code>__mul__</code></td>
+                                <td><code>__rmul__</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>/</code></td>
+                                <td><code>__truediv__</code></td>
+                                <td><code>__rtruediv__</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>//</code></td>
+                                <td><code>__floordiv__</code></td>
+                                <td><code>__rfloordiv__</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>**</code></td>
+                                <td><code>__pow__</code></td>
+                                <td><code>__rpow__</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>abs()</code></td>
+                                <td><code>__abs__</code></td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><code>-obj</code> (negation)</td>
+                                <td><code>__neg__</code></td>
+                                <td>—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 What Are "Reverse" Methods?</h4>
+                    <p>When you write <code>v1 * 3</code>, Python calls <code>v1.__mul__(3)</code>. But what about <code>3 * v1</code>? The integer <code>3</code> doesn't know about your Vector class, so its <code>__mul__</code> returns <code>NotImplemented</code>. Python then tries the right operand's <strong>reverse</strong> method: <code>v1.__rmul__(3)</code>.</p>
+                    <pre><code class="language-python">def __rmul__(self, scalar):
+    return self.__mul__(scalar)  # Multiplication is commutative for scaling</code></pre>
+                </div>
+
+                <!-- SVG: Operator dispatch -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Python tries a.__add__(b) first, then falls back to b.__radd__(a)" style="max-width: 100%; height: auto;">
+                        <!-- Step 1 -->
+                        <rect x="10" y="70" width="120" height="45" rx="8" fill="var(--accent-color, #6366f1)" opacity="0.9"/>
+                        <text x="70" y="98" text-anchor="middle" fill="white" font-size="13" font-weight="bold">a + b</text>
+
+                        <!-- Arrow 1 -->
+                        <line x1="130" y1="92" x2="175" y2="92" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead03b)"/>
+
+                        <!-- a.__add__(b) -->
+                        <rect x="175" y="70" width="160" height="45" rx="8" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="255" y="97" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">a.__add__(b)</text>
+                        <text x="255" y="50" text-anchor="middle" fill="#10b981" font-size="11" font-weight="bold">① Try first</text>
+
+                        <!-- Arrow 2 -->
+                        <line x1="335" y1="92" x2="385" y2="92" stroke="var(--border-color, #e2e8f0)" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrowhead03b)"/>
+                        <text x="360" y="82" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">if Not</text>
+                        <text x="360" y="72" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="10">Implemented</text>
+
+                        <!-- b.__radd__(a) -->
+                        <rect x="385" y="70" width="170" height="45" rx="8" fill="var(--card-bg, #ffffff)" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="470" y="97" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">b.__radd__(a)</text>
+                        <text x="470" y="50" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">② Fallback</text>
+
+                        <defs>
+                            <marker id="arrowhead03b" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="var(--border-color, #e2e8f0)"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: __bool__ -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🔘 <code>__bool__</code> — Truthiness</h2>
+
+                <p>Python calls <code>__bool__</code> when it needs a truth value — in <code>if</code> statements, <code>while</code> loops, <code>and</code>/<code>or</code>/<code>not</code> expressions, and <code>bool()</code>.</p>
+
+                <p>If <code>__bool__</code> isn't defined, Python falls back to <code>__len__</code> (zero = falsy, non-zero = truthy). If neither exists, the object is always truthy.</p>
+
+                <pre><code class="language-python">class ShoppingCart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, item, price):
+        self.items.append({"item": item, "price": price})
+
+    def __len__(self):
+        return len(self.items)
+
+    def __bool__(self):
+        """Cart is truthy only if it has items AND total > 0."""
+        return len(self.items) > 0 and self.total() > 0
+
+    def total(self):
+        return sum(item["price"] for item in self.items)
+
+    def __repr__(self):
+        return f"ShoppingCart({len(self)} items, ${self.total():.2f})"
+
+
+cart = ShoppingCart()
+print(bool(cart))  # False — empty
+
+cart.add("Sticker", 0.00)
+print(bool(cart))  # False — has items but total is 0
+
+cart.add("Book", 15.99)
+print(bool(cart))  # True — has items and total > 0
+
+if cart:
+    print(f"Ready to checkout: {cart}")
+else:
+    print("Cart is empty or has no value")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>False
+False
+True
+Ready to checkout: ShoppingCart(2 items, $15.99)</code></pre>
+                </div>
+
+                <!-- Mermaid: truthiness fallback -->
+                <div class="mermaid">
+                    flowchart TD
+                        A["bool(obj)"] --> B{"__bool__<br/>defined?"}
+                        B -->|Yes| C["Use __bool__()"]
+                        B -->|No| D{"__len__<br/>defined?"}
+                        D -->|Yes| E["len() == 0 → False<br/>len() > 0 → True"]
+                        D -->|No| F["Always True"]
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Exercises -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🏋️ Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 1: Temperature Class</h3>
+                    <p><strong>Objective:</strong> Practice <code>__str__</code>, <code>__repr__</code>, <code>__eq__</code>, and <code>__lt__</code>.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a <code>Temperature</code> class that stores a value in Celsius</li>
+                        <li>Implement <code>__repr__</code> to return <code>Temperature(25.0)</code></li>
+                        <li>Implement <code>__str__</code> to return <code>25.0°C (77.0°F)</code></li>
+                        <li>Implement <code>__eq__</code> and <code>__lt__</code> (compare by Celsius value)</li>
+                        <li>Add a <code>to_fahrenheit()</code> method (formula: <code>celsius * 9/5 + 32</code>)</li>
+                        <li>Add a class method <code>from_fahrenheit(f)</code> that creates a Temperature from °F</li>
+                    </ol>
+
+                    <h4>Starter Code:</h4>
+                    <pre><code class="language-python">from functools import total_ordering
+
+@total_ordering
+class Temperature:
+    def __init__(self, celsius):
+        # TODO
+        pass
+
+    def to_fahrenheit(self):
+        # TODO
+        pass
+
+    @classmethod
+    def from_fahrenheit(cls, f):
+        # TODO: convert f to celsius, return Temperature(celsius)
+        pass
+
+    def __repr__(self):
+        # TODO: Temperature(25.0)
+        pass
+
+    def __str__(self):
+        # TODO: 25.0°C (77.0°F)
+        pass
+
+    def __eq__(self, other):
+        # TODO
+        pass
+
+    def __lt__(self, other):
+        # TODO
+        pass
+
+
+# Test
+t1 = Temperature(100)
+t2 = Temperature.from_fahrenheit(212)
+t3 = Temperature(0)
+
+print(t1)                # 100.0°C (212.0°F)
+print(repr(t2))          # Temperature(100.0)
+print(t1 == t2)          # True
+print(t3 < t1)           # True
+print(sorted([t1, t3, Temperature(50)]))</code></pre>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>For <code>from_fahrenheit</code>, the inverse formula is <code>(f - 32) * 5/9</code>. Store <code>celsius</code> as a float using <code>float(celsius)</code> so formatting is consistent.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">from functools import total_ordering
+
+@total_ordering
+class Temperature:
+    def __init__(self, celsius):
+        self.celsius = float(celsius)
+
+    def to_fahrenheit(self):
+        return self.celsius * 9 / 5 + 32
+
+    @classmethod
+    def from_fahrenheit(cls, f):
+        return cls((f - 32) * 5 / 9)
+
+    def __repr__(self):
+        return f"Temperature({self.celsius})"
+
+    def __str__(self):
+        return f"{self.celsius}°C ({self.to_fahrenheit()}°F)"
+
+    def __eq__(self, other):
+        if not isinstance(other, Temperature):
+            return NotImplemented
+        return self.celsius == other.celsius
+
+    def __lt__(self, other):
+        if not isinstance(other, Temperature):
+            return NotImplemented
+        return self.celsius < other.celsius
+
+
+t1 = Temperature(100)
+t2 = Temperature.from_fahrenheit(212)
+t3 = Temperature(0)
+
+print(t1)                # 100.0°C (212.0°F)
+print(repr(t2))          # Temperature(100.0)
+print(t1 == t2)          # True
+print(t3 < t1)           # True
+print(sorted([t1, t3, Temperature(50)]))
+# [Temperature(0.0), Temperature(50.0), Temperature(100.0)]</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 2: Money Class</h3>
+                    <p><strong>Objective:</strong> Practice <code>__add__</code>, <code>__mul__</code>, <code>__str__</code>, <code>__eq__</code>, <code>__lt__</code>, and <code>__len__</code>.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a <code>Money</code> class with <code>amount</code> (float) and <code>currency</code> (string, default <code>"USD"</code>)</li>
+                        <li>Implement <code>__str__</code> to return <code>$25.00 USD</code></li>
+                        <li>Implement <code>__repr__</code> to return <code>Money(25.0, 'USD')</code></li>
+                        <li>Implement <code>__add__</code> — only allow adding Money with the same currency (raise <code>ValueError</code> otherwise)</li>
+                        <li>Implement <code>__mul__</code> for scalar multiplication (e.g., <code>price * 3</code>)</li>
+                        <li>Implement <code>__eq__</code> and <code>__lt__</code> (same-currency only)</li>
+                        <li>Implement <code>__bool__</code> — falsy if amount is zero or negative</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>In <code>__add__</code>, check <code>self.currency == other.currency</code> first. Use <code>round(amount, 2)</code> when creating new <code>Money</code> objects to avoid floating-point drift.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">from functools import total_ordering
+
+@total_ordering
+class Money:
+    def __init__(self, amount, currency="USD"):
+        self.amount = round(float(amount), 2)
+        self.currency = currency
+
+    def __repr__(self):
+        return f"Money({self.amount}, {self.currency!r})"
+
+    def __str__(self):
+        return f"${self.amount:.2f} {self.currency}"
+
+    def _check_currency(self, other):
+        if not isinstance(other, Money):
+            return NotImplemented
+        if self.currency != other.currency:
+            raise ValueError(
+                f"Cannot operate on {self.currency} and {other.currency}"
+            )
+
+    def __add__(self, other):
+        check = self._check_currency(other)
+        if check is NotImplemented:
+            return check
+        return Money(self.amount + other.amount, self.currency)
+
+    def __mul__(self, scalar):
+        if not isinstance(scalar, (int, float)):
+            return NotImplemented
+        return Money(self.amount * scalar, self.currency)
+
+    def __rmul__(self, scalar):
+        return self.__mul__(scalar)
+
+    def __eq__(self, other):
+        if not isinstance(other, Money):
+            return NotImplemented
+        return self.amount == other.amount and self.currency == other.currency
+
+    def __lt__(self, other):
+        check = self._check_currency(other)
+        if check is NotImplemented:
+            return check
+        return self.amount < other.amount
+
+    def __bool__(self):
+        return self.amount > 0
+
+
+# Test
+price = Money(25)
+tax = Money(2.25)
+total = price + tax
+print(total)          # $27.25 USD
+print(total * 3)      # $81.75 USD
+print(2 * price)      # $50.00 USD
+print(price == Money(25))  # True
+print(tax < price)    # True
+print(bool(Money(0))) # False
+
+# This raises ValueError:
+# eur = Money(10, "EUR")
+# price + eur  → ValueError: Cannot operate on USD and EUR</code></pre>
+                    </details>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="card quiz-container">
+                    <h3>🎯 Quick Quiz</h3>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 1:</strong> What's the difference between <code>__str__</code> and <code>__repr__</code>?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="They serve different purposes — __str__ is for end users, __repr__ is for developers.">
+                                A) They're identical — you only need one
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! __str__ is for user-friendly display (print, f-strings), while __repr__ is for developer-facing output (REPL, debuggers) and should ideally look like a valid constructor call.">
+                                B) <code>__str__</code> is for readable display; <code>__repr__</code> is for unambiguous developer output
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="It's the other way around — __repr__ is the fallback when __str__ isn't defined.">
+                                C) <code>__repr__</code> is called by <code>print()</code>; <code>__str__</code> is called by the REPL
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 2:</strong> Why should you return <code>NotImplemented</code> (not raise <code>NotImplementedError</code>) in comparison methods when the other type is incompatible?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="NotImplemented isn't an error — it's a signal to Python's comparison machinery.">
+                                A) They're the same thing, either works
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! Returning NotImplemented tells Python: 'I can't handle this comparison — try the other operand's method instead.' This allows mixed-type comparisons to work when one side knows how to handle it.">
+                                B) It tells Python to try the other operand's comparison method as a fallback
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="NotImplemented is a value you return, not an exception you raise.">
+                                C) It automatically converts the other type to match
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 3:</strong> If a class defines <code>__len__</code> but not <code>__bool__</code>, what does <code>bool(obj)</code> return?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="Python doesn't raise an error — it has a fallback chain.">
+                                A) It raises an error
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Without __bool__, Python uses __len__ — it doesn't always return True.">
+                                B) Always <code>True</code>
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! When __bool__ isn't defined, Python falls back to __len__. If len() returns 0, the object is falsy; any positive length makes it truthy.">
+                                C) <code>False</code> if <code>len()</code> is 0, <code>True</code> otherwise
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Best Practices -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>📏 Best Practices</h2>
+
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li><strong>Always implement <code>__repr__</code></strong> — it's the minimum for debuggability. Make it look like a valid constructor call when possible.</li>
+                    <li><strong>Return <code>NotImplemented</code></strong> for unsupported operand types — don't raise errors or return <code>False</code></li>
+                    <li><strong>Use <code>@total_ordering</code></strong> when you need full comparison support — define <code>__eq__</code> + one ordering method</li>
+                    <li><strong>Return new objects from arithmetic methods</strong> — <code>__add__</code> should return a new instance, not modify <code>self</code></li>
+                    <li><strong>Implement <code>__rmul__</code></strong> if you implement <code>__mul__</code> with scalars — so both <code>v * 3</code> and <code>3 * v</code> work</li>
+                </ul>
+
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li><strong>Don't use magic methods to do surprising things</strong> — <code>__add__</code> should add, not delete items or send emails</li>
+                    <li><strong>Don't forget <code>__hash__</code> when you define <code>__eq__</code></strong> — if your objects are mutable, set <code>__hash__ = None</code> explicitly. If immutable, implement a consistent hash.</li>
+                    <li><strong>Don't compare incompatible types silently</strong> — return <code>NotImplemented</code> or raise a clear error</li>
+                </ul>
+
+                <h3>💡 Pro Tips</h3>
+                <ul>
+                    <li><code>__repr__</code> uses <code>!r</code> format spec for string attributes: <code>f"Product({self.name!r})"</code> outputs <code>Product('Widget')</code> with proper quotes</li>
+                    <li>The <code>__hash__</code> rule: objects that compare equal <strong>must</strong> have the same hash. A safe pattern for immutable objects: <code>def __hash__(self): return hash((self.x, self.y))</code></li>
+                    <li>You can chain magic methods: a <code>__getitem__</code> method lets your object support <code>obj[key]</code>, and <code>__iter__</code> makes it work in <code>for</code> loops — you'll see these in later lessons</li>
+                </ul>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Summary -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <div class="card card-success">
+                    <h3>🎉 Key Takeaways</h3>
+                    <ul>
+                        <li><strong>Magic methods</strong> are special <code>__dunder__</code> methods that Python calls automatically for built-in operations</li>
+                        <li><strong><code>__str__</code></strong> gives user-friendly output; <strong><code>__repr__</code></strong> gives developer-friendly output (always implement <code>__repr__</code>)</li>
+                        <li><strong><code>__len__</code></strong> enables <code>len()</code> and provides a truthiness fallback</li>
+                        <li><strong><code>__eq__</code></strong> defines equality; return <code>NotImplemented</code> for incompatible types</li>
+                        <li><strong><code>__lt__</code></strong> enables <code>&lt;</code> and powers <code>sorted()</code> / <code>min()</code> / <code>max()</code></li>
+                        <li><strong><code>@total_ordering</code></strong> fills in all comparison operators from <code>__eq__</code> + one ordering method</li>
+                        <li><strong><code>__add__</code>, <code>__mul__</code></strong> and friends let your objects work with arithmetic operators</li>
+                        <li><strong><code>__bool__</code></strong> controls truthiness; falls back to <code>__len__</code> if not defined</li>
+                    </ul>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Operation</th>
+                                <th>Magic Method</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>print(obj)</code></td>
+                                <td><code>__str__</code></td>
+                                <td><code>"Widget — $9.99"</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>repr(obj)</code></td>
+                                <td><code>__repr__</code></td>
+                                <td><code>"Product('Widget', 9.99)"</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>len(obj)</code></td>
+                                <td><code>__len__</code></td>
+                                <td><code>3</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>a == b</code></td>
+                                <td><code>__eq__</code></td>
+                                <td><code>True</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>a &lt; b</code></td>
+                                <td><code>__lt__</code></td>
+                                <td><code>True</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>a + b</code></td>
+                                <td><code>__add__</code></td>
+                                <td><code>Vector(4, 6)</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>a * 3</code></td>
+                                <td><code>__mul__</code></td>
+                                <td><code>Vector(9, 12)</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>bool(obj)</code></td>
+                                <td><code>__bool__</code></td>
+                                <td><code>True</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/reference/datamodel.html#special-method-names" target="_blank" rel="noopener">Python Docs — Special Method Names</a></li>
+                    <li><a href="https://docs.python.org/3/library/functools.html#functools.total_ordering" target="_blank" rel="noopener">Python Docs — functools.total_ordering</a></li>
+                    <li><a href="https://realpython.com/operator-function-overloading/" target="_blank" rel="noopener">Real Python — Operator &amp; Function Overloading</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll move into <strong>Module 2: Working with Data</strong> and tackle <strong>File I/O &amp; Context Managers</strong> — reading and writing files, the <code>with</code> statement, and building your own context managers to manage resources cleanly.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎉 Module 1 Complete!</h3>
+                    <p>You've mastered the three pillars of OOP in Python — classes, inheritance, and magic methods. Your objects can now be printed, compared, sorted, and used with built-in operators just like native Python types.</p>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_02.html" class="prev-lesson">← Previous: Inheritance &amp; Polymorphism</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_04.html" class="next-lesson">Next: File I/O &amp; Context Managers →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

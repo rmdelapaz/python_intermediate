@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn Python file I/O, reading and writing text and CSV files, the with statement, and custom context managers — Intermediate Python Lesson 4.">
+    <meta name="author" content="Ray De La Paz">
+    <title>File I/O &amp; Context Managers - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 2</a></li>
+            <li aria-current="page">Lesson 4: File I/O &amp; Context Managers</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>📂 Lesson 4: File I/O &amp; Context Managers</h1>
+                <p class="lead">Read and write files, process CSV data, and manage resources cleanly with the <code>with</code> statement — then build your own context managers.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Open, read, and write text files using Python's built-in <code>open()</code></li>
+                        <li>Use the <code>with</code> statement to guarantee files are properly closed</li>
+                        <li>Read and write CSV files using the <code>csv</code> module</li>
+                        <li>Work with file paths using <code>pathlib</code></li>
+                        <li>Build custom context managers with both classes and <code>@contextmanager</code></li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Project:</strong> Build a log-file analyzer that reads, filters, and summarizes server logs</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">Why File I/O Matters</a></li>
+                        <li><a href="#section2" class="toc-link">Reading Text Files</a></li>
+                        <li><a href="#section3" class="toc-link">Writing Text Files</a></li>
+                        <li><a href="#section4" class="toc-link">The <code>with</code> Statement</a></li>
+                        <li><a href="#section5" class="toc-link">Working with CSV Files</a></li>
+                        <li><a href="#section6" class="toc-link">File Paths with <code>pathlib</code></a></li>
+                        <li><a href="#section7" class="toc-link">Custom Context Managers</a></li>
+                        <li><a href="#section8" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section9" class="toc-link">Best Practices</a></li>
+                        <li><a href="#section10" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: Why File I/O Matters -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🤔 Why File I/O Matters</h2>
+
+                <p>So far, all of our data has lived in memory — once the program ends, it's gone. <strong>File I/O</strong> (Input/Output) lets your programs persist data, read configuration, process logs, import datasets, and communicate with other systems.</p>
+
+                <p>Almost every real-world Python script reads from or writes to files: web servers write access logs, data pipelines read CSVs, apps load settings from config files, and scripts generate reports.</p>
+
+                <div class="card card-accent">
+                    <h4>📖 Key Terms</h4>
+                    <p><strong>File handle (file object):</strong> The Python object returned by <code>open()</code> — it's your connection to the file on disk.</p>
+                    <p><strong>Context manager:</strong> An object that defines setup and teardown actions for a <code>with</code> block — files are the most common example.</p>
+                    <p><strong>Encoding:</strong> How text is converted to/from bytes on disk. UTF-8 is the modern standard.</p>
+                    <p><strong>Mode:</strong> How the file is opened — read (<code>'r'</code>), write (<code>'w'</code>), append (<code>'a'</code>), etc.</p>
+                </div>
+
+                <!-- Mermaid: File I/O overview -->
+                <div class="mermaid">
+                    graph LR
+                        A["🐍 Python Program"] -->|"open('data.txt')"| B["📄 File on Disk"]
+                        B -->|"read()"| A
+                        A -->|"write()"| B
+                        A -->|"close()"| C["🔒 Connection Closed"]
+                        style A fill:#6366f1,color:#fff
+                        style B fill:#3b82f6,color:#fff
+                        style C fill:#10b981,color:#fff
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: Reading Text Files -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>📖 Reading Text Files</h2>
+
+                <p>The built-in <code>open()</code> function returns a file object. The simplest way to read is with <code>.read()</code>, which loads the entire file into a string:</p>
+
+                <pre><code class="language-python"># Assume we have a file called "greeting.txt" containing:
+# Hello, World!
+# Welcome to Python file I/O.
+
+f = open("greeting.txt", "r")  # "r" = read mode (the default)
+content = f.read()
+f.close()  # Always close when done!
+
+print(content)
+print(type(content))  # &lt;class 'str'&gt;</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Hello, World!
+Welcome to Python file I/O.
+
+&lt;class 'str'&gt;</code></pre>
+                </div>
+
+                <h3>Reading Methods</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Returns</th>
+                                <th>Best For</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>.read()</code></td>
+                                <td>Entire file as one string</td>
+                                <td>Small files you need as a single block</td>
+                            </tr>
+                            <tr>
+                                <td><code>.readline()</code></td>
+                                <td>One line at a time</td>
+                                <td>When you need line-by-line control</td>
+                            </tr>
+                            <tr>
+                                <td><code>.readlines()</code></td>
+                                <td>List of all lines (with <code>\n</code>)</td>
+                                <td>When you need random access to lines</td>
+                            </tr>
+                            <tr>
+                                <td>Iterate the file object</td>
+                                <td>One line per iteration</td>
+                                <td>Large files — memory efficient</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Iterating Line by Line</h3>
+
+                <p>For most real-world work, you'll iterate over the file object directly. This is <strong>memory efficient</strong> because Python only loads one line at a time:</p>
+
+                <pre><code class="language-python">f = open("server.log", "r")
+error_count = 0
+
+for line in f:
+    if "ERROR" in line:
+        error_count += 1
+        print(line.strip())  # .strip() removes the trailing \n
+
+f.close()
+print(f"\nTotal errors: {error_count}")</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Always Close Your Files</h4>
+                    <p>If you forget <code>f.close()</code>, bad things can happen: data may not be flushed to disk, file locks may persist, and you can run out of file descriptors. The <code>with</code> statement (next section) solves this automatically.</p>
+                </div>
+
+                <h3>Specifying Encoding</h3>
+
+                <p>Always specify the encoding explicitly for maximum portability:</p>
+
+                <pre><code class="language-python">f = open("data.txt", "r", encoding="utf-8")
+content = f.read()
+f.close()</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 Why UTF-8?</h4>
+                    <p>UTF-8 is the universal standard that handles every character from every language — English, Japanese, Arabic, emoji, everything. On some systems (especially Windows), the default encoding might be something else, which can cause <code>UnicodeDecodeError</code>. Always specify <code>encoding="utf-8"</code> to avoid surprises.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: Writing Text Files -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>✍️ Writing Text Files</h2>
+
+                <p>Open a file in write mode (<code>"w"</code>) or append mode (<code>"a"</code>):</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mode</th>
+                                <th>Behavior</th>
+                                <th>If File Exists</th>
+                                <th>If File Doesn't Exist</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>"w"</code></td>
+                                <td>Write (overwrite)</td>
+                                <td>Erases content</td>
+                                <td>Creates it</td>
+                            </tr>
+                            <tr>
+                                <td><code>"a"</code></td>
+                                <td>Append</td>
+                                <td>Adds to end</td>
+                                <td>Creates it</td>
+                            </tr>
+                            <tr>
+                                <td><code>"x"</code></td>
+                                <td>Exclusive create</td>
+                                <td>Raises <code>FileExistsError</code></td>
+                                <td>Creates it</td>
+                            </tr>
+                            <tr>
+                                <td><code>"r+"</code></td>
+                                <td>Read + write</td>
+                                <td>Keeps content</td>
+                                <td>Raises <code>FileNotFoundError</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <pre><code class="language-python"># Write a new file (or overwrite existing)
+f = open("output.txt", "w", encoding="utf-8")
+f.write("Line 1: Hello!\n")
+f.write("Line 2: This is Python.\n")
+f.close()
+
+# Append to an existing file
+f = open("output.txt", "a", encoding="utf-8")
+f.write("Line 3: Appended later.\n")
+f.close()
+
+# Read it back to verify
+f = open("output.txt", "r", encoding="utf-8")
+print(f.read())
+f.close()</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Line 1: Hello!
+Line 2: This is Python.
+Line 3: Appended later.</code></pre>
+                </div>
+
+                <h3>Writing Multiple Lines</h3>
+
+                <pre><code class="language-python">lines = ["Alice,95,A\n", "Bob,87,B+\n", "Carlos,92,A-\n"]
+
+f = open("grades.csv", "w", encoding="utf-8")
+f.writelines(lines)  # Writes all strings — does NOT add \n for you
+f.close()</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ <code>"w"</code> Mode Erases Everything</h4>
+                    <p>Opening a file with <code>"w"</code> mode <strong>immediately deletes</strong> all existing content — even before you write anything. If you want to add to a file, use <code>"a"</code> (append). If you want safety, use <code>"x"</code> (exclusive create) which refuses to overwrite.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: The with Statement -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>🛡️ The <code>with</code> Statement</h2>
+
+                <p>The <code>with</code> statement is Python's solution to the "forgot to close the file" problem. It <strong>guarantees</strong> the file is closed when the block ends — even if an exception occurs:</p>
+
+                <pre><code class="language-python"># ✅ The Pythonic way — always use this
+with open("greeting.txt", "r", encoding="utf-8") as f:
+    content = f.read()
+    print(content)
+
+# f is automatically closed here — no f.close() needed!
+print(f.closed)  # True</code></pre>
+
+                <p>Compare with the manual approach:</p>
+
+                <pre><code class="language-python"># ❌ The fragile way — don't do this
+f = open("greeting.txt", "r")
+try:
+    content = f.read()
+    print(content)
+finally:
+    f.close()  # Same effect, more boilerplate</code></pre>
+
+                <p>The <code>with</code> statement works with any <strong>context manager</strong> — an object that defines what happens at the start and end of a block. Files are the most common, but you'll also see it with database connections, network sockets, locks, and more.</p>
+
+                <!-- SVG: with statement lifecycle -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The with statement lifecycle: enter, execute body, exit (with guaranteed cleanup)" style="max-width: 100%; height: auto;">
+                        <defs>
+                            <marker id="arrowhead04" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="var(--border-color, #e2e8f0)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Step 1: Enter -->
+                        <rect x="10" y="60" width="170" height="80" rx="10" fill="var(--card-bg, #ffffff)" stroke="#3b82f6" stroke-width="2.5"/>
+                        <text x="95" y="90" text-anchor="middle" fill="#3b82f6" font-size="13" font-weight="bold">① __enter__()</text>
+                        <text x="95" y="112" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">Open file</text>
+                        <text x="95" y="128" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">Return file object</text>
+                        <text x="95" y="40" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11" font-style="italic">with open(...) as f:</text>
+
+                        <!-- Arrow 1→2 -->
+                        <line x1="180" y1="100" x2="220" y2="100" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead04)"/>
+
+                        <!-- Step 2: Body -->
+                        <rect x="220" y="60" width="170" height="80" rx="10" fill="var(--card-bg, #ffffff)" stroke="#6366f1" stroke-width="2.5"/>
+                        <text x="305" y="90" text-anchor="middle" fill="#6366f1" font-size="13" font-weight="bold">② Your Code</text>
+                        <text x="305" y="112" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">Read / write</text>
+                        <text x="305" y="128" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">Process data</text>
+
+                        <!-- Arrow 2→3 -->
+                        <line x1="390" y1="100" x2="430" y2="100" stroke="var(--border-color, #e2e8f0)" stroke-width="2" marker-end="url(#arrowhead04)"/>
+
+                        <!-- Step 3: Exit -->
+                        <rect x="430" y="60" width="170" height="80" rx="10" fill="var(--card-bg, #ffffff)" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="515" y="90" text-anchor="middle" fill="#10b981" font-size="13" font-weight="bold">③ __exit__()</text>
+                        <text x="515" y="112" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">Close file</text>
+                        <text x="515" y="128" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="11">Even if error occurs!</text>
+
+                        <!-- Guarantee banner -->
+                        <rect x="150" y="170" width="320" height="35" rx="6" fill="#10b981" opacity="0.15"/>
+                        <text x="310" y="193" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">✅ Cleanup is GUARANTEED — no leaks</text>
+                    </svg>
+                </div>
+
+                <h3>Reading and Writing in One Script</h3>
+
+                <pre><code class="language-python"># Read input, process, write output
+with open("raw_data.txt", "r", encoding="utf-8") as infile:
+    lines = infile.readlines()
+
+# Process: strip whitespace, filter blanks, uppercase
+processed = [line.strip().upper() for line in lines if line.strip()]
+
+with open("clean_data.txt", "w", encoding="utf-8") as outfile:
+    for line in processed:
+        outfile.write(line + "\n")
+
+print(f"Processed {len(processed)} lines.")</code></pre>
+
+                <div class="card card-success">
+                    <h4>✅ Rule of Thumb</h4>
+                    <p>Every <code>open()</code> call should be inside a <code>with</code> block. There's almost never a reason to call <code>.close()</code> manually in modern Python.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: Working with CSV Files -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>📊 Working with CSV Files</h2>
+
+                <p>CSV (Comma-Separated Values) is one of the most common data formats. Python's built-in <code>csv</code> module handles the tricky parts — quoting, escaping, different delimiters — so you don't have to.</p>
+
+                <h3>Reading CSV with <code>csv.reader</code></h3>
+
+                <pre><code class="language-python">import csv
+
+# Assume students.csv contains:
+# name,grade,score
+# Alice,A,95
+# Bob,B+,87
+# Carlos,A-,92
+
+with open("students.csv", "r", encoding="utf-8") as f:
+    reader = csv.reader(f)
+    header = next(reader)  # Skip the header row
+    print(f"Columns: {header}")
+
+    for row in reader:
+        name, grade, score = row
+        print(f"  {name}: {grade} ({score})")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Columns: ['name', 'grade', 'score']
+  Alice: A (95)
+  Bob: B+ (87)
+  Carlos: A- (92)</code></pre>
+                </div>
+
+                <h3>Reading CSV with <code>csv.DictReader</code></h3>
+
+                <p><code>DictReader</code> is usually more convenient — it gives you each row as a dictionary keyed by the header names:</p>
+
+                <pre><code class="language-python">import csv
+
+with open("students.csv", "r", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+
+    for row in reader:
+        # row is a dict: {'name': 'Alice', 'grade': 'A', 'score': '95'}
+        print(f"{row['name']} scored {row['score']} ({row['grade']})")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Alice scored 95 (A)
+Bob scored 87 (B+)
+Carlos scored 92 (A-)</code></pre>
+                </div>
+
+                <h3>Writing CSV Files</h3>
+
+                <pre><code class="language-python">import csv
+
+students = [
+    {"name": "Alice", "grade": "A", "score": 95},
+    {"name": "Bob", "grade": "B+", "score": 87},
+    {"name": "Carlos", "grade": "A-", "score": 92},
+]
+
+with open("output.csv", "w", encoding="utf-8", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=["name", "grade", "score"])
+    writer.writeheader()
+    writer.writerows(students)
+
+print("CSV written successfully!")</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 Why <code>newline=""</code>?</h4>
+                    <p>On Windows, the <code>csv</code> module handles line endings itself. If you don't pass <code>newline=""</code>, you'll get extra blank lines between rows on Windows. This parameter tells Python to leave line-ending handling to the <code>csv</code> module.</p>
+                </div>
+
+                <!-- Mermaid: csv.reader vs csv.DictReader -->
+                <div class="mermaid">
+                    graph TD
+                        A["📄 CSV File"] --> B{"Which reader?"}
+                        B -->|csv.reader| C["Returns lists<br/>['Alice', 'A', '95']"]
+                        B -->|csv.DictReader| D["Returns dicts<br/>{'name': 'Alice', 'grade': 'A'}"]
+                        C --> E["Access by index<br/>row[0], row[1]"]
+                        D --> F["Access by name<br/>row['name'], row['grade']"]
+                        style D fill:#10b981,color:#fff
+                        style F fill:#10b981,color:#fff
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: File Paths with pathlib -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>🗂️ File Paths with <code>pathlib</code></h2>
+
+                <p>Hardcoding file paths as strings is fragile — different operating systems use different separators (<code>/</code> vs <code>\</code>). Python's <code>pathlib</code> module gives you an object-oriented way to work with paths that's cross-platform and readable:</p>
+
+                <pre><code class="language-python">from pathlib import Path
+
+# Create a path object
+data_dir = Path("data")
+file_path = data_dir / "students.csv"  # The / operator joins paths!
+
+print(file_path)          # data/students.csv (or data\students.csv on Windows)
+print(file_path.name)     # students.csv
+print(file_path.stem)     # students
+print(file_path.suffix)   # .csv
+print(file_path.parent)   # data</code></pre>
+
+                <h3>Common <code>Path</code> Operations</h3>
+
+                <pre><code class="language-python">from pathlib import Path
+
+p = Path("data/reports/q3.csv")
+
+# Check existence
+print(p.exists())          # True/False
+print(p.is_file())         # True if it's a file
+print(p.is_dir())          # True if it's a directory
+
+# Create directories
+Path("output/reports").mkdir(parents=True, exist_ok=True)
+
+# List files in a directory
+for f in Path("data").iterdir():
+    print(f"  {f.name} ({'dir' if f.is_dir() else 'file'})")
+
+# Find all CSV files recursively
+for csv_file in Path("data").glob("**/*.csv"):
+    print(f"  Found: {csv_file}")</code></pre>
+
+                <h3>Using <code>pathlib</code> with <code>open()</code></h3>
+
+                <p>Path objects work directly with <code>open()</code>, and they also have their own convenience methods:</p>
+
+                <pre><code class="language-python">from pathlib import Path
+
+p = Path("greeting.txt")
+
+# Option 1: Path object with open()
+with open(p, "r", encoding="utf-8") as f:
+    content = f.read()
+
+# Option 2: Path's built-in methods (even simpler!)
+content = p.read_text(encoding="utf-8")     # Read entire file
+p.write_text("Hello!\n", encoding="utf-8")  # Write entire file</code></pre>
+
+                <div class="card card-success">
+                    <h4>✅ <code>pathlib</code> vs String Paths</h4>
+                    <p><code>pathlib</code> is the modern, Pythonic approach. Use it for any code you plan to share or maintain. The older <code>os.path</code> module still works but is more verbose and less readable.</p>
+                </div>
+
+                <!-- SVG: pathlib anatomy -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 600 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anatomy of a Path object: parent, stem, suffix" style="max-width: 100%; height: auto;">
+                        <!-- Full path -->
+                        <rect x="50" y="10" width="500" height="36" rx="6" fill="var(--card-bg, #ffffff)" stroke="var(--border-color, #e2e8f0)" stroke-width="1.5"/>
+                        <text x="300" y="34" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="15" font-family="monospace" font-weight="bold">data / reports / summary.csv</text>
+
+                        <!-- Parent bracket -->
+                        <line x1="80" y1="55" x2="80" y2="70" stroke="#3b82f6" stroke-width="2"/>
+                        <line x1="80" y1="70" x2="310" y2="70" stroke="#3b82f6" stroke-width="2"/>
+                        <line x1="310" y1="55" x2="310" y2="70" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="195" y="90" text-anchor="middle" fill="#3b82f6" font-size="12" font-weight="bold">.parent</text>
+                        <text x="195" y="106" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">data/reports</text>
+
+                        <!-- Stem bracket -->
+                        <line x1="335" y1="55" x2="335" y2="70" stroke="#10b981" stroke-width="2"/>
+                        <line x1="335" y1="70" x2="445" y2="70" stroke="#10b981" stroke-width="2"/>
+                        <line x1="445" y1="55" x2="445" y2="70" stroke="#10b981" stroke-width="2"/>
+                        <text x="390" y="90" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">.stem</text>
+                        <text x="390" y="106" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">summary</text>
+
+                        <!-- Suffix bracket -->
+                        <line x1="450" y1="55" x2="450" y2="70" stroke="#f59e0b" stroke-width="2"/>
+                        <line x1="450" y1="70" x2="520" y2="70" stroke="#f59e0b" stroke-width="2"/>
+                        <line x1="520" y1="55" x2="520" y2="70" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="485" y="90" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="bold">.suffix</text>
+                        <text x="485" y="106" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">.csv</text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: Custom Context Managers -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🔧 Custom Context Managers</h2>
+
+                <p>You've been using context managers with files. Now let's build our own. There are two approaches: the <strong>class-based</strong> approach (implementing <code>__enter__</code> and <code>__exit__</code>) and the <strong>generator-based</strong> approach (using <code>@contextmanager</code>).</p>
+
+                <h3>Approach 1: Class-Based</h3>
+
+                <p>A context manager is any object with <code>__enter__</code> and <code>__exit__</code> methods:</p>
+
+                <pre><code class="language-python">import time
+
+class Timer:
+    """Measures how long a block of code takes."""
+
+    def __enter__(self):
+        self.start = time.time()
+        print("⏱️ Timer started...")
+        return self  # This becomes the `as` variable
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.elapsed = time.time() - self.start
+        print(f"⏱️ Elapsed: {self.elapsed:.4f} seconds")
+        return False  # Don't suppress exceptions
+
+
+# Usage
+with Timer() as t:
+    # Simulate some work
+    total = sum(range(1_000_000))
+    print(f"Sum: {total}")
+
+print(f"Stored time: {t.elapsed:.4f}s")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>⏱️ Timer started...
+Sum: 499999500000
+⏱️ Elapsed: 0.0312 seconds
+Stored time: 0.0312s</code></pre>
+                </div>
+
+                <div class="card card-accent">
+                    <h4>📖 <code>__exit__</code> Parameters</h4>
+                    <p>The <code>__exit__</code> method receives three arguments about any exception that occurred inside the <code>with</code> block:</p>
+                    <p><strong><code>exc_type</code>:</strong> The exception class (e.g., <code>ValueError</code>), or <code>None</code> if no exception.</p>
+                    <p><strong><code>exc_val</code>:</strong> The exception instance, or <code>None</code>.</p>
+                    <p><strong><code>exc_tb</code>:</strong> The traceback, or <code>None</code>.</p>
+                    <p>Returning <code>True</code> from <code>__exit__</code> <strong>suppresses</strong> the exception. Returning <code>False</code> (or nothing) lets it propagate normally. In most cases, you want to return <code>False</code>.</p>
+                </div>
+
+                <h3>Approach 2: Generator-Based with <code>@contextmanager</code></h3>
+
+                <p>For simpler cases, the <code>contextlib</code> module provides a decorator that turns a generator into a context manager:</p>
+
+                <pre><code class="language-python">from contextlib import contextmanager
+import time
+
+@contextmanager
+def timer(label="Block"):
+    start = time.time()
+    print(f"⏱️ {label} started...")
+    try:
+        yield  # Everything before yield = __enter__, after = __exit__
+    finally:
+        elapsed = time.time() - start
+        print(f"⏱️ {label} finished in {elapsed:.4f}s")
+
+
+with timer("Data processing"):
+    total = sum(range(1_000_000))
+    print(f"Sum: {total}")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>⏱️ Data processing started...
+Sum: 499999500000
+⏱️ Data processing finished in 0.0298s</code></pre>
+                </div>
+
+                <h3>Practical Example: Temporary Directory</h3>
+
+                <pre><code class="language-python">from contextlib import contextmanager
+from pathlib import Path
+import shutil
+
+@contextmanager
+def temp_directory(name="temp_work"):
+    """Create a temporary working directory, clean up when done."""
+    path = Path(name)
+    path.mkdir(exist_ok=True)
+    print(f"📁 Created {path}/")
+    try:
+        yield path
+    finally:
+        shutil.rmtree(path)
+        print(f"🗑️ Cleaned up {path}/")
+
+
+with temp_directory("scratch") as tmp:
+    # Write a temp file
+    (tmp / "data.txt").write_text("temporary data", encoding="utf-8")
+    print(f"Files: {list(tmp.iterdir())}")
+
+# Directory is automatically deleted here
+print(f"Still exists? {Path('scratch').exists()}")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>📁 Created scratch/
+Files: [PosixPath('scratch/data.txt')]
+🗑️ Cleaned up scratch/
+Still exists? False</code></pre>
+                </div>
+
+                <!-- Mermaid: class-based vs generator-based -->
+                <div class="mermaid">
+                    graph TD
+                        A{"Need a<br/>context manager?"} --> B{"Complex state<br/>or reusable?"}
+                        B -->|Yes| C["Class-based<br/>__enter__ / __exit__"]
+                        B -->|No| D["@contextmanager<br/>generator with yield"]
+                        style C fill:#6366f1,color:#fff
+                        style D fill:#10b981,color:#fff
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Exercises -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🏋️ Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 1: Log Analyzer</h3>
+                    <p><strong>Objective:</strong> Practice reading files, processing text, and writing output.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a sample log file with at least 10 lines, mixing INFO, WARNING, and ERROR levels</li>
+                        <li>Read the log file and count occurrences of each level</li>
+                        <li>Extract only the ERROR lines and write them to a separate file</li>
+                        <li>Print a summary with counts and the error filename</li>
+                        <li>Use <code>with</code> statements and <code>pathlib</code> throughout</li>
+                    </ol>
+
+                    <h4>Starter Code:</h4>
+                    <pre><code class="language-python">from pathlib import Path
+from collections import Counter
+
+def create_sample_log(path):
+    """Create a sample log file for testing."""
+    log_lines = [
+        "2024-01-15 10:00:01 INFO  Server started on port 8080",
+        "2024-01-15 10:00:05 INFO  Connected to database",
+        "2024-01-15 10:01:12 WARNING  High memory usage: 85%",
+        "2024-01-15 10:02:30 ERROR  Failed to process request /api/users",
+        "2024-01-15 10:02:31 INFO  Retrying request...",
+        "2024-01-15 10:02:35 ERROR  Retry failed: connection timeout",
+        "2024-01-15 10:03:00 INFO  Request processed successfully",
+        "2024-01-15 10:05:00 WARNING  Disk usage above 90%",
+        "2024-01-15 10:06:22 ERROR  Unhandled exception in /api/orders",
+        "2024-01-15 10:07:00 INFO  Health check passed",
+    ]
+    # TODO: Write log_lines to the file
+    pass
+
+def analyze_log(log_path, error_output_path):
+    """Read a log file, count levels, extract errors."""
+    # TODO: Read the log file
+    # TODO: Count INFO, WARNING, ERROR occurrences
+    # TODO: Write ERROR lines to error_output_path
+    # TODO: Return the counts
+    pass
+
+
+# Main
+log_file = Path("server.log")
+error_file = Path("errors.log")
+
+create_sample_log(log_file)
+counts = analyze_log(log_file, error_file)
+
+print("=== Log Summary ===")
+for level, count in counts.items():
+    print(f"  {level}: {count}")
+print(f"Errors saved to: {error_file}")</code></pre>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>To extract the log level, split each line and look for the third element (index 2). Use a <code>Counter</code> from <code>collections</code> to tally them up. Filter lines where the level is <code>"ERROR"</code>.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">from pathlib import Path
+from collections import Counter
+
+def create_sample_log(path):
+    log_lines = [
+        "2024-01-15 10:00:01 INFO  Server started on port 8080\n",
+        "2024-01-15 10:00:05 INFO  Connected to database\n",
+        "2024-01-15 10:01:12 WARNING  High memory usage: 85%\n",
+        "2024-01-15 10:02:30 ERROR  Failed to process request /api/users\n",
+        "2024-01-15 10:02:31 INFO  Retrying request...\n",
+        "2024-01-15 10:02:35 ERROR  Retry failed: connection timeout\n",
+        "2024-01-15 10:03:00 INFO  Request processed successfully\n",
+        "2024-01-15 10:05:00 WARNING  Disk usage above 90%\n",
+        "2024-01-15 10:06:22 ERROR  Unhandled exception in /api/orders\n",
+        "2024-01-15 10:07:00 INFO  Health check passed\n",
+    ]
+    with open(path, "w", encoding="utf-8") as f:
+        f.writelines(log_lines)
+
+def analyze_log(log_path, error_output_path):
+    counts = Counter()
+    errors = []
+
+    with open(log_path, "r", encoding="utf-8") as f:
+        for line in f:
+            parts = line.split()
+            if len(parts) >= 3:
+                level = parts[2]
+                counts[level] += 1
+                if level == "ERROR":
+                    errors.append(line)
+
+    with open(error_output_path, "w", encoding="utf-8") as f:
+        f.writelines(errors)
+
+    return counts
+
+
+log_file = Path("server.log")
+error_file = Path("errors.log")
+
+create_sample_log(log_file)
+counts = analyze_log(log_file, error_file)
+
+print("=== Log Summary ===")
+for level, count in sorted(counts.items()):
+    print(f"  {level}: {count}")
+print(f"Errors saved to: {error_file}")
+
+# Output:
+#   ERROR: 3
+#   INFO: 5
+#   WARNING: 2
+# Errors saved to: errors.log</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 2: CSV Grade Report</h3>
+                    <p><strong>Objective:</strong> Practice CSV reading, processing, and writing with <code>DictReader</code> and <code>DictWriter</code>.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a CSV file with columns: <code>name</code>, <code>math</code>, <code>science</code>, <code>english</code></li>
+                        <li>Read the CSV and calculate each student's average score</li>
+                        <li>Assign letter grades: A (90+), B (80–89), C (70–79), D (60–69), F (&lt;60)</li>
+                        <li>Write a new CSV with the original data plus <code>average</code> and <code>letter_grade</code> columns</li>
+                        <li>Print a class summary: average of all students, highest scorer, lowest scorer</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>Remember that CSV values are strings — convert to <code>float()</code> before calculating averages. For the letter grade, write a helper function that takes a number and returns the grade string.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">import csv
+from pathlib import Path
+
+def create_sample_grades(path):
+    students = [
+        {"name": "Alice", "math": "95", "science": "88", "english": "92"},
+        {"name": "Bob", "math": "72", "science": "68", "english": "75"},
+        {"name": "Carlos", "math": "88", "science": "91", "english": "85"},
+        {"name": "Dana", "math": "64", "science": "70", "english": "58"},
+        {"name": "Eve", "math": "97", "science": "99", "english": "94"},
+    ]
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["name", "math", "science", "english"])
+        writer.writeheader()
+        writer.writerows(students)
+
+def letter_grade(avg):
+    if avg >= 90: return "A"
+    if avg >= 80: return "B"
+    if avg >= 70: return "C"
+    if avg >= 60: return "D"
+    return "F"
+
+def process_grades(input_path, output_path):
+    results = []
+
+    with open(input_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            scores = [float(row["math"]), float(row["science"]), float(row["english"])]
+            avg = sum(scores) / len(scores)
+            row["average"] = f"{avg:.1f}"
+            row["letter_grade"] = letter_grade(avg)
+            results.append(row)
+
+    fieldnames = ["name", "math", "science", "english", "average", "letter_grade"]
+    with open(output_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(results)
+
+    return results
+
+# Run
+input_csv = Path("grades.csv")
+output_csv = Path("grade_report.csv")
+
+create_sample_grades(input_csv)
+results = process_grades(input_csv, output_csv)
+
+# Summary
+averages = [float(r["average"]) for r in results]
+class_avg = sum(averages) / len(averages)
+
+best = max(results, key=lambda r: float(r["average"]))
+worst = min(results, key=lambda r: float(r["average"]))
+
+print("=== Class Report ===")
+for r in results:
+    print(f"  {r['name']}: {r['average']} ({r['letter_grade']})")
+print(f"\nClass Average: {class_avg:.1f}")
+print(f"Highest: {best['name']} ({best['average']})")
+print(f"Lowest:  {worst['name']} ({worst['average']})")
+print(f"\nFull report saved to: {output_csv}")</code></pre>
+                    </details>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="card quiz-container">
+                    <h3>🎯 Quick Quiz</h3>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 1:</strong> What happens if you open a file with <code>"w"</code> mode that already exists?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="That's 'x' mode (exclusive create), not 'w' mode.">
+                                A) Python raises a <code>FileExistsError</code>
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! Write mode ('w') immediately truncates the file to zero length — all previous content is deleted before you write anything new.">
+                                B) The existing content is erased and replaced
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="That's 'a' (append) mode — 'w' mode starts fresh.">
+                                C) New content is appended to the end
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 2:</strong> What does the <code>with</code> statement guarantee when working with files?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="The with statement doesn't speed up operations — it manages resource cleanup.">
+                                A) The file is read faster
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Context managers can run cleanup even when exceptions occur, but they don't prevent exceptions.">
+                                B) No exceptions can occur inside the block
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! The with statement calls __exit__() when the block ends, which closes the file — even if an exception occurred inside the block. This prevents resource leaks.">
+                                C) The file is properly closed when the block ends, even if an error occurs
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 3:</strong> What's the advantage of <code>csv.DictReader</code> over <code>csv.reader</code>?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="Both readers process the same CSV format — the difference is in how you access each row.">
+                                A) It can read more CSV formats
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! DictReader gives you rows as dictionaries keyed by the header names, so you write row['name'] instead of row[0]. This makes code more readable and resilient to column reordering.">
+                                B) You access columns by name instead of index, making code more readable
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Both are standard library — DictReader is just a convenience wrapper.">
+                                C) It's a third-party library with more features
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Best Practices -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>📏 Best Practices</h2>
+
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li><strong>Always use <code>with</code> statements</strong> for file operations — no exceptions</li>
+                    <li><strong>Always specify <code>encoding="utf-8"</code></strong> — don't rely on system defaults</li>
+                    <li><strong>Use <code>pathlib</code></strong> for path manipulation — it's cleaner than string concatenation</li>
+                    <li><strong>Use <code>csv.DictReader</code></strong> over <code>csv.reader</code> when you have headers — named access is more maintainable</li>
+                    <li><strong>Iterate over large files line by line</strong> instead of using <code>.read()</code> — keeps memory usage constant</li>
+                </ul>
+
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li><strong>Don't use <code>"w"</code> mode without thinking</strong> — you'll erase the file. Consider <code>"a"</code> or <code>"x"</code> when appropriate.</li>
+                    <li><strong>Don't parse CSV by splitting on commas</strong> — values can contain commas inside quotes. Use the <code>csv</code> module.</li>
+                    <li><strong>Don't suppress exceptions in <code>__exit__</code></strong> unless you have a very good reason (return <code>False</code> by default)</li>
+                    <li><strong>Don't hardcode absolute paths</strong> — use <code>pathlib</code> and relative paths for portability</li>
+                </ul>
+
+                <h3>💡 Pro Tips</h3>
+                <ul>
+                    <li><code>Path.read_text()</code> and <code>Path.write_text()</code> are one-liners for simple read/write — great for config files and small data</li>
+                    <li>For JSON files, combine <code>open()</code> with <code>json.load()</code> / <code>json.dump()</code> — we'll cover this in a later lesson</li>
+                    <li>The <code>@contextmanager</code> decorator is usually enough for simple context managers. Use the class-based approach when you need to store state or reuse the manager</li>
+                    <li><code>tempfile.NamedTemporaryFile()</code> and <code>tempfile.TemporaryDirectory()</code> from the standard library are production-ready context managers for temporary resources</li>
+                </ul>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Summary -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <div class="card card-success">
+                    <h3>🎉 Key Takeaways</h3>
+                    <ul>
+                        <li><strong><code>open()</code></strong> returns a file object — read with <code>.read()</code>, <code>.readline()</code>, <code>.readlines()</code>, or iteration</li>
+                        <li><strong>File modes:</strong> <code>"r"</code> (read), <code>"w"</code> (write/overwrite), <code>"a"</code> (append), <code>"x"</code> (exclusive create)</li>
+                        <li><strong>The <code>with</code> statement</strong> guarantees cleanup — use it for every <code>open()</code> call</li>
+                        <li><strong><code>csv</code> module:</strong> <code>DictReader</code>/<code>DictWriter</code> for named-column access; always pass <code>newline=""</code></li>
+                        <li><strong><code>pathlib.Path</code></strong> is the modern way to handle file paths cross-platform</li>
+                        <li><strong>Custom context managers:</strong> class-based (<code>__enter__</code>/<code>__exit__</code>) or generator-based (<code>@contextmanager</code>)</li>
+                    </ul>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Code Pattern</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Read entire file</td>
+                                <td><code>with open(p, "r") as f: text = f.read()</code></td>
+                            </tr>
+                            <tr>
+                                <td>Read line by line</td>
+                                <td><code>with open(p) as f: for line in f: ...</code></td>
+                            </tr>
+                            <tr>
+                                <td>Write file</td>
+                                <td><code>with open(p, "w") as f: f.write(text)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Append to file</td>
+                                <td><code>with open(p, "a") as f: f.write(text)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Read CSV (dict)</td>
+                                <td><code>csv.DictReader(f)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Write CSV (dict)</td>
+                                <td><code>csv.DictWriter(f, fieldnames=[...])</code></td>
+                            </tr>
+                            <tr>
+                                <td>Join paths</td>
+                                <td><code>Path("dir") / "file.txt"</code></td>
+                            </tr>
+                            <tr>
+                                <td>Quick read</td>
+                                <td><code>Path("f.txt").read_text(encoding="utf-8")</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files" target="_blank" rel="noopener">Python Docs — Reading &amp; Writing Files</a></li>
+                    <li><a href="https://docs.python.org/3/library/csv.html" target="_blank" rel="noopener">Python Docs — csv Module</a></li>
+                    <li><a href="https://docs.python.org/3/library/pathlib.html" target="_blank" rel="noopener">Python Docs — pathlib</a></li>
+                    <li><a href="https://docs.python.org/3/library/contextlib.html" target="_blank" rel="noopener">Python Docs — contextlib</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll dive into <strong>Error Handling in Depth</strong> — custom exception hierarchies, the full <code>try</code>/<code>except</code>/<code>else</code>/<code>finally</code> pattern, and how to use Python's <code>logging</code> module instead of <code>print()</code> for debugging.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎉 Level Up!</h3>
+                    <p>Your programs can now read data from the outside world, process it, and write results back to disk. Combined with OOP from Module 1, you're building real tools — not just exercises.</p>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_03.html" class="prev-lesson">← Previous: Magic Methods &amp; Operator Overloading</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_05.html" class="next-lesson">Next: Error Handling in Depth →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

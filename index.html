@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Take your Python skills to the next level with OOP, file I/O, regex, generators, APIs, databases, and a capstone project.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Intermediate Python - Home</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="#introduction">Introduction</a>
+                <a href="#modules">Modules</a>
+                <a href="#prerequisites">Prerequisites</a>
+                <a href="#resources">Resources</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li aria-current="page">Home</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Hero Section -->
+            <header>
+                <h1>🐍 Intermediate Python</h1>
+                <p class="lead">Level up your Python skills — master OOP, work with files and APIs, write Pythonic code, and build real-world applications.</p>
+            </header>
+
+            <!-- Overall Progress -->
+            <div id="overall-progress" class="card">
+                <!-- Progress will be inserted by JavaScript -->
+            </div>
+
+            <!-- Hero SVG — Course Journey Map -->
+            <div class="card" style="text-align: center; overflow: hidden;">
+                <svg viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Course journey from Python fundamentals to real-world applications" style="max-width: 100%; height: auto;">
+                    <!-- Track -->
+                    <path d="M 60 110 Q 200 30, 300 110 Q 400 190, 540 110 Q 620 60, 740 110" fill="none" stroke="var(--border-color, #e2e8f0)" stroke-width="4" stroke-dasharray="12 6"/>
+
+                    <!-- Milestone 1: Start -->
+                    <circle cx="60" cy="110" r="28" fill="var(--accent-color, #6366f1)" opacity="0.9"/>
+                    <text x="60" y="116" text-anchor="middle" font-size="22">🚀</text>
+                    <text x="60" y="160" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">Start</text>
+
+                    <!-- Milestone 2: OOP -->
+                    <circle cx="220" cy="55" r="28" fill="#3b82f6" opacity="0.9"/>
+                    <text x="220" y="61" text-anchor="middle" font-size="22">🏗️</text>
+                    <text x="220" y="20" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">OOP</text>
+
+                    <!-- Milestone 3: Data -->
+                    <circle cx="400" cy="160" r="28" fill="#10b981" opacity="0.9"/>
+                    <text x="400" y="166" text-anchor="middle" font-size="22">📂</text>
+                    <text x="400" y="205" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">Data</text>
+
+                    <!-- Milestone 4: Pythonic -->
+                    <circle cx="570" cy="85" r="28" fill="#f59e0b" opacity="0.9"/>
+                    <text x="570" y="91" text-anchor="middle" font-size="22">⚡</text>
+                    <text x="570" y="48" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">Pythonic</text>
+
+                    <!-- Milestone 5: Capstone -->
+                    <circle cx="740" cy="110" r="28" fill="#ef4444" opacity="0.9"/>
+                    <text x="740" y="116" text-anchor="middle" font-size="22">🏆</text>
+                    <text x="740" y="160" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-weight="bold">Capstone</text>
+                </svg>
+            </div>
+
+            <!-- Introduction Section -->
+            <section id="introduction" class="card">
+                <h2>📚 About This Course</h2>
+                <p>You've learned the basics — now it's time to write Python like a professional. This intermediate course builds directly on your foundation, introducing powerful concepts like object-oriented programming, file handling, regular expressions, generators, APIs, and databases.</p>
+                <p>By the end of this course, you'll be comfortable tackling real-world problems: building applications that talk to web services, store data in databases, and are structured with clean, maintainable code.</p>
+
+                <h3>🎯 What You'll Learn</h3>
+                <ul>
+                    <li>Design and build programs using classes, inheritance, and polymorphism</li>
+                    <li>Read and write files, handle errors gracefully, and parse text with regex</li>
+                    <li>Write elegant Python with comprehensions, generators, and itertools</li>
+                    <li>Manage project dependencies with virtual environments and pip</li>
+                    <li>Consume REST APIs and work with JSON data</li>
+                    <li>Store and query data using SQLite databases</li>
+                    <li>Build a complete CLI Task Manager as a capstone project</li>
+                </ul>
+
+                <h3>🧑‍💻 Who This Course Is For</h3>
+                <ul>
+                    <li>Python beginners ready to move beyond the basics</li>
+                    <li>Developers who know syntax but want to write better, more Pythonic code</li>
+                    <li>Anyone who completed the <a href="https://rays-home.netlify.app/">Intro to Python</a> course (or equivalent)</li>
+                    <li>Self-learners preparing for real-world Python projects or technical interviews</li>
+                </ul>
+            </section>
+
+            <!-- Course Stats SVG -->
+            <section class="card" style="text-align: center; overflow: hidden;">
+                <h2>📊 Course at a Glance</h2>
+                <svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Course statistics: 12 lessons, 4 modules, 30+ hours, capstone project" style="max-width: 100%; height: auto;">
+                    <!-- Stat 1: Lessons -->
+                    <rect x="10" y="10" width="130" height="120" rx="12" fill="#3b82f6" opacity="0.9"/>
+                    <text x="75" y="55" text-anchor="middle" fill="white" font-size="32" font-weight="bold">12</text>
+                    <text x="75" y="80" text-anchor="middle" fill="white" font-size="14" opacity="0.9">Lessons</text>
+                    <text x="75" y="110" text-anchor="middle" font-size="26">📝</text>
+
+                    <!-- Stat 2: Modules -->
+                    <rect x="150" y="10" width="130" height="120" rx="12" fill="#10b981" opacity="0.9"/>
+                    <text x="215" y="55" text-anchor="middle" fill="white" font-size="32" font-weight="bold">4</text>
+                    <text x="215" y="80" text-anchor="middle" fill="white" font-size="14" opacity="0.9">Modules</text>
+                    <text x="215" y="110" text-anchor="middle" font-size="26">📦</text>
+
+                    <!-- Stat 3: Hours -->
+                    <rect x="290" y="10" width="130" height="120" rx="12" fill="#f59e0b" opacity="0.9"/>
+                    <text x="355" y="55" text-anchor="middle" fill="white" font-size="32" font-weight="bold">30+</text>
+                    <text x="355" y="80" text-anchor="middle" fill="white" font-size="14" opacity="0.9">Hours</text>
+                    <text x="355" y="110" text-anchor="middle" font-size="26">⏱️</text>
+
+                    <!-- Stat 4: Capstone -->
+                    <rect x="430" y="10" width="130" height="120" rx="12" fill="#ef4444" opacity="0.9"/>
+                    <text x="495" y="55" text-anchor="middle" fill="white" font-size="32" font-weight="bold">1</text>
+                    <text x="495" y="80" text-anchor="middle" fill="white" font-size="14" opacity="0.9">Capstone</text>
+                    <text x="495" y="110" text-anchor="middle" font-size="26">🚀</text>
+
+                    <!-- Stat 5: Level -->
+                    <rect x="570" y="10" width="130" height="120" rx="12" fill="var(--accent-color, #6366f1)" opacity="0.9"/>
+                    <text x="635" y="55" text-anchor="middle" fill="white" font-size="26" font-weight="bold">Level</text>
+                    <text x="635" y="80" text-anchor="middle" fill="white" font-size="14" opacity="0.9">Intermediate</text>
+                    <text x="635" y="110" text-anchor="middle" font-size="26">⚡</text>
+                </svg>
+            </section>
+
+            <!-- Course Modules/Lessons -->
+            <section id="modules">
+                <h2>📖 Course Modules</h2>
+
+                <!-- Module 1: Object-Oriented Programming -->
+                <div class="card lesson-card">
+                    <h3>🏗️ Module 1: Object-Oriented Programming</h3>
+                    <p>Master classes, inheritance, polymorphism, and magic methods to write clean, organized, reusable code.</p>
+                    <ul>
+                        <li><a href="lesson_01.html" class="lesson-link">Lesson 1: Classes &amp; Objects</a> <small>— 60 min</small></li>
+                        <li><a href="lesson_02.html" class="lesson-link">Lesson 2: Inheritance &amp; Polymorphism</a> <small>— 60 min</small></li>
+                        <li><a href="lesson_03.html" class="lesson-link">Lesson 3: Magic Methods &amp; Operator Overloading</a> <small>— 55 min</small></li>
+                    </ul>
+                </div>
+
+                <!-- Module 2: Working with Data -->
+                <div class="card lesson-card">
+                    <h3>📂 Module 2: Working with Data</h3>
+                    <p>Handle files, errors, and text patterns like a pro with context managers, custom exceptions, and regular expressions.</p>
+                    <ul>
+                        <li><a href="lesson_04.html" class="lesson-link">Lesson 4: File I/O &amp; Context Managers</a> <small>— 55 min</small></li>
+                        <li><a href="lesson_05.html" class="lesson-link">Lesson 5: Error Handling in Depth</a> <small>— 55 min</small></li>
+                        <li><a href="lesson_06.html" class="lesson-link">Lesson 6: Regular Expressions</a> <small>— 60 min</small></li>
+                    </ul>
+                </div>
+
+                <!-- Module 3: Pythonic Code & Performance -->
+                <div class="card lesson-card">
+                    <h3>⚡ Module 3: Pythonic Code &amp; Performance</h3>
+                    <p>Write elegant, efficient Python with comprehensions, generators, itertools, and proper project structure.</p>
+                    <ul>
+                        <li><a href="lesson_07.html" class="lesson-link">Lesson 7: Comprehensions &amp; Generators</a> <small>— 55 min</small></li>
+                        <li><a href="lesson_08.html" class="lesson-link">Lesson 8: Itertools &amp; Functional Patterns</a> <small>— 55 min</small></li>
+                        <li><a href="lesson_09.html" class="lesson-link">Lesson 9: Virtual Environments &amp; Package Management</a> <small>— 45 min</small></li>
+                    </ul>
+                </div>
+
+                <!-- Module 4: Real-World Applications -->
+                <div class="card lesson-card">
+                    <h3>🌐 Module 4: Real-World Applications</h3>
+                    <p>Connect Python to the outside world with APIs, databases, and a complete capstone project.</p>
+                    <ul>
+                        <li><a href="lesson_10.html" class="lesson-link">Lesson 10: Working with APIs</a> <small>— 60 min</small></li>
+                        <li><a href="lesson_11.html" class="lesson-link">Lesson 11: Database Basics with SQLite</a> <small>— 60 min</small></li>
+                        <li><a href="lesson_12.html" class="lesson-link">Lesson 12: Capstone — CLI Task Manager</a> <small>— 90 min</small></li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- How to Use This Course -->
+            <section class="card">
+                <h2>💡 How to Use This Course</h2>
+                <ol>
+                    <li><strong>Go in Order:</strong> Each lesson builds on the previous ones — concepts layer on top of each other</li>
+                    <li><strong>Code Along:</strong> Type every example yourself — reading code is not the same as writing it</li>
+                    <li><strong>Do the Exercises:</strong> The exercises are where the real learning happens</li>
+                    <li><strong>Experiment:</strong> Modify examples, break things on purpose, and explore edge cases</li>
+                    <li><strong>Build the Capstone:</strong> The final project ties everything together — don't skip it</li>
+                </ol>
+            </section>
+
+            <!-- Prerequisites Section -->
+            <section id="prerequisites" class="card">
+                <h2>✅ Prerequisites</h2>
+                <p>Before starting this course, you should be comfortable with:</p>
+                <ul>
+                    <li>Variables, data types, and basic operators</li>
+                    <li>Control flow: <code>if</code>/<code>elif</code>/<code>else</code>, <code>for</code> and <code>while</code> loops</li>
+                    <li>Functions: defining, calling, parameters, and return values</li>
+                    <li>Data structures: lists and dictionaries</li>
+                    <li>Basic string manipulation and f-strings</li>
+                </ul>
+                <p>If any of those feel shaky, review the <strong>Introduction to Programming with Python</strong> course first.</p>
+
+                <h3>🛠️ Required Software</h3>
+                <ul>
+                    <li><strong>Python 3.10+</strong> — free from <a href="https://python.org" target="_blank" rel="noopener">python.org</a></li>
+                    <li><strong>VS Code</strong> (recommended) or any code editor with Python support</li>
+                    <li><strong>A terminal</strong> — Command Prompt, PowerShell, Terminal, or WSL</li>
+                    <li><strong>pip</strong> — comes bundled with Python (we'll use it starting Lesson 9)</li>
+                </ul>
+            </section>
+
+            <!-- Resources Section -->
+            <section id="resources" class="card">
+                <h2>📚 Additional Resources</h2>
+
+                <h3>Recommended Reading</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">The Official Python Tutorial</a> — especially chapters 9+ (Classes, Standard Library)</li>
+                    <li><a href="https://realpython.com/" target="_blank" rel="noopener">Real Python</a> — excellent intermediate tutorials and guides</li>
+                    <li><a href="https://docs.python.org/3/library/" target="_blank" rel="noopener">Python Standard Library</a> — your reference for built-in modules</li>
+                </ul>
+
+                <h3>Useful Tools</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/" target="_blank" rel="noopener">Python Official Documentation</a></li>
+                    <li><a href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor</a> — visualize object references and execution flow</li>
+                    <li><a href="https://regex101.com/" target="_blank" rel="noopener">Regex101</a> — interactive regex tester (great for Lesson 6)</li>
+                    <li><a href="https://sqlitebrowser.org/" target="_blank" rel="noopener">DB Browser for SQLite</a> — GUI for exploring databases (great for Lesson 11)</li>
+                </ul>
+
+                <h3>🎯 Learning Outcomes</h3>
+                <p>By the end of this course, you will be able to:</p>
+                <ul>
+                    <li>Design object-oriented programs with classes, inheritance, and polymorphism</li>
+                    <li>Read/write files and handle errors with custom exceptions</li>
+                    <li>Parse and transform text using regular expressions</li>
+                    <li>Write efficient, Pythonic code with generators and comprehensions</li>
+                    <li>Manage dependencies with virtual environments and pip</li>
+                    <li>Consume REST APIs and process JSON responses</li>
+                    <li>Build data-backed applications with SQLite</li>
+                    <li>Structure, test, and ship a complete Python project</li>
+                </ul>
+            </section>
+
+            <!-- Search Section -->
+            <section class="card">
+                <h2>🔍 Search Course Content</h2>
+                <div style="position: relative;">
+                    <input type="text" id="search-input" placeholder="Search lessons, topics, or keywords..."
+                           aria-label="Search course content">
+                    <div id="search-results" style="display: none; position: absolute; top: 100%; left: 0; right: 0;"></div>
+                </div>
+            </section>
+
+            <!-- CTA -->
+            <section class="card card-accent" style="text-align: center; padding: 2rem;">
+                <h2>🎉 Ready to Level Up Your Python?</h2>
+                <p style="font-size: 1.1rem; margin: 1rem 0;">You already know the basics — now it's time to write Python like a pro.</p>
+                <p><a href="lesson_01.html" class="lesson-link" style="font-size: 1.2rem; font-weight: bold;">Start with Classes &amp; Objects 🚀</a></p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>

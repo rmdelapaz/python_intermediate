@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn Python regular expressions with the re module — pattern matching, search, match, findall, sub, groups, and real-world text parsing — Intermediate Python Lesson 6.">
+    <meta name="author" content="Ray De La Paz">
+    <title>Regular Expressions - Intermediate Python</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Mermaid — initialized by course-enhancements.js for theme awareness -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        window.__mermaid = mermaid;
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: isDark ? 'dark' : 'default',
+            themeVariables: isDark
+                ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+                : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <!-- Progress indicator -->
+    <div class="progress-indicator" role="progressbar" aria-label="Page scroll progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🐍 Intermediate Python</a>
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#modules">All Modules</a>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#modules">Module 2</a></li>
+            <li aria-current="page">Lesson 6: Regular Expressions</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="container">
+            <!-- Lesson Header -->
+            <header>
+                <h1>🔍 Lesson 6: Regular Expressions</h1>
+                <p class="lead">Master Python's <code>re</code> module — write patterns that search, match, extract, and transform text with surgical precision.</p>
+
+                <div class="card card-info">
+                    <h2>🎯 Learning Objectives</h2>
+                    <p>By the end of this lesson, you will be able to:</p>
+                    <ul>
+                        <li>Write regular expression patterns using character classes, quantifiers, and anchors</li>
+                        <li>Use <code>re.search()</code>, <code>re.match()</code>, <code>re.findall()</code>, and <code>re.sub()</code></li>
+                        <li>Extract structured data from text using capturing groups</li>
+                        <li>Compile patterns for reuse and performance</li>
+                        <li>Apply regex to real-world tasks: validation, parsing, and text transformation</li>
+                    </ul>
+                    <p><strong>Estimated Time:</strong> 60 minutes</p>
+                    <p><strong>Project:</strong> Build a log file parser that extracts timestamps, levels, and messages using regex</p>
+                </div>
+            </header>
+
+            <!-- Table of Contents -->
+            <details class="card toc-card" open>
+                <summary>
+                    <h2 style="display: inline; margin: 0;">📑 In This Lesson</h2>
+                </summary>
+                <nav aria-label="Table of Contents">
+                    <ol>
+                        <li><a href="#section1" class="toc-link">What Are Regular Expressions?</a></li>
+                        <li><a href="#section2" class="toc-link">Basic Pattern Syntax</a></li>
+                        <li><a href="#section3" class="toc-link">The <code>re</code> Module Functions</a></li>
+                        <li><a href="#section4" class="toc-link">Character Classes</a></li>
+                        <li><a href="#section5" class="toc-link">Quantifiers</a></li>
+                        <li><a href="#section6" class="toc-link">Anchors &amp; Boundaries</a></li>
+                        <li><a href="#section7" class="toc-link">Groups &amp; Capturing</a></li>
+                        <li><a href="#section8" class="toc-link">Search &amp; Replace with <code>re.sub()</code></a></li>
+                        <li><a href="#section9" class="toc-link">Compiling Patterns</a></li>
+                        <li><a href="#section10" class="toc-link">Real-World Examples</a></li>
+                        <li><a href="#section11" class="toc-link">Hands-on Exercises</a></li>
+                        <li><a href="#section12" class="toc-link">Best Practices</a></li>
+                        <li><a href="#section13" class="toc-link">Summary</a></li>
+                    </ol>
+                </nav>
+            </details>
+
+            <!-- ============================================================ -->
+            <!-- Section 1: What Are Regular Expressions? -->
+            <!-- ============================================================ -->
+            <section id="section1" class="lesson-section">
+                <h2>🤔 What Are Regular Expressions?</h2>
+
+                <p>A <strong>regular expression</strong> (regex) is a mini-language for describing text patterns. Instead of searching for an exact string like <code>"hello"</code>, you can describe a <em>shape</em> — "a word starting with a capital letter followed by digits" or "an email address" or "a date in YYYY-MM-DD format".</p>
+
+                <p>Regex is used everywhere: form validation, log parsing, data extraction, search-and-replace, syntax highlighting, and URL routing. Every programming language supports it, and mastering it in Python transfers directly.</p>
+
+                <div class="card card-accent">
+                    <h4>📖 Key Terms</h4>
+                    <p><strong>Pattern:</strong> The regex string that describes what you're looking for (e.g., <code>r"\d{3}-\d{4}"</code>).</p>
+                    <p><strong>Match:</strong> A successful result — the pattern was found in the text.</p>
+                    <p><strong>Raw string (<code>r"..."</code>):</strong> A Python string where backslashes are treated literally — essential for regex because patterns use lots of <code>\</code> characters.</p>
+                    <p><strong>Capture group:</strong> Parentheses in a pattern that extract specific parts of a match.</p>
+                </div>
+
+                <h3>Why Raw Strings?</h3>
+
+                <p>In normal Python strings, <code>\n</code> means newline and <code>\t</code> means tab. But in regex, <code>\d</code> means "any digit" and <code>\b</code> means "word boundary." Without raw strings, you'd have to double every backslash:</p>
+
+                <pre><code class="language-python"># Without raw string — messy and error-prone
+pattern = "\\d{3}-\\d{4}"
+
+# With raw string — clean and readable
+pattern = r"\d{3}-\d{4}"
+
+# Both produce the same pattern, but r"..." is the convention</code></pre>
+
+                <div class="card card-success">
+                    <h4>✅ Rule of Thumb</h4>
+                    <p>Always use <strong>raw strings</strong> (<code>r"..."</code>) for regex patterns. It's a universal Python convention and prevents subtle backslash bugs.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 2: Basic Pattern Syntax -->
+            <!-- ============================================================ -->
+            <section id="section2" class="lesson-section">
+                <h2>🧩 Basic Pattern Syntax</h2>
+
+                <p>Most characters in a pattern match themselves literally. The power comes from <strong>metacharacters</strong> — characters with special meaning:</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metacharacter</th>
+                                <th>Meaning</th>
+                                <th>Example</th>
+                                <th>Matches</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>.</code></td>
+                                <td>Any character (except newline)</td>
+                                <td><code>c.t</code></td>
+                                <td>cat, cot, c9t, c!t</td>
+                            </tr>
+                            <tr>
+                                <td><code>\d</code></td>
+                                <td>Any digit (0–9)</td>
+                                <td><code>\d\d</code></td>
+                                <td>42, 07, 99</td>
+                            </tr>
+                            <tr>
+                                <td><code>\D</code></td>
+                                <td>Any non-digit</td>
+                                <td><code>\D\D</code></td>
+                                <td>AB, hi, !@</td>
+                            </tr>
+                            <tr>
+                                <td><code>\w</code></td>
+                                <td>Word character (letter, digit, <code>_</code>)</td>
+                                <td><code>\w+</code></td>
+                                <td>hello, var_1, Python3</td>
+                            </tr>
+                            <tr>
+                                <td><code>\W</code></td>
+                                <td>Non-word character</td>
+                                <td><code>\W</code></td>
+                                <td>spaces, punctuation</td>
+                            </tr>
+                            <tr>
+                                <td><code>\s</code></td>
+                                <td>Whitespace (space, tab, newline)</td>
+                                <td><code>\s+</code></td>
+                                <td>one or more spaces</td>
+                            </tr>
+                            <tr>
+                                <td><code>\S</code></td>
+                                <td>Non-whitespace</td>
+                                <td><code>\S+</code></td>
+                                <td>any "word" without spaces</td>
+                            </tr>
+                            <tr>
+                                <td><code>\</code></td>
+                                <td>Escape a metacharacter</td>
+                                <td><code>\.</code></td>
+                                <td>literal dot</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <pre><code class="language-python">import re
+
+# . matches any character
+print(re.findall(r"c.t", "cat cot cut c t c9t"))
+# ['cat', 'cot', 'cut', 'c t', 'c9t']
+
+# \d matches digits
+print(re.findall(r"\d+", "Order #1234 has 5 items worth $67.89"))
+# ['1234', '5', '67', '89']
+
+# \w+ matches word characters
+print(re.findall(r"\w+", "Hello, World! Python_3 is great."))
+# ['Hello', 'World', 'Python_3', 'is', 'great']
+
+# Escaping: \. matches a literal dot
+print(re.findall(r"\d+\.\d+", "Price: $12.99 and $3.50"))
+# ['12.99', '3.50']</code></pre>
+
+                <!-- SVG: Pattern anatomy -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 620 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anatomy of a regex pattern: r'\d{3}-\d{4}' matches 3 digits, a hyphen, then 4 digits" style="max-width: 100%; height: auto;">
+                        <!-- Pattern display -->
+                        <rect x="60" y="10" width="500" height="38" rx="6" fill="var(--card-bg, #ffffff)" stroke="var(--border-color, #e2e8f0)" stroke-width="1.5"/>
+                        <text x="310" y="36" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="18" font-family="monospace" font-weight="bold">r"\d{3}-\d{4}"</text>
+
+                        <!-- Bracket: \d{3} -->
+                        <line x1="130" y1="56" x2="130" y2="72" stroke="#3b82f6" stroke-width="2"/>
+                        <line x1="130" y1="72" x2="250" y2="72" stroke="#3b82f6" stroke-width="2"/>
+                        <line x1="250" y1="56" x2="250" y2="72" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="190" y="92" text-anchor="middle" fill="#3b82f6" font-size="12" font-weight="bold">\d{3}</text>
+                        <text x="190" y="108" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Exactly 3 digits</text>
+
+                        <!-- Bracket: - -->
+                        <line x1="280" y1="56" x2="280" y2="72" stroke="#10b981" stroke-width="2"/>
+                        <line x1="280" y1="72" x2="330" y2="72" stroke="#10b981" stroke-width="2"/>
+                        <line x1="330" y1="56" x2="330" y2="72" stroke="#10b981" stroke-width="2"/>
+                        <text x="305" y="92" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">-</text>
+                        <text x="305" y="108" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Literal hyphen</text>
+
+                        <!-- Bracket: \d{4} -->
+                        <line x1="355" y1="56" x2="355" y2="72" stroke="#f59e0b" stroke-width="2"/>
+                        <line x1="355" y1="72" x2="485" y2="72" stroke="#f59e0b" stroke-width="2"/>
+                        <line x1="485" y1="56" x2="485" y2="72" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="420" y="92" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="bold">\d{4}</text>
+                        <text x="420" y="108" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11">Exactly 4 digits</text>
+
+                        <!-- Match example -->
+                        <text x="310" y="140" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12">Matches: <tspan font-family="monospace" font-weight="bold">555-1234</tspan>, <tspan font-family="monospace" font-weight="bold">800-5678</tspan></text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 3: The re Module Functions -->
+            <!-- ============================================================ -->
+            <section id="section3" class="lesson-section">
+                <h2>🛠️ The <code>re</code> Module Functions</h2>
+
+                <p>Python's <code>re</code> module provides several functions for working with patterns. Here are the most important ones:</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Function</th>
+                                <th>Returns</th>
+                                <th>Use For</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>re.search(pattern, string)</code></td>
+                                <td>First match (or <code>None</code>)</td>
+                                <td>Find a pattern anywhere in text</td>
+                            </tr>
+                            <tr>
+                                <td><code>re.match(pattern, string)</code></td>
+                                <td>Match at start only (or <code>None</code>)</td>
+                                <td>Check if text starts with a pattern</td>
+                            </tr>
+                            <tr>
+                                <td><code>re.fullmatch(pattern, string)</code></td>
+                                <td>Match entire string (or <code>None</code>)</td>
+                                <td>Validate that a string matches exactly</td>
+                            </tr>
+                            <tr>
+                                <td><code>re.findall(pattern, string)</code></td>
+                                <td>List of all matches</td>
+                                <td>Extract every occurrence</td>
+                            </tr>
+                            <tr>
+                                <td><code>re.finditer(pattern, string)</code></td>
+                                <td>Iterator of match objects</td>
+                                <td>Extract matches with position info</td>
+                            </tr>
+                            <tr>
+                                <td><code>re.sub(pattern, repl, string)</code></td>
+                                <td>New string with replacements</td>
+                                <td>Search and replace</td>
+                            </tr>
+                            <tr>
+                                <td><code>re.split(pattern, string)</code></td>
+                                <td>List of substrings</td>
+                                <td>Split on a pattern instead of fixed string</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3><code>re.search()</code> — Find First Match</h3>
+
+                <pre><code class="language-python">import re
+
+text = "My phone is 555-1234 and office is 555-5678"
+
+match = re.search(r"\d{3}-\d{4}", text)
+
+if match:
+    print(f"Found: {match.group()}")   # '555-1234'
+    print(f"Start: {match.start()}")    # 13
+    print(f"End:   {match.end()}")      # 21
+    print(f"Span:  {match.span()}")     # (13, 21)
+else:
+    print("No match found")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Found: 555-1234
+Start: 13
+End:   21
+Span:  (13, 21)</code></pre>
+                </div>
+
+                <h3><code>re.match()</code> vs <code>re.search()</code></h3>
+
+                <pre><code class="language-python">import re
+
+text = "Error: file not found"
+
+# re.match() — only checks the BEGINNING of the string
+print(re.match(r"Error", text))    # &lt;re.Match object; ...&gt;
+print(re.match(r"file", text))     # None (not at start)
+
+# re.search() — checks ANYWHERE in the string
+print(re.search(r"file", text))    # &lt;re.Match object; ...&gt;</code></pre>
+
+                <div class="card card-warning">
+                    <h4>⚠️ Common Gotcha</h4>
+                    <p><code>re.match()</code> only matches at the <strong>beginning</strong> of the string — not the beginning of each line. Most of the time, you want <code>re.search()</code> instead. Use <code>re.match()</code> when you're specifically validating that a string <em>starts with</em> a pattern.</p>
+                </div>
+
+                <h3><code>re.findall()</code> — Get All Matches</h3>
+
+                <pre><code class="language-python">import re
+
+text = "Prices: $12.99, $3.50, $149.00, and $0.99"
+
+prices = re.findall(r"\$\d+\.\d{2}", text)
+print(prices)
+# ['$12.99', '$3.50', '$149.00', '$0.99']
+
+# Convert to floats
+amounts = [float(p.replace("$", "")) for p in prices]
+print(f"Total: ${sum(amounts):.2f}")
+# Total: $166.48</code></pre>
+
+                <h3><code>re.split()</code> — Split on a Pattern</h3>
+
+                <pre><code class="language-python">import re
+
+# Split on any combination of comma, semicolon, or whitespace
+text = "apple, banana;cherry  date;;elderberry"
+items = re.split(r"[,;\s]+", text)
+print(items)
+# ['apple', 'banana', 'cherry', 'date', 'elderberry']
+
+# Compare with str.split() — can only split on one fixed string
+print(text.split(","))  # Less flexible
+# ['apple', ' banana;cherry  date;;elderberry']</code></pre>
+
+                <!-- Mermaid: re function decision tree -->
+                <div class="mermaid">
+                    graph TD
+                        A{"What do you<br/>need?"} --> B["Find first occurrence"]
+                        A --> C["Find ALL occurrences"]
+                        A --> D["Check if string<br/>starts with pattern"]
+                        A --> E["Validate entire string"]
+                        A --> F["Replace matches"]
+                        B --> B2["re.search()"]
+                        C --> C2["re.findall()"]
+                        D --> D2["re.match()"]
+                        E --> E2["re.fullmatch()"]
+                        F --> F2["re.sub()"]
+                        style B2 fill:#3b82f6,color:#fff
+                        style C2 fill:#10b981,color:#fff
+                        style D2 fill:#6366f1,color:#fff
+                        style E2 fill:#f59e0b,color:#fff
+                        style F2 fill:#ef4444,color:#fff
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 4: Character Classes -->
+            <!-- ============================================================ -->
+            <section id="section4" class="lesson-section">
+                <h2>📦 Character Classes</h2>
+
+                <p>Square brackets <code>[...]</code> define a <strong>character class</strong> — a set of characters that can match at a single position:</p>
+
+                <pre><code class="language-python">import re
+
+# [aeiou] matches any single vowel
+print(re.findall(r"[aeiou]", "Hello World"))
+# ['e', 'o', 'o']
+
+# [A-Z] matches any uppercase letter (range)
+print(re.findall(r"[A-Z]", "Hello World"))
+# ['H', 'W']
+
+# [0-9a-fA-F] matches any hex digit
+print(re.findall(r"[0-9a-fA-F]+", "Color: #FF5733 and #1a2b3c"))
+# ['FF5733', '1a2b3c']
+
+# [^...] means NOT these characters (negation)
+print(re.findall(r"[^0-9\s]+", "abc 123 def 456"))
+# ['abc', 'def']</code></pre>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Meaning</th>
+                                <th>Equivalent</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>[abc]</code></td>
+                                <td>a, b, or c</td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><code>[a-z]</code></td>
+                                <td>Any lowercase letter</td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><code>[A-Za-z]</code></td>
+                                <td>Any letter</td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><code>[0-9]</code></td>
+                                <td>Any digit</td>
+                                <td><code>\d</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>[^abc]</code></td>
+                                <td>Any character except a, b, c</td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><code>[a-zA-Z0-9_]</code></td>
+                                <td>Any word character</td>
+                                <td><code>\w</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card card-info">
+                    <h4>🧠 Special Characters Inside <code>[...]</code></h4>
+                    <p>Most metacharacters lose their special meaning inside brackets. A literal <code>.</code> inside <code>[.]</code> matches a dot — no escaping needed. To include a literal <code>]</code>, put it first: <code>[]]</code>. To include a literal <code>-</code>, put it first or last: <code>[-abc]</code> or <code>[abc-]</code>. To include <code>^</code> as a literal, don't put it first: <code>[a^b]</code>.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 5: Quantifiers -->
+            <!-- ============================================================ -->
+            <section id="section5" class="lesson-section">
+                <h2>🔢 Quantifiers</h2>
+
+                <p>Quantifiers control <strong>how many times</strong> the preceding element must appear:</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Quantifier</th>
+                                <th>Meaning</th>
+                                <th>Example</th>
+                                <th>Matches</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>*</code></td>
+                                <td>0 or more</td>
+                                <td><code>ab*c</code></td>
+                                <td>ac, abc, abbc, abbbc</td>
+                            </tr>
+                            <tr>
+                                <td><code>+</code></td>
+                                <td>1 or more</td>
+                                <td><code>ab+c</code></td>
+                                <td>abc, abbc (not ac)</td>
+                            </tr>
+                            <tr>
+                                <td><code>?</code></td>
+                                <td>0 or 1 (optional)</td>
+                                <td><code>colou?r</code></td>
+                                <td>color, colour</td>
+                            </tr>
+                            <tr>
+                                <td><code>{n}</code></td>
+                                <td>Exactly n</td>
+                                <td><code>\d{4}</code></td>
+                                <td>1234, 0000, 9999</td>
+                            </tr>
+                            <tr>
+                                <td><code>{n,}</code></td>
+                                <td>n or more</td>
+                                <td><code>\d{2,}</code></td>
+                                <td>12, 123, 1234567</td>
+                            </tr>
+                            <tr>
+                                <td><code>{n,m}</code></td>
+                                <td>Between n and m (inclusive)</td>
+                                <td><code>\d{2,4}</code></td>
+                                <td>12, 123, 1234</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <pre><code class="language-python">import re
+
+# ? makes the preceding element optional
+print(re.findall(r"colou?r", "color and colour"))
+# ['color', 'colour']
+
+# + requires at least one
+print(re.findall(r"\d+", "I have 3 cats and 12 fish"))
+# ['3', '12']
+
+# {n,m} specifies a range
+print(re.findall(r"\b\w{3,5}\b", "I am a Python programmer"))
+# ['Python']  — wait, let's check more carefully:
+
+text = "I am a big Python fan today"
+print(re.findall(r"\b\w{3,5}\b", text))
+# ['big', 'fan', 'today']</code></pre>
+
+                <h3>Greedy vs. Lazy</h3>
+
+                <p>By default, quantifiers are <strong>greedy</strong> — they match as much as possible. Add <code>?</code> after a quantifier to make it <strong>lazy</strong> (match as little as possible):</p>
+
+                <pre><code class="language-python">import re
+
+html = "&lt;b&gt;bold&lt;/b&gt; and &lt;i&gt;italic&lt;/i&gt;"
+
+# Greedy: .* grabs as much as possible
+print(re.findall(r"&lt;.*&gt;", html))
+# ['&lt;b&gt;bold&lt;/b&gt; and &lt;i&gt;italic&lt;/i&gt;']  — grabbed everything!
+
+# Lazy: .*? grabs as little as possible
+print(re.findall(r"&lt;.*?&gt;", html))
+# ['&lt;b&gt;', '&lt;/b&gt;', '&lt;i&gt;', '&lt;/i&gt;']  — each tag separately</code></pre>
+
+                <!-- SVG: Greedy vs Lazy visualization -->
+                <div style="text-align: center; overflow: hidden;">
+                    <svg viewBox="0 0 620 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Greedy matching grabs as much as possible; lazy matching grabs as little as possible" style="max-width: 100%; height: auto;">
+                        <!-- Title -->
+                        <text x="310" y="20" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="14" font-weight="bold">Greedy vs. Lazy Quantifiers</text>
+
+                        <!-- Greedy row -->
+                        <text x="20" y="60" fill="#ef4444" font-size="12" font-weight="bold">Greedy .*</text>
+                        <rect x="120" y="42" width="460" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" stroke-width="1.5"/>
+                        <text x="350" y="62" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="13" font-family="monospace">&lt;b&gt;bold&lt;/b&gt; and &lt;i&gt;italic&lt;/i&gt;</text>
+
+                        <!-- Lazy row -->
+                        <text x="20" y="115" fill="#10b981" font-size="12" font-weight="bold">Lazy .*?</text>
+                        <rect x="120" y="97" width="60" height="28" rx="4" fill="#10b981" opacity="0.15" stroke="#10b981" stroke-width="1.5"/>
+                        <rect x="195" y="97" width="70" height="28" rx="4" fill="#10b981" opacity="0.15" stroke="#10b981" stroke-width="1.5"/>
+                        <rect x="340" y="97" width="60" height="28" rx="4" fill="#10b981" opacity="0.15" stroke="#10b981" stroke-width="1.5"/>
+                        <rect x="415" y="97" width="70" height="28" rx="4" fill="#10b981" opacity="0.15" stroke="#10b981" stroke-width="1.5"/>
+                        <text x="150" y="117" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">&lt;b&gt;</text>
+                        <text x="230" y="117" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">&lt;/b&gt;</text>
+                        <text x="370" y="117" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">&lt;i&gt;</text>
+                        <text x="450" y="117" text-anchor="middle" fill="var(--text-color, #1e293b)" font-size="12" font-family="monospace">&lt;/i&gt;</text>
+
+                        <!-- Labels -->
+                        <text x="310" y="160" text-anchor="middle" fill="var(--text-muted, #64748b)" font-size="11" font-style="italic">Add ? after any quantifier to make it lazy: *? +? ?? {n,m}?</text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 6: Anchors & Boundaries -->
+            <!-- ============================================================ -->
+            <section id="section6" class="lesson-section">
+                <h2>⚓ Anchors &amp; Boundaries</h2>
+
+                <p>Anchors don't match characters — they match <strong>positions</strong> in the string:</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Anchor</th>
+                                <th>Meaning</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>^</code></td>
+                                <td>Start of string (or line with <code>re.MULTILINE</code>)</td>
+                                <td><code>^Hello</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>$</code></td>
+                                <td>End of string (or line with <code>re.MULTILINE</code>)</td>
+                                <td><code>world$</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>\b</code></td>
+                                <td>Word boundary</td>
+                                <td><code>\bcat\b</code> — matches "cat" not "cats" or "scatter"</td>
+                            </tr>
+                            <tr>
+                                <td><code>\B</code></td>
+                                <td>Not a word boundary</td>
+                                <td><code>\Bcat\B</code> — matches "scatter" but not "cat"</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <pre><code class="language-python">import re
+
+# \b word boundaries — match whole words only
+text = "the cat scattered categories across the catalog"
+
+# Without boundary — finds "cat" inside other words too
+print(re.findall(r"cat", text))
+# ['cat', 'cat', 'cat', 'cat']
+
+# With boundary — only the standalone word "cat"
+print(re.findall(r"\bcat\b", text))
+# ['cat']
+
+# ^ and $ anchors
+lines = "ERROR: disk full\nWARNING: low memory\nERROR: timeout"
+
+# re.MULTILINE makes ^ and $ match each line, not just the whole string
+errors = re.findall(r"^ERROR.*", lines, re.MULTILINE)
+print(errors)
+# ['ERROR: disk full', 'ERROR: timeout']</code></pre>
+
+                <div class="card card-info">
+                    <h4>🧠 The <code>re.MULTILINE</code> Flag</h4>
+                    <p>By default, <code>^</code> and <code>$</code> match the start and end of the <em>entire string</em>. With <code>re.MULTILINE</code> (or <code>re.M</code>), they match the start and end of <em>each line</em>. This is essential when processing multi-line log files, config files, or any text with newlines.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 7: Groups & Capturing -->
+            <!-- ============================================================ -->
+            <section id="section7" class="lesson-section">
+                <h2>🎯 Groups &amp; Capturing</h2>
+
+                <p>Parentheses <code>(...)</code> create <strong>capturing groups</strong> that extract specific parts of a match. This is one of regex's most powerful features.</p>
+
+                <h3>Basic Groups</h3>
+
+                <pre><code class="language-python">import re
+
+# Extract area code and number separately
+text = "Call 555-1234 or 800-5678"
+
+# Parentheses create groups
+matches = re.findall(r"(\d{3})-(\d{4})", text)
+print(matches)
+# [('555', '1234'), ('800', '5678')]
+
+# With re.search(), access groups by index
+match = re.search(r"(\d{3})-(\d{4})", text)
+if match:
+    print(f"Full match: {match.group(0)}")  # '555-1234'
+    print(f"Area code:  {match.group(1)}")  # '555'
+    print(f"Number:     {match.group(2)}")  # '1234'</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>[('555', '1234'), ('800', '5678')]
+Full match: 555-1234
+Area code:  555
+Number:     1234</code></pre>
+                </div>
+
+                <h3>Named Groups</h3>
+
+                <p>For readability, you can name your groups with <code>(?P&lt;name&gt;...)</code>:</p>
+
+                <pre><code class="language-python">import re
+
+log_line = "2024-01-15 10:30:45 ERROR Failed to connect"
+
+pattern = r"(?P&lt;date&gt;\d{4}-\d{2}-\d{2}) (?P&lt;time&gt;\d{2}:\d{2}:\d{2}) (?P&lt;level&gt;\w+) (?P&lt;message&gt;.+)"
+
+match = re.search(pattern, log_line)
+
+if match:
+    print(f"Date:    {match.group('date')}")
+    print(f"Time:    {match.group('time')}")
+    print(f"Level:   {match.group('level')}")
+    print(f"Message: {match.group('message')}")
+
+    # .groupdict() returns all named groups as a dict
+    print(match.groupdict())</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Date:    2024-01-15
+Time:    10:30:45
+Level:   ERROR
+Message: Failed to connect
+{'date': '2024-01-15', 'time': '10:30:45', 'level': 'ERROR', 'message': 'Failed to connect'}</code></pre>
+                </div>
+
+                <h3>Non-Capturing Groups</h3>
+
+                <p>Sometimes you need grouping for structure but don't need to capture. Use <code>(?:...)</code>:</p>
+
+                <pre><code class="language-python">import re
+
+# We want to match "http" or "https", but only capture the domain
+urls = "Visit http://example.com or https://docs.python.org"
+
+# (?:...) groups without capturing
+domains = re.findall(r"(?:https?://)(\S+)", urls)
+print(domains)
+# ['example.com', 'docs.python.org']
+
+# Without (?:...) — would capture "http://" too
+both = re.findall(r"(https?://)(\S+)", urls)
+print(both)
+# [('http://', 'example.com'), ('https://', 'docs.python.org')]</code></pre>
+
+                <h3>Alternation with <code>|</code></h3>
+
+                <p>The pipe <code>|</code> works like "or" — matches the pattern on either side:</p>
+
+                <pre><code class="language-python">import re
+
+text = "I have a cat and a dog but not a fish"
+
+# Match "cat" or "dog"
+pets = re.findall(r"cat|dog", text)
+print(pets)  # ['cat', 'dog']
+
+# Group alternation for shared context
+text = "file.py file.js file.txt file.css"
+code_files = re.findall(r"file\.(?:py|js|css)", text)
+print(code_files)  # ['file.py', 'file.js', 'file.css']</code></pre>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 8: Search & Replace with re.sub() -->
+            <!-- ============================================================ -->
+            <section id="section8" class="lesson-section">
+                <h2>🔄 Search &amp; Replace with <code>re.sub()</code></h2>
+
+                <p><code>re.sub()</code> finds all matches of a pattern and replaces them. The replacement can be a string (with backreferences) or a function.</p>
+
+                <h3>Simple Replacement</h3>
+
+                <pre><code class="language-python">import re
+
+# Replace all digits with #
+text = "My SSN is 123-45-6789"
+redacted = re.sub(r"\d", "#", text)
+print(redacted)
+# 'My SSN is ###-##-####'
+
+# Replace multiple spaces with one
+messy = "Too    many     spaces    here"
+clean = re.sub(r"\s+", " ", messy)
+print(clean)
+# 'Too many spaces here'</code></pre>
+
+                <h3>Backreferences in Replacement</h3>
+
+                <p>Use <code>\1</code>, <code>\2</code> (or <code>\g&lt;name&gt;</code>) in the replacement string to reference captured groups:</p>
+
+                <pre><code class="language-python">import re
+
+# Reformat dates from MM/DD/YYYY to YYYY-MM-DD
+text = "Dates: 01/15/2024 and 12/25/2023"
+reformatted = re.sub(
+    r"(\d{2})/(\d{2})/(\d{4})",
+    r"\3-\1-\2",
+    text
+)
+print(reformatted)
+# 'Dates: 2024-01-15 and 2023-12-25'
+
+# With named groups
+reformatted = re.sub(
+    r"(?P&lt;month&gt;\d{2})/(?P&lt;day&gt;\d{2})/(?P&lt;year&gt;\d{4})",
+    r"\g&lt;year&gt;-\g&lt;month&gt;-\g&lt;day&gt;",
+    text
+)
+print(reformatted)
+# 'Dates: 2024-01-15 and 2023-12-25'</code></pre>
+
+                <h3>Function-Based Replacement</h3>
+
+                <p>Pass a function to <code>re.sub()</code> for dynamic replacements:</p>
+
+                <pre><code class="language-python">import re
+
+def censor_word(match):
+    """Replace matched word with asterisks of same length."""
+    word = match.group()
+    return "*" * len(word)
+
+text = "The password is secret123 and the code is abc"
+censored = re.sub(r"\b(secret\w*|abc)\b", censor_word, text)
+print(censored)
+# 'The password is ********* and the code is ***'
+
+
+def double_number(match):
+    """Double any matched number."""
+    num = int(match.group())
+    return str(num * 2)
+
+text = "I have 5 cats and 3 dogs"
+doubled = re.sub(r"\d+", double_number, text)
+print(doubled)
+# 'I have 10 cats and 6 dogs'</code></pre>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 9: Compiling Patterns -->
+            <!-- ============================================================ -->
+            <section id="section9" class="lesson-section">
+                <h2>⚡ Compiling Patterns</h2>
+
+                <p>When you use a pattern multiple times, compile it into a reusable <strong>regex object</strong> with <code>re.compile()</code>. This is slightly faster and makes your code more readable:</p>
+
+                <pre><code class="language-python">import re
+
+# Compile once, use many times
+EMAIL_PATTERN = re.compile(
+    r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+)
+
+texts = [
+    "Contact us at support@example.com for help",
+    "Send to alice@company.org or bob@mail.co.uk",
+    "No emails here!",
+    "Try info@my-site.net or hello@world.com",
+]
+
+for text in texts:
+    emails = EMAIL_PATTERN.findall(text)
+    if emails:
+        print(f"Found: {emails}")
+    else:
+        print("No emails found.")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>Found: ['support@example.com']
+Found: ['alice@company.org', 'bob@mail.co.uk']
+No emails found.
+Found: ['info@my-site.net', 'hello@world.com']</code></pre>
+                </div>
+
+                <h3>Flags</h3>
+
+                <p>Compiled patterns (and all <code>re</code> functions) accept flags to modify behavior:</p>
+
+                <pre><code class="language-python">import re
+
+# re.IGNORECASE (re.I) — case-insensitive matching
+pattern = re.compile(r"python", re.IGNORECASE)
+print(pattern.findall("Python PYTHON python PyThOn"))
+# ['Python', 'PYTHON', 'python', 'PyThOn']
+
+# re.DOTALL (re.S) — makes . match newlines too
+text = "&lt;div&gt;\n  Hello\n&lt;/div&gt;"
+print(re.findall(r"&lt;div&gt;.*&lt;/div&gt;", text, re.DOTALL))
+# ['&lt;div&gt;\n  Hello\n&lt;/div&gt;']
+
+# re.VERBOSE (re.X) — allows comments and whitespace in patterns
+phone_pattern = re.compile(r"""
+    \(?         # Optional opening paren
+    \d{3}       # Area code (3 digits)
+    \)?         # Optional closing paren
+    [-.\s]?     # Optional separator
+    \d{3}       # First three digits
+    [-.\s]?     # Optional separator
+    \d{4}       # Last four digits
+""", re.VERBOSE)
+
+phones = ["555-1234", "(555) 123-4567", "555.123.4567", "5551234567"]
+for p in phones:
+    if phone_pattern.search(p):
+        print(f"  Valid: {p}")</code></pre>
+
+                <div class="card card-success">
+                    <h4>✅ Use <code>re.VERBOSE</code> for Complex Patterns</h4>
+                    <p>The <code>re.VERBOSE</code> flag lets you add comments and whitespace to patterns. This makes complex regex readable and maintainable — use it whenever your pattern gets longer than a single line.</p>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 10: Real-World Examples -->
+            <!-- ============================================================ -->
+            <section id="section10" class="lesson-section">
+                <h2>🌍 Real-World Examples</h2>
+
+                <h3>Extracting Data from Log Files</h3>
+
+                <pre><code class="language-python">import re
+
+log_pattern = re.compile(
+    r"(?P&lt;timestamp&gt;\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})"
+    r"\s+(?P&lt;level&gt;INFO|WARNING|ERROR|DEBUG|CRITICAL)"
+    r"\s+(?P&lt;message&gt;.+)"
+)
+
+log_lines = [
+    "2024-01-15 10:00:01 INFO  Server started on port 8080",
+    "2024-01-15 10:01:12 WARNING  High memory usage: 85%",
+    "2024-01-15 10:02:30 ERROR  Connection timeout after 30s",
+    "This line doesn't match the format",
+]
+
+for line in log_lines:
+    match = log_pattern.search(line)
+    if match:
+        data = match.groupdict()
+        print(f"[{data['level']:8s}] {data['timestamp']} — {data['message']}")
+    else:
+        print(f"  ⚠️ Unparseable: {line!r}")</code></pre>
+
+                <div class="card card-output">
+                    <h4>Output:</h4>
+                    <pre><code>[INFO    ] 2024-01-15 10:00:01 — Server started on port 8080
+[WARNING ] 2024-01-15 10:01:12 — High memory usage: 85%
+[ERROR   ] 2024-01-15 10:02:30 — Connection timeout after 30s
+  ⚠️ Unparseable: "This line doesn't match the format"</code></pre>
+                </div>
+
+                <h3>Validating Input</h3>
+
+                <pre><code class="language-python">import re
+
+def validate_password(password):
+    """Check password meets security requirements."""
+    checks = {
+        "At least 8 characters": r".{8,}",
+        "Contains uppercase":    r"[A-Z]",
+        "Contains lowercase":    r"[a-z]",
+        "Contains digit":        r"\d",
+        "Contains special char": r"[!@#$%^&*(),.?\":{}|&lt;&gt;]",
+    }
+
+    results = {}
+    for description, pattern in checks.items():
+        results[description] = bool(re.search(pattern, password))
+
+    return results
+
+# Test
+for pwd in ["hello", "Hello123", "Hello123!", "H3ll0_W0rld!"]:
+    print(f"\n'{pwd}':")
+    for check, passed in validate_password(pwd).items():
+        status = "✅" if passed else "❌"
+        print(f"  {status} {check}")</code></pre>
+
+                <h3>Cleaning &amp; Normalizing Text</h3>
+
+                <pre><code class="language-python">import re
+
+def clean_text(text):
+    """Normalize messy text for processing."""
+    # Remove HTML tags
+    text = re.sub(r"&lt;[^&gt;]+&gt;", "", text)
+    # Replace multiple whitespace with single space
+    text = re.sub(r"\s+", " ", text)
+    # Remove leading/trailing whitespace
+    text = text.strip()
+    # Normalize quotes
+    text = re.sub(r"[""'']", '"', text)
+    return text
+
+messy = """
+  &lt;p&gt;Hello   &lt;b&gt;World&lt;/b&gt;!&lt;/p&gt;
+  This   has    "smart quotes"  and  extra
+    spaces    everywhere.
+"""
+
+print(clean_text(messy))
+# 'Hello World! This has "smart quotes" and extra spaces everywhere.'</code></pre>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 11: Exercises -->
+            <!-- ============================================================ -->
+            <section id="section11" class="lesson-section">
+                <h2>🏋️ Hands-on Exercises</h2>
+
+                <!-- Exercise 1 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 1: Data Extractor</h3>
+                    <p><strong>Objective:</strong> Use regex to extract structured data from unstructured text.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Write a function <code>extract_emails(text)</code> that finds all email addresses</li>
+                        <li>Write a function <code>extract_dates(text)</code> that finds dates in MM/DD/YYYY or YYYY-MM-DD format</li>
+                        <li>Write a function <code>extract_urls(text)</code> that finds HTTP/HTTPS URLs</li>
+                        <li>Test all three on a sample paragraph containing mixed data</li>
+                    </ol>
+
+                    <h4>Starter Code:</h4>
+                    <pre><code class="language-python">import re
+
+def extract_emails(text):
+    """Find all email addresses in text."""
+    # TODO: Write pattern for emails
+    pass
+
+def extract_dates(text):
+    """Find dates in MM/DD/YYYY or YYYY-MM-DD format."""
+    # TODO: Write pattern (use | for alternation)
+    pass
+
+def extract_urls(text):
+    """Find all http:// or https:// URLs."""
+    # TODO: Write pattern for URLs
+    pass
+
+
+sample = """
+Contact us at support@example.com or sales@company.org.
+Our website is https://www.example.com/products.
+The deadline is 01/15/2024 (or 2024-01-15 in ISO format).
+Also check http://docs.python.org for references.
+Send feedback to feedback@my-site.net by 12/31/2024.
+"""
+
+print("Emails:", extract_emails(sample))
+print("Dates:", extract_dates(sample))
+print("URLs:", extract_urls(sample))</code></pre>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>For emails: <code>[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}</code>. For dates, use alternation: <code>(\d{2}/\d{2}/\d{4})|(\d{4}-\d{2}-\d{2})</code> — but a cleaner approach is two separate patterns or one pattern with optional separators. For URLs: <code>https?://\S+</code> is a simple starting point.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">import re
+
+def extract_emails(text):
+    pattern = r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+    return re.findall(pattern, text)
+
+def extract_dates(text):
+    # Match MM/DD/YYYY or YYYY-MM-DD
+    pattern = r"\d{2}/\d{2}/\d{4}|\d{4}-\d{2}-\d{2}"
+    return re.findall(pattern, text)
+
+def extract_urls(text):
+    pattern = r"https?://[^\s,)\"']+"
+    return re.findall(pattern, text)
+
+
+sample = """
+Contact us at support@example.com or sales@company.org.
+Our website is https://www.example.com/products.
+The deadline is 01/15/2024 (or 2024-01-15 in ISO format).
+Also check http://docs.python.org for references.
+Send feedback to feedback@my-site.net by 12/31/2024.
+"""
+
+print("Emails:", extract_emails(sample))
+# ['support@example.com', 'sales@company.org', 'feedback@my-site.net']
+
+print("Dates:", extract_dates(sample))
+# ['01/15/2024', '2024-01-15', '12/31/2024']
+
+print("URLs:", extract_urls(sample))
+# ['https://www.example.com/products.', 'http://docs.python.org']</code></pre>
+                    </details>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="card card-info">
+                    <h3>🏋️ Exercise 2: Log Parser</h3>
+                    <p><strong>Objective:</strong> Build a structured log file parser using named groups and compiled patterns.</p>
+
+                    <h4>Requirements:</h4>
+                    <ol>
+                        <li>Create a compiled regex pattern with named groups for: timestamp, level, module, and message</li>
+                        <li>Parse a list of log lines into a list of dictionaries</li>
+                        <li>Filter to show only ERROR entries</li>
+                        <li>Count entries by log level</li>
+                        <li>Handle lines that don't match the expected format gracefully</li>
+                    </ol>
+
+                    <details>
+                        <summary>💡 Hint</summary>
+                        <p>Use <code>re.compile()</code> with <code>(?P&lt;name&gt;...)</code> named groups. The pattern should match a timestamp like <code>2024-01-15 10:30:45</code>, then a level word, then a module name in brackets like <code>[server]</code>, then the message. Use <code>match.groupdict()</code> to convert each match to a dictionary.</p>
+                    </details>
+
+                    <details>
+                        <summary>✅ Solution</summary>
+                        <pre><code class="language-python">import re
+from collections import Counter
+
+# Compile the log pattern with named groups
+LOG_PATTERN = re.compile(
+    r"(?P&lt;timestamp&gt;\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})"
+    r"\s+(?P&lt;level&gt;\w+)"
+    r"\s+\[(?P&lt;module&gt;\w+)\]"
+    r"\s+(?P&lt;message&gt;.+)"
+)
+
+log_lines = [
+    "2024-01-15 10:00:01 INFO  [server] Server started on port 8080",
+    "2024-01-15 10:00:05 DEBUG [database] Connection pool initialized",
+    "2024-01-15 10:01:12 WARNING [memory] High memory usage: 85%",
+    "2024-01-15 10:02:30 ERROR [network] Connection timeout after 30s",
+    "This is not a valid log line",
+    "2024-01-15 10:02:31 INFO  [server] Retrying request...",
+    "2024-01-15 10:02:35 ERROR [database] Query failed: table not found",
+    "2024-01-15 10:03:00 INFO  [server] Request completed in 250ms",
+]
+
+# Parse all lines
+parsed = []
+unparseable = []
+
+for line in log_lines:
+    match = LOG_PATTERN.search(line)
+    if match:
+        parsed.append(match.groupdict())
+    else:
+        unparseable.append(line)
+
+# Show all parsed entries
+print(f"Parsed {len(parsed)} entries, {len(unparseable)} unparseable\n")
+
+# Filter errors only
+errors = [entry for entry in parsed if entry["level"] == "ERROR"]
+print("=== ERRORS ===")
+for e in errors:
+    print(f"  [{e['module']}] {e['timestamp']}: {e['message']}")
+
+# Count by level
+level_counts = Counter(entry["level"] for entry in parsed)
+print("\n=== Level Counts ===")
+for level, count in level_counts.most_common():
+    print(f"  {level}: {count}")
+
+# Show unparseable
+if unparseable:
+    print(f"\n=== Unparseable Lines ===")
+    for line in unparseable:
+        print(f"  ⚠️ {line!r}")</code></pre>
+                    </details>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="card quiz-container">
+                    <h3>🎯 Quick Quiz</h3>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 1:</strong> What's the difference between <code>re.match()</code> and <code>re.search()</code>?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! re.match() only checks the beginning of the string, while re.search() scans through the entire string to find a match anywhere. For most use cases, re.search() is what you want.">
+                                A) <code>re.match()</code> only matches at the start of the string; <code>re.search()</code> finds a match anywhere
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Both return a single match object (or None) — re.findall() returns all matches.">
+                                B) <code>re.match()</code> returns one match; <code>re.search()</code> returns all matches
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Both use the same regex syntax — the difference is where they look for the match.">
+                                C) <code>re.match()</code> uses simple patterns; <code>re.search()</code> uses full regex
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 2:</strong> What does <code>re.findall(r"(\d+)-(\d+)", "12-34 56-78")</code> return?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="When there are groups, findall returns the groups, not the full matches.">
+                                A) <code>['12-34', '56-78']</code>
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! When a pattern contains capturing groups, re.findall() returns a list of tuples containing the group values — not the full match strings. Each tuple has the captured groups in order.">
+                                B) <code>[('12', '34'), ('56', '78')]</code>
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="findall returns a list, not a single match — and groups change what each element looks like.">
+                                C) <code>['12', '34', '56', '78']</code>
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>Question 3:</strong> What does adding <code>?</code> after a quantifier (like <code>*?</code> or <code>+?</code>) do?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-option" data-correct="false" data-hint="Adding ? to a quantifier doesn't make the element optional — that's only what standalone ? does.">
+                                A) Makes the quantifier optional
+                            </button>
+                            <button class="quiz-option" data-correct="false" data-hint="Regex always finds the first occurrence, from left to right — this isn't about match position.">
+                                B) Makes the match start from the end of the string
+                            </button>
+                            <button class="quiz-option" data-correct="true" data-explanation="Correct! By default, quantifiers are greedy — they match as much text as possible. Adding ? makes them lazy (non-greedy), matching as little text as possible. This is crucial when parsing things like HTML tags or quoted strings.">
+                                C) Makes the quantifier lazy — matching as few characters as possible instead of as many
+                            </button>
+                        </div>
+                        <div class="quiz-feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 12: Best Practices -->
+            <!-- ============================================================ -->
+            <section id="section12" class="lesson-section">
+                <h2>📏 Best Practices</h2>
+
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li><strong>Always use raw strings</strong> — <code>r"..."</code> for every pattern, no exceptions</li>
+                    <li><strong>Compile patterns you reuse</strong> — <code>re.compile()</code> at module level for clarity and slight performance gains</li>
+                    <li><strong>Use named groups</strong> — <code>(?P&lt;name&gt;...)</code> makes patterns self-documenting</li>
+                    <li><strong>Use <code>re.VERBOSE</code></strong> for complex patterns — add comments, break across lines</li>
+                    <li><strong>Test incrementally</strong> — build your pattern piece by piece, testing each addition</li>
+                    <li><strong>Prefer specific patterns</strong> — <code>\d{3}</code> is better than <code>\d+</code> when you know the format</li>
+                </ul>
+
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li><strong>Don't use regex for everything</strong> — simple string methods (<code>.startswith()</code>, <code>.split()</code>, <code>in</code>) are faster and clearer for simple tasks</li>
+                    <li><strong>Don't parse HTML or XML with regex</strong> — use <code>BeautifulSoup</code> or <code>lxml</code> instead. Regex can't handle nested tags correctly.</li>
+                    <li><strong>Don't write "clever" one-liners</strong> — if a regex needs a comment to explain it, it's too complex. Break it up or use <code>re.VERBOSE</code></li>
+                    <li><strong>Don't forget to handle the <code>None</code> case</strong> — <code>re.search()</code> and <code>re.match()</code> return <code>None</code> on failure. Always check before calling <code>.group()</code></li>
+                    <li><strong>Don't use <code>.*</code> without thinking</strong> — greedy <code>.*</code> often matches too much. Consider <code>.*?</code> or a more specific pattern like <code>[^)]*</code></li>
+                </ul>
+
+                <h3>💡 Pro Tips</h3>
+                <ul>
+                    <li>Use an online regex tester (like regex101.com) to build and debug patterns interactively — it explains each part of your pattern</li>
+                    <li>The <code>re.finditer()</code> function returns match objects (with position info) instead of strings — use it when you need to know <em>where</em> matches are</li>
+                    <li><code>re.split()</code> is often cleaner than chaining multiple <code>.replace()</code> calls for text normalization</li>
+                    <li>For very complex text parsing, consider the <code>parse</code> library (third-party) which inverts regex — you write the output format and it generates the pattern</li>
+                </ul>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- Section 13: Summary -->
+            <!-- ============================================================ -->
+            <section id="section13" class="lesson-section">
+                <h2>📝 Summary</h2>
+
+                <div class="card card-success">
+                    <h3>🎉 Key Takeaways</h3>
+                    <ul>
+                        <li><strong>Regex</strong> is a mini-language for describing text patterns — far more powerful than <code>str.find()</code> or <code>in</code></li>
+                        <li><strong>Always use raw strings</strong> — <code>r"..."</code> prevents backslash confusion</li>
+                        <li><strong><code>re.search()</code></strong> finds the first match anywhere; <strong><code>re.findall()</code></strong> finds all matches; <strong><code>re.sub()</code></strong> replaces</li>
+                        <li><strong>Character classes</strong> (<code>[...]</code>) match sets of characters; <strong>quantifiers</strong> (<code>*</code>, <code>+</code>, <code>?</code>, <code>{n}</code>) control repetition</li>
+                        <li><strong>Groups</strong> (<code>(...)</code>) capture parts of a match; named groups (<code>(?P&lt;name&gt;...)</code>) are self-documenting</li>
+                        <li><strong><code>re.compile()</code></strong> with <code>re.VERBOSE</code> makes complex patterns readable and reusable</li>
+                    </ul>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Code Pattern</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Find first match</td>
+                                <td><code>m = re.search(r"pattern", text)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Find all matches</td>
+                                <td><code>re.findall(r"pattern", text)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Replace</td>
+                                <td><code>re.sub(r"old", "new", text)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Split on pattern</td>
+                                <td><code>re.split(r"[,;\s]+", text)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Named group</td>
+                                <td><code>(?P&lt;name&gt;\d+)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Non-capturing group</td>
+                                <td><code>(?:pattern)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Word boundary</td>
+                                <td><code>\bword\b</code></td>
+                            </tr>
+                            <tr>
+                                <td>Lazy quantifier</td>
+                                <td><code>.*?</code> instead of <code>.*</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>📚 Additional Resources</h3>
+                <ul>
+                    <li><a href="https://docs.python.org/3/library/re.html" target="_blank" rel="noopener">Python Docs — re Module</a></li>
+                    <li><a href="https://docs.python.org/3/howto/regex.html" target="_blank" rel="noopener">Python Regular Expression HOWTO</a></li>
+                    <li><a href="https://regex101.com/" target="_blank" rel="noopener">regex101.com — Interactive Regex Tester</a></li>
+                </ul>
+
+                <h3>🚀 What's Next?</h3>
+                <p>In the next lesson, we'll master <strong>Comprehensions &amp; Generators</strong> — Pythonic one-liners for transforming data, plus lazy evaluation with <code>yield</code> for memory-efficient processing of huge datasets.</p>
+
+                <div class="card card-accent" style="text-align: center; padding: 2rem;">
+                    <h3>🎉 Module 2 Complete!</h3>
+                    <p>You've completed the <strong>Working with Data</strong> module! You can now read/write files, handle errors gracefully with custom exceptions, and extract patterns from text with regex. On to Pythonic code!</p>
+                </div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <nav class="lesson-nav" aria-label="Lesson Navigation">
+                <a href="lesson_05.html" class="prev-lesson">← Previous: Error Handling in Depth</a>
+                <a href="index.html" class="home-link">🏠 Course Home</a>
+                <a href="lesson_07.html" class="next-lesson">Next: Comprehensions &amp; Generators →</a>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 All rights reserved.</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
+        </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
+</body>
+</html>
