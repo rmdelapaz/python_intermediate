@@ -263,7 +263,7 @@
                 <div class="card card-warning">
                     <h4>⚠️ Never Commit Your venv</h4>
                     <p>The <code>venv/</code> directory can be hundreds of megabytes and is platform-specific. Never add it to version control. Instead, add it to <code>.gitignore</code> and share a <code>requirements.txt</code> file so others can recreate the environment.</p>
-                    <pre><code class="language-python"># .gitignore
+                    <pre><code class="language-text"># .gitignore
 venv/
 .venv/
 __pycache__/
@@ -390,7 +390,7 @@ __pycache__/
 
                 <p>You can also write <code>requirements.txt</code> manually for cleaner control. Use comments and flexible version specifiers:</p>
 
-                <pre><code class="language-python"># requirements.txt — My Awesome Project
+                <pre><code class="language-text"># requirements.txt — My Awesome Project
 # Core dependencies
 requests>=2.28.0,<3.0.0
 flask~=2.3.0
@@ -407,7 +407,7 @@ numpy>=1.24
 
                 <h3>Splitting Dev vs. Production</h3>
 
-                <pre><code class="language-python"># requirements.txt — production dependencies
+                <pre><code class="language-text"># requirements.txt — production dependencies
 requests>=2.28
 flask~=2.3
 gunicorn>=21.0
@@ -716,7 +716,7 @@ from ..other_package import helper    # Parent level (..) — less common</code>
 
                 <h3>A Practical .gitignore</h3>
 
-                <pre><code class="language-python"># Virtual environments
+                <pre><code class="language-text"># Virtual environments
 venv/
 .venv/
 env/
@@ -867,7 +867,7 @@ main()</code></pre>
 
                 <p><code>pyproject.toml</code> (PEP 621) is the modern way to declare project metadata. It replaces the older <code>setup.py</code> and <code>setup.cfg</code> files:</p>
 
-                <pre><code class="language-python"># pyproject.toml
+                <pre><code class="language-text"># pyproject.toml
 [project]
 name = "my-app"
 version = "1.0.0"

@@ -55,7 +55,7 @@ function reinitMermaid(theme) {
             ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
             : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
     });
-    document.querySelectorAll('.mermaid').forEach(el => {
+    document.querySelectorAll('.mermaid').forEach((el, i) => {
         if (!el.dataset.src) {
             // Raw <br> in authored markup becomes a <br> DOM node that textContent drops,
             // collapsing multi-line labels. Restore it as the literal "<br/>" Mermaid renders.
@@ -64,9 +64,14 @@ function reinitMermaid(theme) {
             el.dataset.src = tmp.textContent.trim();
         }
         el.removeAttribute('data-processed');
-        el.innerHTML = el.dataset.src;
+        // Render straight from the source STRING. Assigning innerHTML = src would re-parse
+        // the source as HTML, turning label content like <<abstract>> (classDiagram
+        // stereotypes) or <code> into phantom elements and corrupting the diagram. Passing
+        // the string to mermaid.render() lets Mermaid's own parser handle <br/>, <<...>>, etc.
+        mermaid.render('mmd-' + Date.now() + '-' + i, el.dataset.src)
+            .then(({ svg }) => { el.innerHTML = svg; })
+            .catch(() => {});
     });
-    try { mermaid.run(); } catch (_) {}
 }
 
 function initProgressIndicator() {
