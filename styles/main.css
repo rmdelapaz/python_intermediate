@@ -420,6 +420,17 @@ svg .svg-bg { fill: var(--card-bg); }
 :root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="ec4899"] { fill: #9d174d; }
 :root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="94a3b8"] { fill: #475569; }
 
+/* Semantic HTTP-status colors (bold code numbers) sit on var(--card-bg): they read on
+   the dark card in dark mode but wash out on the white card in light mode (~2:1). No
+   single shade clears AA on both white and dark, so make them theme-aware — a deep shade
+   for light mode, a bright shade for dark. Scoped to the tspans that carry these fills. */
+svg tspan[fill="#22c55e"] { fill: #15803d; }
+svg tspan[fill="#f59e0b"] { fill: #b45309; }
+svg tspan[fill="#ef4444"] { fill: #b91c1c; }
+:root[data-theme="dark"] svg tspan[fill="#22c55e"] { fill: #4ade80; }
+:root[data-theme="dark"] svg tspan[fill="#f59e0b"] { fill: #fbbf24; }
+:root[data-theme="dark"] svg tspan[fill="#ef4444"] { fill: #f87171; }
+
 /* Search */
 #search-results { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-sm); max-height: 300px; overflow-y: auto; z-index: 1000; box-shadow: var(--shadow-lg); }
 .search-result-item { padding: var(--spacing-sm) var(--spacing-md); cursor: pointer; border-bottom: 1px solid var(--border-color); transition: background-color 0.15s; }
