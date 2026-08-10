@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 1</a></li>
-            <li aria-current="page">Lesson 2: Inheritance &amp; Polymorphism</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -157,7 +148,6 @@
     def clock_in(self):
         return f"{self.name} clocked in."
 
-
 class Manager(Employee):
     """A Manager IS-AN Employee with extra responsibilities."""
     pass  # inherits everything from Employee — nothing new yet</code></pre>
@@ -197,7 +187,6 @@ Alice clocked in.</code></pre>
 
     def team_size(self):
         return len(self.direct_reports)
-
 
 class Engineer(Employee):
     def __init__(self, name, emp_id, language):
@@ -282,7 +271,6 @@ Bob clocked in.</code></pre>
     def get_info(self):
         return f"{self.name} (ID: {self.emp_id})"
 
-
 class Manager(Employee):
     def __init__(self, name, emp_id, department):
         super().__init__(name, emp_id)
@@ -291,7 +279,6 @@ class Manager(Employee):
     def get_info(self):
         """Override: include department info."""
         return f"{self.name} (ID: {self.emp_id}) — Dept: {self.department}"
-
 
 class Intern(Employee):
     def __init__(self, name, emp_id, school):
@@ -384,7 +371,6 @@ print(eng.name)      # AttributeError! name was never set</code></pre>
     def get_info(self):
         return f"{self.name} (ID: {self.emp_id})"
 
-
 class Manager(Employee):
     def __init__(self, name, emp_id, department):
         super().__init__(name, emp_id)
@@ -396,7 +382,6 @@ class Manager(Employee):
         base = super().get_info()
         # Extend it with Manager-specific info
         return f"{base} — Dept: {self.department}, Team: {len(self.direct_reports)}"
-
 
 mgr = Manager("Alice", "M-001", "Engineering")
 print(mgr.get_info())</code></pre>
@@ -443,7 +428,6 @@ class Shape:
     def describe(self):
         return f"{self.name}: area = {self.area():.2f}"
 
-
 class Circle(Shape):
     def __init__(self, radius):
         super().__init__("Circle")
@@ -451,7 +435,6 @@ class Circle(Shape):
 
     def area(self):
         return math.pi * self.radius ** 2
-
 
 class Rectangle(Shape):
     def __init__(self, width, height):
@@ -461,7 +444,6 @@ class Rectangle(Shape):
 
     def area(self):
         return self.width * self.height
-
 
 class Triangle(Shape):
     def __init__(self, base, height):
@@ -574,7 +556,6 @@ for shape in shapes:
                 <pre><code class="language-python">from abc import ABC, abstractmethod
 import math
 
-
 class Shape(ABC):
     """Abstract base class — cannot be instantiated directly."""
 
@@ -595,7 +576,6 @@ class Shape(ABC):
         """Concrete method — available to all subclasses."""
         return f"{self.name}: area={self.area():.2f}, perimeter={self.perimeter():.2f}"
 
-
 class Circle(Shape):
     def __init__(self, radius):
         super().__init__("Circle")
@@ -606,7 +586,6 @@ class Circle(Shape):
 
     def perimeter(self):
         return 2 * math.pi * self.radius
-
 
 class Rectangle(Shape):
     def __init__(self, width, height):
@@ -767,7 +746,6 @@ False</code></pre>
         # TODO: return "2024 Toyota Camry"
         pass
 
-
 class ElectricCar(Vehicle):
     def __init__(self, make, model, year, battery_kwh):
         # TODO: call super, add battery_kwh
@@ -777,7 +755,6 @@ class ElectricCar(Vehicle):
         # TODO: return estimated range (3.5 miles per kWh)
         pass
 
-
 class Truck(Vehicle):
     def __init__(self, make, model, year, payload_tons):
         # TODO
@@ -786,7 +763,6 @@ class Truck(Vehicle):
     def describe(self):
         # TODO: extend parent describe with payload info
         pass
-
 
 # Test
 ev = ElectricCar("Tesla", "Model 3", 2024, 75)
@@ -812,7 +788,6 @@ print(truck.describe())</code></pre>
     def describe(self):
         return f"{self.year} {self.make} {self.model}"
 
-
 class ElectricCar(Vehicle):
     def __init__(self, make, model, year, battery_kwh):
         super().__init__(make, model, year)
@@ -820,7 +795,6 @@ class ElectricCar(Vehicle):
 
     def range_miles(self):
         return self.battery_kwh * 3.5
-
 
 class Truck(Vehicle):
     def __init__(self, make, model, year, payload_tons):
@@ -830,7 +804,6 @@ class Truck(Vehicle):
     def describe(self):
         base = super().describe()
         return f"{base} (Payload: {self.payload_tons}T)"
-
 
 ev = ElectricCar("Tesla", "Model 3", 2024, 75)
 print(ev.describe())               # 2024 Tesla Model 3
@@ -864,7 +837,6 @@ print(truck.describe())            # 2023 Ford F-150 (Payload: 1.5T)</code></pre
                         <pre><code class="language-python">from abc import ABC, abstractmethod
 from datetime import datetime
 
-
 class Notification(ABC):
     @abstractmethod
     def send(self, message):
@@ -874,7 +846,6 @@ class Notification(ABC):
         ts = datetime.now().strftime("%H:%M:%S")
         print(f"[{ts}] {message}")
 
-
 class EmailNotification(Notification):
     def __init__(self, to_address):
         self.to_address = to_address
@@ -882,7 +853,6 @@ class EmailNotification(Notification):
     def send(self, message):
         self.log(f"Email → {self.to_address}")
         return f"📧 Sent to {self.to_address}: {message}"
-
 
 class SlackNotification(Notification):
     def __init__(self, channel):
@@ -892,11 +862,9 @@ class SlackNotification(Notification):
         self.log(f"Slack → #{self.channel}")
         return f"💬 Posted to #{self.channel}: {message}"
 
-
 def send_all(notifications, message):
     for n in notifications:
         print(n.send(message))
-
 
 channels = [
     EmailNotification("alice@example.com"),
@@ -1081,7 +1049,7 @@ send_all(channels, "Deploy complete!")</code></pre>
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>

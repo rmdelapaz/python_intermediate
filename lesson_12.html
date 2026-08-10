@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 4</a></li>
-            <li aria-current="page">Lesson 12: Capstone — CLI Task Manager</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -251,7 +242,6 @@ from pathlib import Path
 
 DEFAULT_DB = Path.home() / ".taskflow" / "tasks.db"
 
-
 class Database:
     """Manages the SQLite connection and all CRUD operations."""
 
@@ -424,11 +414,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 import re
 
-
 VALID_STATUSES = ("todo", "in_progress", "done")
 VALID_PRIORITIES = ("low", "medium", "high")
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-
 
 @dataclass
 class Task:
@@ -555,7 +543,6 @@ from pathlib import Path
 from .database import Database
 from .models import Task
 
-
 class TaskManager:
     """Orchestrates task operations between the CLI and database."""
 
@@ -660,10 +647,8 @@ api.py — External API integrations for TaskFlow.
 """
 import requests
 
-
 QUOTE_API_URL = "https://dummyjson.com/quotes/random"
 TIMEOUT = 5  # seconds
-
 
 def get_random_quote():
     """
@@ -703,7 +688,6 @@ cli.py — Command-line interface for TaskFlow.
 from .manager import TaskManager
 from .api import get_random_quote
 
-
 COMMANDS = {
     "add":      "Add a new task",
     "list":     "List tasks (with optional filters)",
@@ -718,7 +702,6 @@ COMMANDS = {
     "help":     "Show this help message",
     "quit":     "Exit TaskFlow",
 }
-
 
 class TaskFlowCLI:
     """Interactive command-line interface for TaskFlow."""
@@ -989,11 +972,9 @@ __main__.py — Entry point for `python -m taskflow`.
 """
 from .cli import TaskFlowCLI
 
-
 def main():
     app = TaskFlowCLI()
     app.run()
-
 
 if __name__ == "__main__":
     main()</code></pre>
@@ -1026,7 +1007,6 @@ python -m taskflow</code></pre>
 <pre><code class="language-python">"""Tests for the Task model."""
 import unittest
 from taskflow.models import Task
-
 
 class TestTask(unittest.TestCase):
     """Test Task creation and validation."""
@@ -1094,7 +1074,6 @@ class TestTask(unittest.TestCase):
         self.assertIn("Test", result)
         self.assertIn("[1]", result)
 
-
 if __name__ == "__main__":
     unittest.main()</code></pre>
 
@@ -1104,7 +1083,6 @@ if __name__ == "__main__":
 import unittest
 from pathlib import Path
 from taskflow.database import Database
-
 
 class TestDatabase(unittest.TestCase):
     """Test database CRUD operations using an in-memory database."""
@@ -1179,7 +1157,6 @@ class TestDatabase(unittest.TestCase):
         self.assertEqual(stats["total"], 3)
         self.assertEqual(stats["by_priority"]["high"], 2)
 
-
 if __name__ == "__main__":
     unittest.main()</code></pre>
 
@@ -1190,7 +1167,6 @@ import unittest
 import tempfile
 from pathlib import Path
 from taskflow.manager import TaskManager
-
 
 class TestTaskManager(unittest.TestCase):
     """Test the manager layer."""
@@ -1258,7 +1234,6 @@ class TestTaskManager(unittest.TestCase):
         stats = self.manager.get_stats()
         self.assertEqual(stats["total"], 3)
         self.assertEqual(stats["by_category"]["work"], 2)
-
 
 if __name__ == "__main__":
     unittest.main()</code></pre>
@@ -1651,7 +1626,7 @@ graph TD
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>

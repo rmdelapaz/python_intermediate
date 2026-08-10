@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 4</a></li>
-            <li aria-current="page">Lesson 10: Working with APIs</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -889,7 +880,6 @@ country_dashboard.py — Fetch and display country info from REST Countries API.
 import requests
 import json
 
-
 def fetch_country(name):
     """Fetch country data by name. Returns dict or None."""
     url = f"https://restcountries.com/v3.1/name/{name}"
@@ -906,7 +896,6 @@ def fetch_country(name):
     except requests.exceptions.RequestException as e:
         print(f"❌ Request failed: {e}")
     return None
-
 
 def display_country(country):
     """Pretty-print country information."""
@@ -935,7 +924,6 @@ def display_country(country):
     print(f"  Languages     : {languages}")
     print(f"  Currencies    : {currencies}")
     print(f"{'=' * 50}")
-
 
 def compare_countries(names):
     """Fetch and compare multiple countries side by side."""
@@ -980,7 +968,6 @@ def compare_countries(names):
         print(f"{cap:>20}", end="")
     print()
 
-
 def main():
     """Interactive country dashboard."""
     print("🌍 Country Info Dashboard")
@@ -1003,7 +990,6 @@ def main():
             compare_countries(name_list)
         else:
             print("Unknown command. Try: search, compare, quit")
-
 
 if __name__ == "__main__":
     main()</code></pre>
@@ -1080,7 +1066,6 @@ Goodbye! 👋</code></pre>
                         <summary>✅ Solution</summary>
 <pre><code class="language-python">import requests
 
-
 def search_books(query, limit=5):
     """Search Open Library and return a list of book dicts."""
     url = "https://openlibrary.org/search.json"
@@ -1103,7 +1088,6 @@ def search_books(query, limit=5):
         })
     return books
 
-
 def main():
     query = input("Search for a book: ").strip()
     if not query:
@@ -1120,7 +1104,6 @@ def main():
     for i, book in enumerate(results, 1):
         print(f"  {i}. {book['title']}")
         print(f"     by {book['author']} ({book['year']})")
-
 
 if __name__ == "__main__":
     main()</code></pre>
@@ -1153,14 +1136,12 @@ if __name__ == "__main__":
 GITHUB_API = "https://api.github.com"
 HEADERS = {"User-Agent": "PythonCourseLearner/1.0"}
 
-
 def get_user(username):
     """Fetch GitHub user profile."""
     url = f"{GITHUB_API}/users/{username}"
     response = requests.get(url, headers=HEADERS, timeout=10)
     response.raise_for_status()
     return response.json()
-
 
 def get_repos(username, count=5):
     """Fetch user's most recently updated repos."""
@@ -1171,7 +1152,6 @@ def get_repos(username, count=5):
     )
     response.raise_for_status()
     return response.json()
-
 
 def display_profile(username):
     """Display a GitHub user profile and recent repos."""
@@ -1209,7 +1189,6 @@ def display_profile(username):
         desc = repo.get("description") or "No description"
         print(f"   ⭐ {stars:>4}  {repo['name']} [{lang}]")
         print(f"         {desc[:60]}")
-
 
 if __name__ == "__main__":
     username = input("GitHub username: ").strip()
@@ -1400,7 +1379,7 @@ if __name__ == "__main__":
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>

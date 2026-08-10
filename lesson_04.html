@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 2</a></li>
-            <li aria-current="page">Lesson 4: File I/O &amp; Context Managers</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -617,7 +608,6 @@ class Timer:
         print(f"⏱️ Elapsed: {self.elapsed:.4f} seconds")
         return False  # Don't suppress exceptions
 
-
 # Usage
 with Timer() as t:
     # Simulate some work
@@ -660,7 +650,6 @@ def timer(label="Block"):
         elapsed = time.time() - start
         print(f"⏱️ {label} finished in {elapsed:.4f}s")
 
-
 with timer("Data processing"):
     total = sum(range(1_000_000))
     print(f"Sum: {total}")</code></pre>
@@ -689,7 +678,6 @@ def temp_directory(name="temp_work"):
     finally:
         shutil.rmtree(path)
         print(f"🗑️ Cleaned up {path}/")
-
 
 with temp_directory("scratch") as tmp:
     # Write a temp file
@@ -767,7 +755,6 @@ def analyze_log(log_path, error_output_path):
     # TODO: Return the counts
     pass
 
-
 # Main
 log_file = Path("server.log")
 error_file = Path("errors.log")
@@ -823,7 +810,6 @@ def analyze_log(log_path, error_output_path):
         f.writelines(errors)
 
     return counts
-
 
 log_file = Path("server.log")
 error_file = Path("errors.log")
@@ -1109,7 +1095,7 @@ print(f"\nFull report saved to: {output_csv}")</code></pre>
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>

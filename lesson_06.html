@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 2</a></li>
-            <li aria-current="page">Lesson 6: Regular Expressions</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -849,7 +840,6 @@ censored = re.sub(r"\b(secret\w*|abc)\b", censor_word, text)
 print(censored)
 # 'The password is ********* and the code is ***'
 
-
 def double_number(match):
     """Double any matched number."""
     num = int(match.group())
@@ -1065,7 +1055,6 @@ def extract_urls(text):
     # TODO: Write pattern for URLs
     pass
 
-
 sample = """
 Contact us at support@example.com or sales@company.org.
 Our website is https://www.example.com/products.
@@ -1099,7 +1088,6 @@ def extract_dates(text):
 def extract_urls(text):
     pattern = r"https?://[^\s,)\"']+"
     return re.findall(pattern, text)
-
 
 sample = """
 Contact us at support@example.com or sales@company.org.
@@ -1375,7 +1363,7 @@ if unparseable:
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>

@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 1</a></li>
-            <li aria-current="page">Lesson 3: Magic Methods &amp; Operator Overloading</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -325,7 +316,6 @@ print(products)
 
     def __str__(self):
         return f"🎵 {self.name} ({len(self)} songs)"
-
 
 playlist = Playlist("Road Trip")
 playlist.add("Bohemian Rhapsody")
@@ -602,7 +592,6 @@ True</code></pre>
         """abs(v) returns the magnitude (length) of the vector."""
         return (self.x ** 2 + self.y ** 2) ** 0.5
 
-
 v1 = Vector(3, 4)
 v2 = Vector(1, 2)
 
@@ -748,7 +737,6 @@ True</code></pre>
     def __repr__(self):
         return f"ShoppingCart({len(self)} items, ${self.total():.2f})"
 
-
 cart = ShoppingCart()
 print(bool(cart))  # False — empty
 
@@ -837,7 +825,6 @@ class Temperature:
         # TODO
         pass
 
-
 # Test
 t1 = Temperature(100)
 t2 = Temperature.from_fahrenheit(212)
@@ -885,7 +872,6 @@ class Temperature:
         if not isinstance(other, Temperature):
             return NotImplemented
         return self.celsius < other.celsius
-
 
 t1 = Temperature(100)
 t2 = Temperature.from_fahrenheit(212)
@@ -972,7 +958,6 @@ class Money:
 
     def __bool__(self):
         return self.amount > 0
-
 
 # Test
 price = Money(25)
@@ -1176,7 +1161,7 @@ print(bool(Money(0))) # False
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>

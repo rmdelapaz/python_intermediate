@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 2</a></li>
-            <li aria-current="page">Lesson 5: Error Handling in Depth</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -362,7 +353,6 @@ finally:
         # Always runs — good for logging, metrics, cleanup
         print(f"📋 Attempted to load: {filepath}")
 
-
 # Test it
 config = load_config("settings.ini")
 config = load_config("nonexistent.ini")</code></pre>
@@ -509,7 +499,6 @@ def load_config(path):
     except json.JSONDecodeError as e:
         raise ConfigError(f"Invalid JSON in {path}") from e
 
-
 try:
     config = load_config("bad_config.json")
 except ConfigError as e:
@@ -558,7 +547,6 @@ class BankAccount:
         self.balance -= amount
         return self.balance
 
-
 account = BankAccount("Alice", 100)
 
 try:
@@ -584,7 +572,6 @@ except InsufficientFundsError as e:
         self.message = message
         super().__init__(f"{field}: {message} (got {value!r})")
 
-
 def validate_email(email):
     if not isinstance(email, str):
         raise ValidationError("email", email, "must be a string")
@@ -593,7 +580,6 @@ def validate_email(email):
     if not email.endswith((".com", ".org", ".net", ".edu")):
         raise ValidationError("email", email, "unsupported domain")
     return email
-
 
 try:
     validate_email("bob_at_gmail")
@@ -903,12 +889,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 def parse_number(value):
     """Parse a string into int or float."""
     # TODO: Try int first, then float, raise ValueError if both fail
     pass
-
 
 def safe_divide(a, b):
     """Divide a by b with full error handling."""
@@ -918,7 +902,6 @@ def safe_divide(a, b):
     #   - else: log the successful result
     #   - finally: log that division was attempted
     pass
-
 
 # Test cases
 test_values = ["42", "3.14", "0xFF", "hello", "", "  7  "]
@@ -950,7 +933,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 def parse_number(value):
     """Parse a string into int or float."""
     cleaned = value.strip()
@@ -969,7 +951,6 @@ def parse_number(value):
             f"Cannot parse {value!r} as int or float"
         )
 
-
 def safe_divide(a, b):
     """Divide a by b with full error handling."""
     try:
@@ -985,7 +966,6 @@ def safe_divide(a, b):
         return result
     finally:
         logger.debug(f"Division attempted: {a!r} / {b!r}")
-
 
 # Test cases
 test_values = ["42", "3.14", "0xFF", "hello", "", "  7  "]
@@ -1053,7 +1033,6 @@ class ConfigValidationError(ConfigError):
     """Config values fail validation."""
     pass
 
-
 # --- Config Loader ---
 
 REQUIRED_KEYS = {"host", "port", "debug"}
@@ -1113,7 +1092,6 @@ def load_config(path):
     logger.info(f"Config loaded: host={config['host']}, "
                 f"port={config['port']}, debug={config['debug']}")
     return config
-
 
 # --- Test ---
 
@@ -1317,7 +1295,7 @@ except ConfigError as e:
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>

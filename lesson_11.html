@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 4</a></li>
-            <li aria-current="page">Lesson 11: Database Basics with SQLite</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -964,9 +955,7 @@ contact_book.py — A CLI contact book backed by SQLite.
 """
 import sqlite3
 
-
 DB_FILE = "contacts.db"
-
 
 def get_connection():
     """Create and return a database connection with row_factory."""
@@ -974,7 +963,6 @@ def get_connection():
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
-
 
 def init_db():
     """Create the contacts table if it doesn't exist."""
@@ -990,7 +978,6 @@ def init_db():
             )
         """)
 
-
 def add_contact(name, phone=None, email=None, category="general"):
     """Add a new contact. Returns the new contact's id."""
     with get_connection() as conn:
@@ -1004,7 +991,6 @@ def add_contact(name, phone=None, email=None, category="general"):
         except sqlite3.IntegrityError as e:
             print(f"❌ Could not add contact: {e}")
             return None
-
 
 def list_contacts(category=None):
     """List all contacts, optionally filtered by category."""
@@ -1029,7 +1015,6 @@ def list_contacts(category=None):
                   f"{c['email'] or '—':<30} {c['category']:<10}")
         print(f"\n  Total: {len(contacts)} contact(s)")
 
-
 def search_contacts(query):
     """Search contacts by name, phone, or email."""
     with get_connection() as conn:
@@ -1047,7 +1032,6 @@ def search_contacts(query):
         print(f"\n🔍 Found {len(results)} result(s) for '{query}':")
         for c in results:
             print(f"  [{c['id']}] {c['name']} — {c['phone'] or 'no phone'} — {c['email'] or 'no email'}")
-
 
 def update_contact(contact_id, **fields):
     """Update a contact's fields by id."""
@@ -1067,7 +1051,6 @@ def update_contact(contact_id, **fields):
         else:
             print(f"❌ No contact with id {contact_id}.")
 
-
 def delete_contact(contact_id):
     """Delete a contact by id."""
     with get_connection() as conn:
@@ -1078,7 +1061,6 @@ def delete_contact(contact_id):
             print(f"🗑️ Deleted contact {contact_id}.")
         else:
             print(f"❌ No contact with id {contact_id}.")
-
 
 def show_stats():
     """Show database statistics."""
@@ -1095,7 +1077,6 @@ def show_stats():
         print(f"  By category:")
         for row in categories:
             print(f"    {row['category']}: {row['cnt']}")
-
 
 def main():
     """Interactive contact book CLI."""
@@ -1158,7 +1139,6 @@ def main():
 
         else:
             print("Unknown command. Try: add, list, search, update, delete, stats, quit")
-
 
 if __name__ == "__main__":
     main()</code></pre>
@@ -1237,12 +1217,10 @@ Goodbye! 👋</code></pre>
 
 DB = "inventory.db"
 
-
 def get_conn():
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
     return conn
-
 
 def init_db():
     with get_conn() as conn:
@@ -1255,7 +1233,6 @@ def init_db():
             )
         """)
 
-
 def add_product(name, price, quantity=0):
     with get_conn() as conn:
         try:
@@ -1266,7 +1243,6 @@ def add_product(name, price, quantity=0):
             print(f"Added '{name}' (id={cursor.lastrowid})")
         except sqlite3.IntegrityError as e:
             print(f"Error: {e}")
-
 
 def restock(product_id, amount):
     if amount <= 0:
@@ -1281,7 +1257,6 @@ def restock(product_id, amount):
             print(f"Restocked product {product_id} by {amount}.")
         else:
             print(f"Product {product_id} not found.")
-
 
 def sell(product_id, amount):
     if amount <= 0:
@@ -1306,7 +1281,6 @@ def sell(product_id, amount):
         print(f"Sold {amount}x '{row['name']}'. "
               f"Remaining: {row['quantity'] - amount}")
 
-
 def low_stock_report(threshold=5):
     with get_conn() as conn:
         rows = conn.execute(
@@ -1319,7 +1293,6 @@ def low_stock_report(threshold=5):
     print(f"\n⚠️ Low Stock (≤ {threshold}):")
     for r in rows:
         print(f"  [{r['id']}] {r['name']}: {r['quantity']} left (${r['price']:.2f})")
-
 
 if __name__ == "__main__":
     init_db()
@@ -1358,13 +1331,11 @@ if __name__ == "__main__":
 
 DB = "reading_log.db"
 
-
 def get_conn():
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
-
 
 def init_db():
     with get_conn() as conn:
@@ -1387,7 +1358,6 @@ def init_db():
             )
         """)
 
-
 def add_book(title, author, pages=None):
     with get_conn() as conn:
         cursor = conn.execute(
@@ -1397,7 +1367,6 @@ def add_book(title, author, pages=None):
         print(f"Added book: '{title}' by {author} (id={cursor.lastrowid})")
         return cursor.lastrowid
 
-
 def log_reading(book_id, pages_read, notes=""):
     with get_conn() as conn:
         conn.execute(
@@ -1405,7 +1374,6 @@ def log_reading(book_id, pages_read, notes=""):
             (book_id, pages_read, notes)
         )
         print(f"Logged {pages_read} pages for book {book_id}.")
-
 
 def reading_summary():
     with get_conn() as conn:
@@ -1428,7 +1396,6 @@ def reading_summary():
     for r in rows:
         total = f"{r['pages_read']}/{r['total_pages']}p" if r['total_pages'] else f"{r['pages_read']}p"
         print(f"{r['title']:<30} {r['author']:<20} {total:<12} {r['sessions']:<10}")
-
 
 if __name__ == "__main__":
     init_db()
@@ -1635,7 +1602,7 @@ if __name__ == "__main__":
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>

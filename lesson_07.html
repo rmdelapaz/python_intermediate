@@ -50,15 +50,6 @@
         </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#modules">Module 3</a></li>
-            <li aria-current="page">Lesson 7: Comprehensions &amp; Generators</li>
-        </ul>
-    </nav>
-
     <!-- Main Content -->
     <main id="main-content">
         <div class="container">
@@ -609,7 +600,6 @@ def filter_high_value(rows, threshold=1000):
         if len(row) >= 3 and float(row[2]) > threshold:
             yield row
 
-
 # Chain the pipeline — nothing executes until we iterate!
 lines = read_lines("transactions.csv")
 nonempty = filter_nonempty(lines)
@@ -877,7 +867,6 @@ def apply_tax(transactions, rate=0.08):
         txn["total"] = round(txn["amount"] + txn["tax"], 2)
         yield txn
 
-
 # Build the pipeline (instant — nothing executes yet)
 NUM_TRANSACTIONS = 1_000_000
 
@@ -1074,7 +1063,7 @@ print(f"Average tech sale: ${total_revenue / count:,.2f}")
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>&copy; 2026 All rights reserved.</p>
+        <p>&copy; 2026 Ray de la Paz. All rights reserved.</p>
         <div class="footer-links">
             <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
             <a href="https://rays-home.netlify.app/contact">Contact</a>
