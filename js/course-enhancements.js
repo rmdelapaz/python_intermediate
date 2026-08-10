@@ -56,7 +56,13 @@ function reinitMermaid(theme) {
             : { primaryColor: '#eff6ff', primaryTextColor: '#1e293b', primaryBorderColor: '#3b82f6', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
     });
     document.querySelectorAll('.mermaid').forEach(el => {
-        if (!el.dataset.src) el.dataset.src = el.textContent.trim();
+        if (!el.dataset.src) {
+            // Raw <br> in authored markup becomes a <br> DOM node that textContent drops,
+            // collapsing multi-line labels. Restore it as the literal "<br/>" Mermaid renders.
+            const tmp = el.cloneNode(true);
+            tmp.querySelectorAll('br').forEach(br => br.replaceWith('<br/>'));
+            el.dataset.src = tmp.textContent.trim();
+        }
         el.removeAttribute('data-processed');
         el.innerHTML = el.dataset.src;
     });
