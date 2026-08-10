@@ -394,6 +394,32 @@ label { display: block; margin-bottom: var(--spacing-xs); font-weight: 600; }
 svg text { fill: var(--text-color); }
 svg .svg-bg { fill: var(--card-bg); }
 
+/* Dark-mode SVG figure contrast fix.
+   The rule above forces every SVG <text> to the theme color (light in dark mode).
+   Figure boxes filled with bright, saturated colors keep their vivid hue in dark
+   mode (their var() fallbacks never adapt), so light text on them fell to ~1.7-2.9:1
+   (below WCAG AA). Here we remap each bright fill to a darker, same-hue shade so the
+   light text composites to >=4.5:1. Light mode is untouched — there the text flips
+   dark and reads fine on the vivid boxes. Substring [fill*=] matches both the plain
+   "#hex" and the "var(--x, #hex)" attribute forms. Scoped by exact color so Mermaid
+   (lavender defaults, styled via style=) is unaffected. Restricted to shape
+   elements via :is(...) so colored <text> labels stay governed by the rule above
+   (recoloring text here would make it dark-on-dark). */
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="3b82f6"] { fill: #1e40af; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="ef4444"],
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="e74c3c"] { fill: #991b1b; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="10b981"] { fill: #065f46; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="14b8a6"] { fill: #0f766e; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="22c55e"] { fill: #166534; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="f59e0b"] { fill: #92400e; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="06b6d4"] { fill: #155e75; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="8b5cf6"] { fill: #5b21b6; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="a855f7"] { fill: #6b21a8; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="6366f1"],
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="accent-color"] { fill: #3730a3; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="ec4899"] { fill: #9d174d; }
+:root[data-theme="dark"] svg :is(rect,circle,ellipse,path,polygon)[fill*="94a3b8"] { fill: #475569; }
+
 /* Search */
 #search-results { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-sm); max-height: 300px; overflow-y: auto; z-index: 1000; box-shadow: var(--shadow-lg); }
 .search-result-item { padding: var(--spacing-sm) var(--spacing-md); cursor: pointer; border-bottom: 1px solid var(--border-color); transition: background-color 0.15s; }
